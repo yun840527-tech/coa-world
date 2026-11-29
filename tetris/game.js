@@ -1,4 +1,4 @@
-/* 코아 테트리스 🐶 — 아이템 테트리스 미니게임
+/* 🐶 코아 블럭 — 아이템 블럭 퍼즐 미니게임
  * 10×20 / 7종 테트로미노 / 고스트 / 홀드 / 아이템 6종 / 라운드·방해 줄 / Web Audio
  * + 아이템 모드 ON·OFF + ⚔️ 가족 실시간 대전(battle.js)
  */
@@ -1494,7 +1494,7 @@
     });
     if (!opts || !opts.silent) {
       if (window.CoaMeta && window.CoaMeta.toast) {
-        window.CoaMeta.toast(G.itemMode ? '🎁 아이템 모드 ON · 줄을 지우면 아이템 발동!' : '🎮 아이템 OFF · 클래식 테트리스로 플레이해요');
+        window.CoaMeta.toast(G.itemMode ? '🎁 아이템 모드 ON · 줄을 지우면 아이템 발동!' : '🎮 아이템 OFF · 클래식 블럭 낙하로 플레이해요');
       }
     }
     return G.itemMode;
