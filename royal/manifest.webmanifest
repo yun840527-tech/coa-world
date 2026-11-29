@@ -1,0 +1,32 @@
+{
+  "name": "코아 로얄 매치",
+  "short_name": "로얄 매치",
+  "description": "3매치 퍼즐로 로켓·폭탄·무지개를 만들며 놀고, 영어·수학 문제로 한 번 더 노는 우리 아이 퍼즐",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF1E4",
+  "theme_color": "#FFF1E4",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
