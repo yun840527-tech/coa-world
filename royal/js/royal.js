@@ -1268,6 +1268,17 @@
     }
     if (!jobs.length) return Promise.resolve();
 
+    // 한 번에 너무 많이 떨어질 때는 가벼운 CSS 전환으로 (저사양 폰 프레임 유지)
+    if (jobs.length > 22) {
+      var maxDur = 0;
+      jobs.forEach(function (j) {
+        var dur = fallDur(Math.abs(j.to - j.from));
+        maxDur = Math.max(maxDur, dur);
+        place(j.g, j.to, j.c, dur, 'cubic-bezier(0.48, 0, 0.82, 0.42)');
+      });
+      return wait(maxDur + 70);
+    }
+
     var anims = jobs.map(function (j) {
       var dist = Math.abs(j.to - j.from);
       var dur = fallDur(dist) * (j.g.type === 'egg' ? 0.9 : 1);
