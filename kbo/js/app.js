@@ -917,7 +917,7 @@ document.addEventListener('click', e => {
     const m = el.dataset.motion;
     if (state.motion === m && state.dancing) state.dancing = false;
     else { state.motion = m; state.dancing = true; }
-    danceT0 = performance.now();
+    /* 박자는 끊지 않고 이어 갑니다 — 관절 스프링이 새 동작으로 부드럽게 넘겨 줍니다 */
     $$('.motion-btn').forEach(b => {
       const on = state.dancing && b.dataset.motion === state.motion;
       b.classList.toggle('active', on);
