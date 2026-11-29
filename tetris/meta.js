@@ -529,151 +529,180 @@
     return { q: `${a}/${d} + ${b}/${d} = ?`, choices, answer: choices.indexOf(ans) };
   }
 
-  /* ───────────── 문제 생성: 영어 ───────────── */
-  const EN = {
-    1: [
-      ['apple', '사과'], ['banana', '바나나'], ['cat', '고양이'], ['dog', '개'], ['red', '빨강'],
-      ['blue', '파랑'], ['milk', '우유'], ['water', '물'], ['book', '책'], ['sun', '해'],
-      ['moon', '달'], ['star', '별'], ['bird', '새'], ['fish', '물고기'], ['bear', '곰'],
-      ['car', '자동차'], ['ball', '공'], ['hat', '모자'], ['egg', '달걀'], ['cake', '케이크'],
-    ],
-    2: [
-      ['one', '하나'], ['two', '둘'], ['three', '셋'], ['four', '넷'], ['five', '다섯'],
-      ['six', '여섯'], ['seven', '일곱'], ['eight', '여덟'], ['nine', '아홉'], ['ten', '열'],
-      ['hello', '안녕'], ['goodbye', '안녕히 가세요'], ['thank you', '고마워요'], ['sorry', '미안해요'],
-      ['good morning', '좋은 아침'], ['pencil', '연필'], ['eraser', '지우개'], ['desk', '책상'],
-      ['chair', '의자'], ['bag', '가방'], ['teacher', '선생님'], ['student', '학생'],
-      ['mother', '어머니'], ['father', '아버지'], ['sister', '언니·누나'], ['brother', '형·오빠'],
-      ['school', '학교'], ['friend', '친구'], ['family', '가족'], ['door', '문'],
-    ],
-    3: [
-      ['run', '달리다'], ['eat', '먹다'], ['drink', '마시다'], ['sleep', '자다'], ['study', '공부하다'],
-      ['walk', '걷다'], ['jump', '뛰어오르다'], ['swim', '수영하다'], ['write', '쓰다'], ['read', '읽다'],
-      ['happy', '행복한'], ['sad', '슬픈'], ['big', '큰'], ['small', '작은'], ['fast', '빠른'],
-      ['slow', '느린'], ['hot', '더운'], ['cold', '추운'], ['new', '새로운'], ['old', '오래된'],
-      ['hungry', '배고픈'], ['tired', '피곤한'], ['clean', '깨끗한'], ['dirty', '더러운'], ['quiet', '조용한'],
-    ],
-    4: [
-      ['borrow', '빌리다'], ['lend', '빌려주다'], ['arrive', '도착하다'], ['leave', '떠나다'],
-      ['choose', '고르다'], ['explain', '설명하다'], ['remember', '기억하다'], ['forget', '잊다'],
-      ['promise', '약속하다'], ['decide', '결정하다'], ['improve', '향상시키다'], ['avoid', '피하다'],
-      ['refuse', '거절하다'], ['suggest', '제안하다'], ['celebrate', '축하하다'], ['ancient', '고대의'],
-      ['curious', '호기심 많은'], ['generous', '관대한'], ['serious', '진지한'], ['confident', '자신감 있는'],
-    ],
-  };
-  const GRAMMAR = {
-    3: [
-      { s: 'I ___ an apple.', a: 'eat', w: ['eats', 'eating', 'ate'] },
-      { s: 'She ___ happy.', a: 'is', w: ['are', 'am', 'be'] },
-      { s: 'They ___ soccer now.', a: 'are playing', w: ['play', 'plays', 'played'] },
-      { s: 'He ___ to school every day.', a: 'goes', w: ['go', 'going', 'went'] },
-      { s: 'We ___ a book yesterday.', a: 'read', w: ['reads', 'reading', 'readed'] },
-      { s: 'My sister ___ milk.', a: 'drinks', w: ['drink', 'drinking', 'drank'] },
-    ],
-    4: [
-      { s: 'She ___ a book every night.', a: 'reads', w: ['read', 'reading', 'readed'] },
-      { s: 'He ___ busy yesterday.', a: 'was', w: ['were', 'is', 'be'] },
-      { s: '___ you like apples?', a: 'Do', w: ['Does', 'Are', 'Is'] },
-      { s: 'If it ___ tomorrow, we will stay home.', a: 'rains', w: ['rain', 'rained', 'raining'] },
-      { s: 'I have ___ my homework already.', a: 'finished', w: ['finish', 'finishing', 'finishes'] },
-      { s: 'This book is ___ than that one.', a: 'more interesting', w: ['interesting', 'most interesting', 'interested'] },
-    ],
-  };
-  const OPPOSITES = [
-    ['happy', 'sad'], ['big', 'small'], ['fast', 'slow'], ['hot', 'cold'], ['new', 'old'],
-    ['easy', 'difficult'], ['early', 'late'], ['strong', 'weak'], ['clean', 'dirty'], ['open', 'close'],
-  ];
-  const SYNONYMS = [
-    ['big', 'large'], ['happy', 'glad'], ['fast', 'quick'], ['begin', 'start'], ['small', 'little'], ['smart', 'clever'],
-  ];
+  /* ───────────── 문제 생성: 영어 (문제 은행 120+ × 4단계 · 중복 방지 큐) ───────────── */
+  const EN_DECK_KEY = 'coa-tetris-en-deck';
+  const enPoolCache = {};
 
-  function enChoices(item, bankWords) {
-    const set = new Set([item[0]]);
-    let guard = 0;
-    while (set.size < 4 && guard++ < 100) set.add(pick(bankWords)[0]);
-    const choices = shuffle(Array.from(set));
-    return { choices, answer: choices.indexOf(item[0]) };
+  function enBank() {
+    const B = (typeof window !== 'undefined' && window.CoaEnBank) || {};
+    return {
+      version: B.version || 1,
+      words: B.words || {}, plural: B.plural || {}, opposite: B.opposite || {},
+      blank: B.blank || {}, prep: B.prep || {}, sentence: B.sentence || {}, tense: B.tense || {},
+    };
   }
 
-  function enWordQ(level) {
-    const bank = EN[level];
-    const item = pick(bank);
-    const toEn = Math.random() < 0.55;
-    const { choices, answer } = enChoices(item, bank);
-    if (toEn) {
-      return { q: `‘${item[1]}’를 영어로 하면?`, choices, answer, speak: item[0], subject: 'english' };
+  /**
+   * 한 난이도(level)의 문제 목록. 항목마다 고유 id가 있어 '한 바퀴' 중복을 셀 수 있다.
+   * 각 항목: { id, type, q, ans, speak, pool }  ← pool은 오답 후보들
+   */
+  function enPool(level) {
+    const key = String(level);
+    if (enPoolCache[key]) return enPoolCache[key];
+    const B = enBank();
+    const list = (v) => (Array.isArray(v) ? v : []);
+    const words = list(B.words[key]);
+    const enAll = words.map((w) => w[0]);
+    const koAll = words.map((w) => w[1]);
+    const plurals = list(B.plural[key]);
+    const pluralForms = plurals.map((p) => p[1]);
+    const opposites = list(B.opposite[key]);
+    const oppositeWords = opposites.reduce((acc, p) => acc.concat(p), []);
+    const sentences = list(B.sentence[key]);
+    const enSentences = sentences.map((s) => s[1]);
+    const tenses = list(B.tense[key]);
+    const pastForms = tenses.map((t) => t[1]);
+    const tenseLabel = Number(level) >= 4 ? '과거분사형' : '과거형';
+    const out = [];
+
+    words.forEach(([en, ko]) => {
+      out.push({ id: `w${key}:${en}:e`, type: 'word', q: `‘${ko}’를 영어로 하면?`, ans: en, speak: en, pool: enAll });
+      out.push({ id: `w${key}:${en}:k`, type: 'word', q: `‘${en}’의 뜻은?`, ans: ko, speak: en, pool: koAll });
+    });
+    plurals.forEach(([one, many]) => {
+      out.push({ id: `p${key}:${one}`, type: 'plural', q: `‘${one}’의 복수형은?`, ans: many, speak: `${one}, ${many}`, pool: pluralForms });
+    });
+    opposites.forEach(([a, b]) => {
+      out.push({ id: `o${key}:${a}`, type: 'opposite', q: `‘${a}’의 반대말은?`, ans: b, speak: a, pool: enAll.concat(oppositeWords) });
+    });
+    list(B.blank[key]).forEach((g, i) => {
+      out.push({ id: `b${key}:${i}`, type: 'blank', q: g.s, ans: g.a, speak: g.s.replace('___', g.a), pool: [g.a].concat(g.w || []) });
+    });
+    list(B.prep[key]).forEach((g, i) => {
+      out.push({ id: `r${key}:${i}`, type: 'prep', q: g.s, ans: g.a, speak: g.s.replace('___', g.a), pool: [g.a].concat(g.w || []) });
+    });
+    sentences.forEach(([ko, en], i) => {
+      out.push({ id: `s${key}:${i}`, type: 'sentence', q: `‘${ko}’를 영어로 하면?`, ans: en, speak: en, pool: enSentences });
+    });
+    tenses.forEach(([base, form]) => {
+      out.push({ id: `t${key}:${base}`, type: 'tense', q: `동사 ‘${base}’의 ${tenseLabel}은?`, ans: form, speak: form, pool: pastForms });
+    });
+
+    enPoolCache[key] = out;
+    return out;
+  }
+
+  /* 문제 은행 규모 (관리자 리포트·디버그용) */
+  function enBankInfo() {
+    const info = {};
+    [1, 2, 3, 4].forEach((lv) => {
+      const pool = enPool(lv);
+      const types = {};
+      pool.forEach((p) => { types[p.type] = (types[p.type] || 0) + 1; });
+      info[lv] = { total: pool.length, types };
+    });
+    return info;
+  }
+
+  /* ── 중복 방지 큐: 한 단계의 모든 문제를 섞어 큐에 넣고 하나씩 꺼낸다.
+        큐가 비면(=한 바퀴 완주) 다시 섞어 새 바퀴를 시작한다. ── */
+  function enDeckLoad() {
+    try {
+      const raw = localStorage.getItem(EN_DECK_KEY);
+      const obj = raw ? JSON.parse(raw) : null;
+      if (obj && obj.v === 1 && obj.decks && typeof obj.decks === 'object') return obj;
+    } catch (e) { /* 저장소를 못 쓰면 메모리 큐로 */ }
+    return null;
+  }
+  let enDeckMemory = { v: 1, decks: {} };
+  function enDeckStore() {
+    const fromDisk = enDeckLoad();
+    return fromDisk || enDeckMemory;
+  }
+  function enDeckSave(obj) {
+    enDeckMemory = obj;
+    try { localStorage.setItem(EN_DECK_KEY, JSON.stringify(obj)); } catch (e) { /* 무시 */ }
+  }
+
+  function enPoolSig(level, pool) {
+    return `${enBank().version}:${pool.length}:${pool.length ? pool[0].id : ''}:${pool.length ? pool[pool.length - 1].id : ''}`;
+  }
+
+  /** 큐에서 다음 문제 id를 꺼낸다 (한 바퀴 전에는 같은 문제가 나오지 않는다). */
+  function enNextId(level) {
+    const pool = enPool(level);
+    if (!pool.length) return null;
+    const store = enDeckStore();
+    const key = String(level);
+    const sig = enPoolSig(level, pool);
+    let d = store.decks[key];
+    if (!d || d.sig !== sig || !Array.isArray(d.queue)) d = { sig, queue: [], last: null, cycle: 0 };
+    if (!d.queue.length) {
+      const ids = pool.map((p) => p.id);
+      shuffle(ids);
+      // 바퀴 경계에서 직전 문제가 곧바로 다시 나오지 않게
+      if (d.last && ids.length > 1 && ids[0] === d.last) {
+        const t = ids[0]; ids[0] = ids[1]; ids[1] = t;
+      }
+      d.queue = ids;
+      d.cycle = (d.cycle || 0) + 1;
     }
-    const set = new Set([item[1]]);
-    let guard = 0;
-    while (set.size < 4 && guard++ < 100) set.add(pick(bank)[1]);
-    const ks = shuffle(Array.from(set));
-    return { q: `‘${item[0]}’의 뜻은?`, choices: ks, answer: ks.indexOf(item[1]), speak: item[0], subject: 'english' };
+    const id = d.queue.shift();
+    d.last = id;
+    store.decks[key] = d;
+    enDeckSave(store);
+    return id;
   }
 
-  function enGrammarQ(level) {
-    const g = pick(GRAMMAR[level]);
-    const choices = shuffle([g.a, ...g.w]);
+  function enDeckInfo(level) {
+    const key = String(level);
+    const store = enDeckStore();
+    const d = store.decks[key];
+    const pool = enPool(level);
     return {
-      q: g.s,
-      choices,
-      answer: choices.indexOf(g.a),
-      speak: g.s.replace('___', g.a),
-      subject: 'english',
+      pool: pool.length,
+      left: d && Array.isArray(d.queue) ? d.queue.length : pool.length,
+      cycle: d ? d.cycle || 0 : 0,
+      sig: d ? d.sig : null,
     };
   }
 
-  function enRelationQ(level) {
-    const isOpp = level >= 4 && Math.random() < 0.5;
-    const pair = pick(isOpp ? OPPOSITES : SYNONYMS);
-    const bank = EN[level] || EN[4];
-    const set = new Set([pair[1]]);
+  /** 정답 + 서로 다른 오답 3개를 섞어 선택지를 만든다. */
+  function enChoicesFor(item) {
+    const ans = String(item.ans);
+    const set = new Set([ans]);
+    const cand = (item.pool || []).filter((v) => typeof v === 'string' && v && v !== ans);
     let guard = 0;
-    while (set.size < 4 && guard++ < 100) set.add(pick(bank)[0]);
+    while (set.size < 4 && cand.length && guard++ < 400) {
+      set.add(cand[Math.floor(Math.random() * cand.length)]);
+    }
     const choices = shuffle(Array.from(set));
-    return {
-      q: isOpp ? `‘${pair[0]}’의 반대말은?` : `‘${pair[0]}’와 뜻이 같은 말은?`,
-      choices,
-      answer: choices.indexOf(pair[1]),
-      speak: pair[0],
-      subject: 'english',
-    };
+    return { choices, answer: choices.indexOf(ans) };
   }
 
   function englishQ(level) {
-    if (level === 1) {
-      if (Math.random() < 0.3) {
-        const i = rnd(0, 22);
-        const letter = String.fromCharCode(65 + i);
-        const next = String.fromCharCode(66 + i);
-        const set = new Set([next]);
-        let guard = 0;
-        while (set.size < 4 && guard++ < 60) set.add(String.fromCharCode(65 + rnd(0, 25)));
-        const choices = shuffle(Array.from(set));
-        return {
-          q: `알파벳에서 ‘${letter}’ 다음 글자는?`,
-          choices, answer: choices.indexOf(next), speak: next, subject: 'english',
-        };
-      }
-      return enWordQ(1);
-    }
-    if (level === 2) return enWordQ(2);
-    if (level === 3) {
-      const k = pick(['word', 'word', 'grammar']);
-      return k === 'grammar' ? enGrammarQ(3) : enWordQ(3);
-    }
-    const k = pick(['word', 'grammar', 'relation', 'relation']);
-    if (k === 'grammar') return enGrammarQ(4);
-    if (k === 'relation') return enRelationQ(4);
-    return enWordQ(4);
+    const pool = enPool(level);
+    if (!pool.length) return null;
+    const id = enNextId(level);
+    const item = (id && pool.find((p) => p.id === id)) || pick(pool);
+    const { choices, answer } = enChoicesFor(item);
+    return { q: item.q, choices, answer, speak: item.speak, subject: 'english', id: item.id, kind: item.type };
   }
 
   function makeQuestions(subject, level) {
     const out = [];
     const seen = new Set();
     let guard = 0;
-    while (out.length < QUIZ_N && guard++ < 300) {
+    while (out.length < QUIZ_N && guard++ < 500) {
       const s = subject === 'mixed' ? (Math.random() < 0.5 ? 'math' : 'english') : subject;
       const q = s === 'math' ? mathQ(level) : englishQ(level);
+      if (!q) {
+        // 영어 은행이 비어 있으면 수학으로 대체
+        const alt = mathQ(level);
+        alt.subject = 'math';
+        if (!seen.has(alt.q)) { seen.add(alt.q); out.push(alt); }
+        continue;
+      }
       q.subject = s;
       if (seen.has(q.q)) continue;
       seen.add(q.q);
@@ -888,6 +917,8 @@
       speakBtn.hidden = !q.speak;
       const box = $('#quiz-choices');
       box.innerHTML = '';
+      // 문장이 긴 보기(생활 문장·빈칸 완성)는 한 줄에 하나씩 크게 보여 준다
+      box.classList.toggle('long', q.choices.some((c) => String(c).length > 14));
       q.choices.forEach((c, i) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -1140,7 +1171,7 @@
         active: !$('#modal-quiz').hidden,
         idx: Quiz.idx,
         correct: Quiz.correct,
-        question: q ? { q: q.q, choices: q.choices.slice(), answer: q.answer, speak: q.speak || null, subject: q.subject } : null,
+        question: q ? { q: q.q, choices: q.choices.slice(), answer: q.answer, speak: q.speak || null, subject: q.subject, kind: q.kind || null, id: q.id || null } : null,
       };
     },
     speech: {
@@ -1201,6 +1232,9 @@
         return window.CoaGameStats.get();
       },
       makeQuestions: (subject, level) => makeQuestions(subject, level),
+      enBank: () => enBankInfo(),
+      enDeck: (level) => enDeckInfo(level),
+      resetEnDeck() { enDeckSave({ v: 1, decks: {} }); return enBankInfo(); },
       quiz: () => window.CoaMeta.quiz(),
       setPlayer: (name) => Players.set(name),
       player: () => Players.get(),
