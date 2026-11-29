@@ -1,5 +1,6 @@
 /* 코아 테트리스 🐶 — 아이템 테트리스 미니게임
  * 10×20 / 7종 테트로미노 / 고스트 / 홀드 / 아이템 6종 / 라운드·방해 줄 / Web Audio
+ * + 아이템 모드 ON·OFF + ⚔️ 가족 실시간 대전(battle.js)
  */
 (function () {
   'use strict';
@@ -43,6 +44,7 @@
 
   /* ───────────────────────── DOM ───────────────────────── */
   const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
   const boardWrap = $('#board-wrap');
   const frame = $('.board-frame');
   const canvas = $('#board');
@@ -64,6 +66,7 @@
 
   const SAVE_BEST = 'coa-tetris-best';
   const SAVE_MUTE = 'coa-tetris-muted';
+  const SAVE_ITEMS = 'coa-tetris-items';
 
   /* ───────────────────────── 사운드 ───────────────────────── */
   const Sfx = {
@@ -169,6 +172,11 @@
     pieces: 0,
     itemsTriggered: 0,
     lastItem: null,
+    itemMode: true,
+    battle: null,
+    pendingGarbage: 0,
+    garbageDelay: 0,
+    won: false,
   };
 
   let cellPx = 24, offX = 0, offY = 0, fw = 0, fh = 0, dpr = 1;
@@ -245,7 +253,7 @@
       for (let c = 0; c < shape[r].length; c++) if (shape[r][c]) cells.push([r, c]);
     }
     const items = {};
-    if (cells.length && Math.random() < itemChance()) {
+    if (G.itemMode && cells.length && Math.random() < itemChance()) {
       const [r0, c0] = cells[rand(cells.length)];
       items[r0 + ',' + c0] = pickItem();
       if (Math.random() < 0.12 && cells.length > 1) {
@@ -416,12 +424,14 @@
     while (chain < 8) {
       const rows = fullRows();
       if (!rows.length) break;
-      // 아이템 수집
+      // 아이템 수집 (아이템 모드 OFF 면 수집·발동 없음)
       const items = [];
-      for (const r of rows) {
-        for (let c = 0; c < COLS; c++) {
-          const cell = G.board[r][c];
-          if (cell && cell.item) items.push({ kind: cell.item, r, c });
+      if (G.itemMode) {
+        for (const r of rows) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = G.board[r][c];
+            if (cell && cell.item) items.push({ kind: cell.item, r, c });
+          }
         }
       }
       // 파티클
@@ -437,6 +447,7 @@
       addScore(gained, false);
       G.lines += rows.length;
       G.linesInRound += rows.length;
+      sendAttack(rows.length, chain);
       if (rows.length >= 3) shake(180);
       if (G.linesInRound >= LINES_PER_ROUND) { G.linesInRound -= LINES_PER_ROUND; advanceRound(); }
       updateHUD();
@@ -537,6 +548,19 @@
   function lowestFilledRowInCol(c) {
     for (let r = ROWS - 1; r >= 0; r--) if (G.board[r][c]) return r;
     return -1;
+  }
+
+  /* ───────────────────────── 대전 공격 ───────────────────────── */
+  /** 한 번에 2줄 이상 지우면 상대에게 방해 줄을 보낸다 (콤보는 +1) */
+  function sendAttack(rows, chain) {
+    if (!G.battle || !window.CoaBattle) return;
+    if (rows < 2) return;
+    const n = Math.min(5, rows - 1 + (chain > 0 ? 1 : 0));
+    window.CoaBattle.localAttack(n, rows);
+  }
+
+  function encodeBoard() {
+    return G.board.map((row) => row.map((c) => (c ? c.c : '.')).join('')).join('');
   }
 
   /* ───────────────────────── 라운드 / 방해 줄 ───────────────────────── */
@@ -777,23 +801,40 @@
 
     const p = G.piece;
     if (p && G.status !== 'over') {
-      // 고스트
+      // 고스트(착지 예상 자리) — 또렷하게: 블록 색 반투명 채우기 + 2px 고대비 테두리
       const gy = ghostY();
-      ctx.save();
-      ctx.globalAlpha = 0.5;
+      const ghostColor = COLORS[p.type] || '#999';
+      const gw = Math.max(2, cellPx * 0.08);
+      const dark = shade(ghostColor, -120);
+      const fillCol = shade(ghostColor, -6);
       for (const cell of cellsOf({ ...p, y: gy })) {
         if (cell.y < 0) continue;
         const x = offX + cell.x * cellPx, y = offY + cell.y * cellPx;
-        roundRect(ctx, x + cellPx * 0.1, y + cellPx * 0.1, cellPx * 0.8, cellPx * 0.8, cellPx * 0.2);
-        ctx.fillStyle = 'rgba(255,255,255,.10)';
+        const pad = cellPx * 0.05;
+        const size = cellPx - pad * 2;
+        // 1) 블록 색 반투명 채우기 (alpha .35)
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = fillCol;
+        roundRect(ctx, x + pad + gw, y + pad + gw, size - gw * 2, size - gw * 2, cellPx * 0.19);
         ctx.fill();
-        ctx.strokeStyle = (COLORS[p.type] || '#999') + 'bb';
-        ctx.lineWidth = Math.max(1.2, cellPx * 0.06);
-        ctx.setLineDash([cellPx * 0.16, cellPx * 0.13]);
+        ctx.globalAlpha = 1;
+        // 2) 밝게 빛나는 2px 실선 테두리 (고대비)
+        ctx.save();
+        ctx.shadowColor = 'rgba(255,255,255,.95)';
+        ctx.shadowBlur = Math.max(3, cellPx * 0.28);
+        ctx.lineWidth = gw;
+        ctx.strokeStyle = dark;
+        roundRect(ctx, x + pad + gw / 2, y + pad + gw / 2, size - gw, size - gw, cellPx * 0.21);
         ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.restore();
+        // 3) 흰 실선 한 겹 — 어떤 배경에서도 자리가 보이게
+        ctx.lineWidth = Math.max(1, cellPx * 0.03);
+        ctx.strokeStyle = 'rgba(255,255,255,.9)';
+        roundRect(ctx, x + pad + gw * 1.7, y + pad + gw * 1.7, size - gw * 3.4, size - gw * 3.4, cellPx * 0.15);
+        ctx.stroke();
+        ctx.restore();
       }
-      ctx.restore();
 
       // 현재 피스
       for (const cell of cellsOf(p)) {
@@ -885,6 +926,9 @@
     G.clearAnim = null;
     G.pieces = 0;
     G.itemsTriggered = 0;
+    G.pendingGarbage = 0;
+    G.garbageDelay = 0;
+    G.won = false;
     particles = [];
     drawPreview(holdCanvas, [], 1);
     refreshNext();
@@ -898,6 +942,7 @@
       return;
     }
     Sfx.resume();
+    G.battle = null;
     resetGame();
     G.status = 'playing';
     hideOverlay();
@@ -906,6 +951,53 @@
     btnPause.textContent = '⏸';
     btnPause.setAttribute('aria-label', '일시정지');
     if (window.CoaMeta) window.CoaMeta.refresh();
+  }
+
+  /* ───────────────────────── ⚔️ 가족 대전 ───────────────────────── */
+  /** 대전 시작 — battle.js 가 호출. 횟수는 일반 게임과 똑같이 1회 차감한다. */
+  function startBattleGame(info) {
+    if (window.CoaMeta && !window.CoaMeta.consumePlay()) return false;
+    Sfx.resume();
+    G.battle = {
+      members: (info && info.members) || [],
+      code: (info && info.code) || '',
+      isHost: !!(info && info.host),
+    };
+    resetGame();
+    G.status = 'playing';
+    hideOverlay();
+    spawnNext();
+    showBanner('⚔️ 대전 시작!', true);
+    btnPause.textContent = '⏸';
+    btnPause.setAttribute('aria-label', '일시정지');
+    if (window.CoaMeta) window.CoaMeta.refresh();
+    return true;
+  }
+
+  /** 상대가 보낸 방해 줄 */
+  function receiveGarbage(n, fromName) {
+    if (!G.battle || G.status !== 'playing') return;
+    G.pendingGarbage = Math.min(20, G.pendingGarbage + Math.max(1, n | 0));
+    G.garbageDelay = Math.max(G.garbageDelay, 620);
+    showBanner((fromName ? fromName + ' 공격!' : '공격!') + ' 방해 줄 ⬇', false);
+  }
+
+  /** 마지막까지 살아남았을 때 */
+  function battleWin() {
+    if (G.status === 'over' || !G.battle) return;
+    G.won = true;
+    gameOver();
+  }
+
+  function battleSnapshot() {
+    return {
+      board: encodeBoard(),
+      score: G.score,
+      lines: G.lines,
+      round: G.round,
+      status: G.status,
+      over: G.status === 'over',
+    };
   }
 
   function pauseGame() {
@@ -947,7 +1039,13 @@
     $('#over-score').textContent = fmt(G.score);
     $('#over-round').textContent = String(G.round);
     $('#over-lines').textContent = String(G.lines);
-    const msg = G.score >= G.best && G.score > 0 ? '최고 기록이에요! 🎉' : '수고했어요! 다시 도전해 봐요 🐾';
+    const titleEl = $('#over-title');
+    if (titleEl) {
+      titleEl.textContent = G.battle ? (G.won ? '🏆 승리!' : '대전 끝!') : '게임 끝!';
+    }
+    const msg = G.battle
+      ? (G.won ? '가족 대전에서 이겼어요! 🏆' : '이번엔 졌지만 다음엔 이길 수 있어요 🐾')
+      : (G.score >= G.best && G.score > 0 ? '최고 기록이에요! 🎉' : '수고했어요! 다시 도전해 봐요 🐾');
     $('#over-msg').textContent = msg;
     overlay.dataset.screen = 'over';
     overlay.classList.add('show');
@@ -956,6 +1054,15 @@
       if (window.CoaMeta.recordRanking) window.CoaMeta.recordRanking(G.score, G.round);
       if (window.CoaMeta.recordGame) window.CoaMeta.recordGame(G.score, G.round);
       window.CoaMeta.refresh();
+    }
+    if (G.battle) {
+      if (window.CoaBattle) window.CoaBattle.publishOver({ score: G.score, lines: G.lines, round: G.round });
+      const rb = $('#btn-restart');
+      if (rb) rb.textContent = '대전방으로 돌아가기';
+      const who = $('#over-who');
+      if (who && window.CoaMeta) who.innerHTML = '<b>' + window.CoaMeta.player() + '</b> 기록';
+      const line = $('#battle-line');
+      if (line && G.won) line.hidden = true;
     }
   }
 
@@ -971,10 +1078,21 @@
     G.roundTimer += dt;
     if (G.roundTimer >= ROUND_MS) advanceRound();
 
-    if (G.round >= 3) {
+    if (G.round >= 3 && !G.battle && G.itemMode) {
       G.garbageTimer += dt;
       const iv = Math.max(7000, 15000 - (G.round - 3) * 2000);
       if (G.garbageTimer >= iv) { G.garbageTimer = 0; riseGarbage(); }
+    }
+
+    // 대전에서 받은 공격 줄 — 잠깐 예고한 뒤 한 줄씩 올라온다
+    if (G.pendingGarbage > 0) {
+      G.garbageDelay -= dt;
+      if (G.garbageDelay <= 0) {
+        G.pendingGarbage--;
+        G.garbageDelay = 210;
+        riseGarbage();
+        if (G.status !== 'playing') return;
+      }
     }
 
     const p = G.piece;
@@ -1116,8 +1234,45 @@
   });
   $('#btn-start').addEventListener('click', startGame);
   $('#btn-resume').addEventListener('click', resumeGame);
-  $('#btn-restart').addEventListener('click', startGame);
-  $('#btn-restart-pause').addEventListener('click', startGame);
+  $('#btn-restart').addEventListener('click', () => {
+    if (G.battle && window.CoaBattle) { window.CoaBattle.backToRoom(); return; }
+    startGame();
+  });
+  $('#btn-restart-pause').addEventListener('click', () => {
+    if (G.battle && window.CoaBattle) { window.CoaBattle.backToRoom(); return; }
+    startGame();
+  });
+
+  /* ───────────────────────── 아이템 모드 ON / OFF ───────────────────────── */
+  function setItemMode(on, opts) {
+    G.itemMode = !!on;
+    try { localStorage.setItem(SAVE_ITEMS, G.itemMode ? '1' : '0'); } catch (e) {}
+    if (!G.itemMode) {
+      for (const row of G.board) for (const cell of row) if (cell) cell.item = null;
+      if (G.piece) G.piece.items = {};
+      G.effects = { slow: 0, fever: 0 };
+    }
+    document.body.classList.toggle('items-off', !G.itemMode);
+    $$('[data-item-switch]').forEach((b) => {
+      b.classList.toggle('on', G.itemMode);
+      b.setAttribute('aria-checked', G.itemMode ? 'true' : 'false');
+      const t = b.querySelector('.sw-txt');
+      if (t) t.textContent = G.itemMode ? 'ON' : 'OFF';
+    });
+    if (!opts || !opts.silent) {
+      if (window.CoaMeta && window.CoaMeta.toast) {
+        window.CoaMeta.toast(G.itemMode ? '🎁 아이템 모드 ON · 줄을 지우면 아이템 발동!' : '🎮 아이템 OFF · 클래식 테트리스로 플레이해요');
+      }
+    }
+    return G.itemMode;
+  }
+
+  $$('[data-item-switch]').forEach((b) => {
+    b.addEventListener('click', () => {
+      setItemMode(!G.itemMode);
+      Sfx.tone(G.itemMode ? 620 : 420, { type: 'sine', dur: 0.09, gain: 0.2 });
+    });
+  });
 
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 220));
@@ -1139,6 +1294,10 @@
           next: G.next.slice(),
           effects: { ...G.effects },
           itemsTriggered: G.itemsTriggered,
+          itemMode: G.itemMode,
+          battle: G.battle ? { members: G.battle.members, code: G.battle.code } : null,
+          pendingGarbage: G.pendingGarbage,
+          won: G.won,
           lastItem: G.lastItem ? G.lastItem.kind : null,
           piece: G.piece ? { type: G.piece.type, x: G.piece.x, y: G.piece.y, shape: JSON.stringify(G.piece.shape), items: G.piece.items } : null,
           filled: G.board.reduce((s, row) => s + row.filter(Boolean).length, 0),
@@ -1187,6 +1346,19 @@
       ghostY() { return ghostY(); },
       setStatus(s) { G.status = s; },
       tickGravity(ms) { update(ms); return this.state(); },
+      setItemMode(on) { return setItemMode(!!on, { silent: true }); },
+      itemMode() { return G.itemMode; },
+      battleStart(info) { return startBattleGame(info || { members: [{ pid: 'x', name: '테스트' }] }); },
+      battleGarbage(n, from) { receiveGarbage(n || 1, from || '테스트'); return G.pendingGarbage; },
+      battleWin() { battleWin(); return this.state(); },
+      battleSnapshot() { return battleSnapshot(); },
+      encodedBoard() { return encodeBoard(); },
+      geometry() { return { cell: cellPx, offX, offY, fw, fh, dpr }; },
+      ghostCells() {
+        if (!G.piece) return 0;
+        const gy = ghostY();
+        return cellsOf({ ...G.piece, y: gy }).filter((c) => c.y >= 0).length;
+      },
     };
   }
 
@@ -1197,6 +1369,13 @@
     pause: pauseGame,
     resume: resumeGame,
     over: gameOver,
+    setItemMode: (on) => setItemMode(on, { silent: true }),
+    itemMode: () => G.itemMode,
+    battleStart: startBattleGame,
+    battleGarbage: receiveGarbage,
+    battleWin,
+    battleSnapshot,
+    isBattle: () => !!G.battle,
   };
   window.__coaStart = startGame;
 
@@ -1210,6 +1389,10 @@
     Sfx.muted = muted;
     btnSound.textContent = muted ? '🔇' : '🔊';
     btnSound.classList.toggle('off', muted);
+
+    let items = true;
+    try { items = localStorage.getItem(SAVE_ITEMS) !== '0'; } catch (e) {}
+    setItemMode(items, { silent: true });
 
     G.board = emptyBoard();
     refreshNext();

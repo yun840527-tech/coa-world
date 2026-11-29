@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#fdf3e3">
-<meta name="description" content="아이템을 터뜨려 즐기는 코아 테트리스 — 라운드마다 빨라지는 낙하, 6종 아이템, 방해 줄까지.">
+<meta name="description" content="아이템을 터뜨려 즐기는 코아 테트리스 — 아이템 ON/OFF, 가족 실시간 대전, 라운드마다 빨라지는 낙하.">
 <title>코아 테트리스 🐶</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐶</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,12 +66,17 @@
         <canvas id="fx" aria-hidden="true"></canvas>
         <div class="banner" id="banner" aria-live="polite"></div>
         <div class="flash" id="flash" aria-hidden="true"></div>
+        <div class="atk-toast" id="atk-toast" aria-live="assertive"></div>
       </div>
+
+      <aside class="opp-rail" id="opp-rail" hidden aria-label="상대방 미니 보드">
+        <div class="opp-list" id="opp-list"></div>
+      </aside>
 
       <div class="overlay" id="overlay" data-screen="start">
         <div class="ov-card" data-screen="start">
           <div class="ov-dog" aria-hidden="true">
-            <svg viewBox="0 0 120 120" width="86" height="86">
+            <svg viewBox="0 0 120 120" width="76" height="76">
               <ellipse cx="60" cy="66" rx="34" ry="31" fill="#f6d9b6"/>
               <path d="M28 44c-8-16 2-26 12-22 6 2 8 10 6 18z" fill="#c98a5a"/>
               <path d="M92 44c8-16-2-26-12-22-6 2-8 10-6 18z" fill="#c98a5a"/>
@@ -84,7 +89,25 @@
             </svg>
           </div>
           <h1>코아 테트리스</h1>
-          <p class="ov-sub">블록에 붙은 아이템을 터뜨려라!</p>
+
+          <div class="mode-pick" aria-label="게임 모드">
+            <button type="button" class="mode-btn on" data-mode="solo">
+              <span class="mode-ico" aria-hidden="true">🎮</span>
+              <b>혼자 하기</b>
+            </button>
+            <button type="button" class="mode-btn battle" data-mode="battle">
+              <span class="mode-ico" aria-hidden="true">⚔️</span>
+              <b>가족 실시간 대전</b>
+              <small>방 코드로 함께</small>
+            </button>
+          </div>
+
+          <div class="item-mode-row">
+            <span class="im-label"><span aria-hidden="true">🎁</span> 아이템 모드</span>
+            <button class="switch" type="button" role="switch" aria-checked="true" data-item-switch aria-label="아이템 모드 켜기/끄기">
+              <span class="knob" aria-hidden="true"></span><b class="sw-txt">ON</b>
+            </button>
+          </div>
           <ul class="ov-items">
             <li><span>💣</span>폭탄</li>
             <li><span>⚡</span>번개</li>
@@ -93,6 +116,7 @@
             <li><span>🌟</span>2배</li>
             <li><span>🧹</span>청소</li>
           </ul>
+
           <div class="who" data-who="start">
             <p class="who-k">누가 할까요?</p>
             <div class="who-picks">
@@ -106,18 +130,68 @@
           <button class="cta" id="btn-start" type="button">시작하기</button>
           <button class="cta quiz-cta" id="btn-quiz-start" type="button" hidden>📚 영어·수학 문제 풀고 +1회 받기</button>
           <p class="ov-plays">오늘 남은 횟수 <b id="start-plays">3</b> / <span id="start-plays-max">3</span></p>
-          <p class="ov-hint">아이템이 있는 줄을 지우면 발동!<br>라운드가 오를수록 빨라지고, 3라운드부터 방해 줄이 올라와요.</p>
+          <p class="ov-hint">아이템이 있는 줄을 지우면 발동!<br>아이템을 끄면 클래식 테트리스로 플레이해요.</p>
+        </div>
+
+        <div class="ov-card" data-screen="battle">
+          <h2>⚔️ 가족 실시간 대전</h2>
+          <p class="ov-sub">방 코드만 있으면 멀리 있어도 함께해요</p>
+          <div class="battle-me">
+            <span class="bm-k">내 이름</span>
+            <b id="battle-me">플레이어</b>
+          </div>
+          <div class="who compact" data-who="battle">
+            <div class="who-picks">
+              <button type="button" data-player="솜이" aria-pressed="false">솜이</button>
+              <button type="button" data-player="쭈니" aria-pressed="false">쭈니</button>
+              <button type="button" data-player="엄마" aria-pressed="false">엄마</button>
+              <button type="button" data-player="아빠" aria-pressed="false">아빠</button>
+            </div>
+            <input class="who-input" type="text" maxlength="10" placeholder="직접 입력" aria-label="대전 플레이어 이름 직접 입력" autocomplete="off" spellcheck="false">
+          </div>
+          <p class="battle-net" id="battle-net"><span>⏳</span>방을 만들면 자동으로 연결돼요</p>
+          <button class="cta battle-cta" id="btn-battle-create" type="button">방 만들기 <small>4자리 코드 생성</small></button>
+          <div class="or-line"><span>또는</span></div>
+          <div class="join-row">
+            <input class="join-code" id="join-code" type="tel" inputmode="numeric" maxlength="4" placeholder="4821" aria-label="방 코드 4자리" autocomplete="off">
+            <button class="cta ghost join-btn" id="btn-battle-join" type="button">입장</button>
+          </div>
+          <p class="m-hint">방 코드는 숫자 4자리예요. 대전도 하루 횟수를 1회 써요.</p>
+          <button class="cta ghost" id="btn-battle-back" type="button">← 처음으로</button>
+        </div>
+
+        <div class="ov-card" data-screen="room">
+          <h2>대기실 🐾</h2>
+          <div class="room-code-box">
+            <span class="rc-k">방 코드</span>
+            <b class="rc-code" id="room-code">----</b>
+            <button class="rc-copy" id="btn-room-copy" type="button" aria-label="방 코드 복사">복사</button>
+          </div>
+          <p class="room-sub">가족에게 방 코드를 알려 주세요 · <b id="room-count">1</b>명 접속</p>
+          <ul class="room-members" id="room-members"></ul>
+          <p class="room-wait" id="room-wait">방장이 시작하길 기다리는 중…</p>
+          <p class="battle-net" id="room-net"><span>⏳</span>연결 중…</p>
+          <button class="cta battle-cta" id="btn-room-start" type="button" hidden>게임 시작</button>
+          <button class="cta ghost" id="btn-room-leave" type="button">나가기</button>
+          <p class="battle-record" id="battle-record"></p>
         </div>
 
         <div class="ov-card" data-screen="pause">
           <h2>잠시 쉬는 중 🐾</h2>
           <p class="ov-sub">숨 고르고 다시 할까요?</p>
+          <div class="item-mode-row">
+            <span class="im-label"><span aria-hidden="true">🎁</span> 아이템 모드</span>
+            <button class="switch" type="button" role="switch" aria-checked="true" data-item-switch aria-label="아이템 모드 켜기/끄기">
+              <span class="knob" aria-hidden="true"></span><b class="sw-txt">ON</b>
+            </button>
+          </div>
+          <p class="item-mode-note">끄면 남은 아이템이 사라지고 클래식 규칙으로 바뀌어요.</p>
           <button class="cta" id="btn-resume" type="button">계속하기</button>
           <button class="cta ghost" id="btn-restart-pause" type="button">처음부터</button>
         </div>
 
         <div class="ov-card" data-screen="over">
-          <h2>게임 끝!</h2>
+          <h2 id="over-title">게임 끝!</h2>
           <div class="ov-score">
             <div><span>SCORE</span><b id="over-score">0</b></div>
             <div><span>ROUND</span><b id="over-round">1</b></div>
@@ -125,6 +199,7 @@
           </div>
           <p class="over-who" id="over-who"><b>플레이어</b> 기록</p>
           <p class="ov-sub" id="over-msg">수고했어요!</p>
+          <p class="battle-line" id="battle-line" hidden></p>
           <div class="rk-mini">
             <button class="rk-head" id="btn-rank-more" type="button" aria-label="가족 랭킹 전체 보기">
               <b>🏆 가족 랭킹</b>
@@ -150,13 +225,20 @@
     </div>
 
     <div class="controls" id="controls">
-      <button class="pad" data-act="left" type="button" aria-label="왼쪽으로">◀</button>
-      <button class="pad" data-act="down" type="button" aria-label="아래로">▼</button>
-      <button class="pad" data-act="right" type="button" aria-label="오른쪽으로">▶</button>
-      <button class="pad rotate" data-act="rotate" type="button" aria-label="회전">↻</button>
-      <button class="pad hold" data-act="hold" type="button" aria-label="홀드">HOLD</button>
-      <button class="pad hard" data-act="hard" type="button" aria-label="하드 드롭">⬇ 하드드롭</button>
-      <button class="pad pause" data-act="pause" type="button" aria-label="일시정지">⏸</button>
+      <div class="lpad">
+        <button class="pad hold" data-act="hold" type="button" aria-label="홀드">
+          <span class="pad-ico" aria-hidden="true">🔄</span><span class="pad-txt">홀드</span>
+        </button>
+        <button class="pad hard" data-act="hard" type="button" aria-label="하드 드롭">
+          <span class="pad-ico" aria-hidden="true">⤓</span><span class="pad-txt">하드</span>
+        </button>
+      </div>
+      <div class="dpad" role="group" aria-label="방향키">
+        <button class="pad up" data-act="rotate" type="button" aria-label="회전 (위쪽 화살표)">↑</button>
+        <button class="pad left" data-act="left" type="button" aria-label="왼쪽으로">←</button>
+        <button class="pad down" data-act="down" type="button" aria-label="아래로">↓</button>
+        <button class="pad right" data-act="right" type="button" aria-label="오른쪽으로">→</button>
+      </div>
     </div>
   </div>
 
@@ -171,6 +253,12 @@
         <li><span class="g-ico">🌟</span><div><b>2배 피버</b><p>10초 동안 점수 두 배</p></div></li>
         <li><span class="g-ico">🧹</span><div><b>바닥 청소</b><p>맨 아래 두 줄을 한 번에 비워요</p></div></li>
       </ul>
+      <p class="g-note">🎁 아이템 모드를 <b>OFF</b> 하면 아이템·방해 줄 없이 클래식 테트리스로 플레이해요.</p>
+    </section>
+    <section class="g-card">
+      <h3>⚔️ 가족 실시간 대전</h3>
+      <p class="g-p">방을 만들면 <b>4자리 방 코드</b>가 생겨요. 가족이 그 코드를 입력해 들어오면 대기실에 모이고, 방장이 <b>게임 시작</b>을 누르면 함께 시작해요.</p>
+      <p class="g-p">한 번에 <b>2줄 이상</b> 지우면 상대 보드 아래로 회색 방해 줄이 올라가요. 상대가 먼저 무너지면 <b>🏆 승리!</b></p>
     </section>
     <section class="g-card">
       <h3>조작법</h3>
@@ -182,6 +270,7 @@
         <li><kbd>C</kbd><span>홀드</span></li>
         <li><kbd>P</kbd><span>일시정지</span></li>
       </ul>
+      <p class="g-note">폰에서는 오른손 방향키(↑←↓→)와 왼손 하드/홀드로 조작해요.</p>
     </section>
     <section class="g-card">
       <h3>🏆 가족 랭킹</h3>
@@ -189,7 +278,7 @@
     </section>
     <section class="g-card tip">
       <h3>한 줄 팁</h3>
-      <p>아이템이 박힌 블록을 한 줄에 모아 지우면, 그 줄이 터지면서 아이템이 발동해요. 3라운드부터 올라오는 회색 방해 줄은 구멍을 맞춰 지우세요.</p>
+      <p>아이템이 박힌 블록을 한 줄에 모아 지우면, 그 줄이 터지면서 아이템이 발동해요. 대전에서는 2줄 이상을 한 번에 지워 공격을 보내 보세요.</p>
     </section>
   </aside>
 </div>
@@ -316,6 +405,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="meta.js"></script>
+<script src="battle.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
