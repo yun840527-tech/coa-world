@@ -18,7 +18,7 @@
     date: todayKey(),
     used: 0,
     bonus: 0,
-    settings: { daily: 3, age: 8, pin: DEFAULT_PIN, muted: false, player: '솜이' },
+    settings: { daily: 3, age: 8, pin: DEFAULT_PIN, muted: false, sound: 'on', player: '솜이' },
     best: { watermelon: 0, match: 0, puzzle: 0 }
   };
 
@@ -40,6 +40,10 @@
       if (Number.isFinite(+parsed.settings.age)) s.settings.age = clamp(+parsed.settings.age, 5, 13);
       if (typeof parsed.settings.pin === 'string' && /^\d{4}$/.test(parsed.settings.pin)) s.settings.pin = parsed.settings.pin;
       s.settings.muted = !!parsed.settings.muted;
+      var sound = parsed.settings.sound;
+      if (sound === 'on' || sound === 'sfx' || sound === 'off') s.settings.sound = sound;
+      else s.settings.sound = s.settings.muted ? 'off' : 'on';
+      s.settings.muted = s.settings.sound === 'off';
       if (typeof parsed.settings.player === 'string') {
         var name = parsed.settings.player.replace(/[<>&"]/g, '').trim().slice(0, 8);
         if (name) s.settings.player = name;
@@ -92,6 +96,11 @@
         if (k === 'daily') state.settings.daily = clamp(Math.round(patch.daily), 1, 20);
         else if (k === 'age') state.settings.age = clamp(Math.round(patch.age), 5, 13);
         else if (k === 'muted') state.settings.muted = !!patch.muted;
+        else if (k === 'sound') {
+          var sd = patch.sound;
+          state.settings.sound = (sd === 'on' || sd === 'sfx' || sd === 'off') ? sd : 'on';
+          state.settings.muted = state.settings.sound === 'off';
+        }
         else if (k === 'player') {
           var nm = String(patch.player || '').replace(/[<>&"]/g, '').trim().slice(0, 8);
           if (nm) state.settings.player = nm;
@@ -103,7 +112,15 @@
     },
     setDaily: function (n) { state.settings.daily = clamp(Math.round(n), 1, 20); save(); return state.settings.daily; },
     setAge: function (n) { state.settings.age = clamp(Math.round(n), 5, 13); save(); return state.settings.age; },
-    setMuted: function (m) { state.settings.muted = !!m; save(); return state.settings.muted; },
+    setMuted: function (m) { return Store.setSound(m ? 'off' : 'on'); },
+    /** 소리 모드: on(배경음악+효과음) / sfx(효과음만) / off(음소거) */
+    setSound: function (s) {
+      state.settings.sound = (s === 'on' || s === 'sfx' || s === 'off') ? s : 'on';
+      state.settings.muted = state.settings.sound === 'off';
+      save();
+      return state.settings.sound;
+    },
+    sound: function () { return state.settings.sound || (state.settings.muted ? 'off' : 'on'); },
     player: function () { return state.settings.player; },
     setPlayer: function (name) {
       var nm = String(name || '').replace(/[<>&"]/g, '').trim().slice(0, 8);

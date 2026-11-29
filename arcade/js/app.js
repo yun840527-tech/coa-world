@@ -196,6 +196,7 @@
     if (name !== 'puzzle' && window.Puzzle) Puzzle.pause();
 
     currentTab = name;
+    if (window.Sfx) Sfx.setBgmVariant(name === 'matching' ? 'matching' : (name === 'puzzle' ? 'puzzle' : 'watermelon'));
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
       var on = t.dataset.tab === name;
       t.classList.toggle('is-active', on);
@@ -245,10 +246,13 @@
   function updateMuteBtn() {
     var btn = $('btnMute');
     if (!btn) return;
-    var muted = window.Store ? Store.settings().muted : false;
-    btn.textContent = muted ? '🔇' : '🔊';
-    btn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
-    btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    var m = window.Store ? Store.sound() : 'on';
+    var meta = window.SfxMode || { ICON: { on: '🔊', sfx: '🎵', off: '🔇' }, NAME: { on: '배경음악 + 효과음', sfx: '효과음만', off: '음소거' } };
+    btn.textContent = meta.ICON[m] || '🔊';
+    btn.dataset.sound = m;
+    btn.setAttribute('aria-label', '소리: ' + (meta.NAME[m] || '배경음악 + 효과음') + ' · 누르면 소리 설정이 바뀝니다');
+    btn.setAttribute('aria-pressed', m === 'off' ? 'true' : 'false');
+    btn.title = '소리: ' + (meta.NAME[m] || '') + ' · 🔊 배경음악+효과음 → 🎵 효과음만 → 🔇 음소거';
   }
 
   /* ---------------- 게임 시작 ---------------- */
@@ -490,13 +494,18 @@
 
     var btnMute = $('btnMute');
     if (btnMute) btnMute.addEventListener('click', function () {
-      var muted = !Store.settings().muted;
-      Store.setMuted(muted);
-      if (window.Sfx) Sfx.setMuted(muted);
-      if (muted && window.Speech) Speech.cancel();
+      var order = (window.SfxMode && window.SfxMode.MODES) || ['on', 'sfx', 'off'];
+      var cur = Store.sound();
+      var idx = order.indexOf(cur);
+      var next = order[(idx + 1) % order.length];
+      Store.setSound(next);
+      if (window.Sfx) Sfx.setMode(next);
+      if (next === 'off' && window.Speech) Speech.cancel();
       updateMuteBtn();
-      if (!muted && window.Sfx) Sfx.pop();
-      Toast(muted ? '소리를 껐어요' : '소리를 켰어요', 1200);
+      if (next === 'on' && window.Sfx) { Sfx.pop(); Sfx.unlock(); }
+      else if (next === 'sfx' && window.Sfx) Sfx.tap();
+      var names = (window.SfxMode && window.SfxMode.NAME) || { on: '배경음악 + 효과음', sfx: '효과음만', off: '음소거' };
+      Toast(next === 'on' ? '🔊 ' + names.on : next === 'sfx' ? '🎵 ' + names.sfx : '🔇 ' + names.off, 1200);
     });
 
     var map = {
@@ -577,10 +586,17 @@
       }
     });
 
-    // 첫 터치에 오디오 잠금 해제
+    // 첫 터치에 오디오 잠금 해제 + 배경음악 시작 (모바일 자동재생 제한 대응)
     document.addEventListener('pointerdown', function once() {
-      if (window.Sfx) { Sfx.setMuted(Store.settings().muted); Sfx.unlock(); }
+      if (window.Sfx) { Sfx.setMode(Store.sound()); Sfx.unlock(); }
       document.removeEventListener('pointerdown', once);
+    });
+
+    // 탭을 벗어나면 배경음악을 멈추고, 돌아오면 다시
+    document.addEventListener('visibilitychange', function () {
+      if (!window.Sfx) return;
+      if (document.hidden) Sfx.stopBgm(0.2);
+      else if (Store.sound() === 'on') Sfx.startBgm();
     });
 
     window.addEventListener('coa:state-updated', function () { refresh(); });
@@ -601,8 +617,9 @@
 
   /* ---------------- 부트 ---------------- */
   function boot() {
-    if (window.Sfx) Sfx.setMuted(Store.settings().muted);
+    if (window.Sfx) Sfx.setMode(Store.sound(), { noStart: true });
     updateMuteBtn();
+    if (window.Sfx) Sfx.setBgmVariant('watermelon');
     if (window.Watermelon) Watermelon.init();
     if (window.Matching) Matching.init();
     if (window.Puzzle) Puzzle.init();

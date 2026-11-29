@@ -9,6 +9,12 @@
   var supported = !!(synth && window.SpeechSynthesisUtterance);
   var voices = [];
   var preferred = null;
+  var duckSeq = 0;
+
+  /* 발음이 나오는 동안에는 배경음악을 낮춰 또렷하게 들리게 한다 */
+  function duckBgm(on) {
+    try { if (window.Sfx && window.Sfx.duckBgm) window.Sfx.duckBgm(!!on); } catch (e) { /* noop */ }
+  }
 
   function rank(v) {
     var name = (v.name || '').toLowerCase();
@@ -43,6 +49,8 @@
     if (!supported || !text) return false;
     opts = opts || {};
     try {
+      duckSeq++;
+      var token = duckSeq;
       synth.cancel();
       var u = new SpeechSynthesisUtterance(String(text));
       u.lang = 'en-US';
@@ -50,12 +58,23 @@
       u.pitch = opts.pitch == null ? 1.05 : opts.pitch;
       u.volume = opts.volume == null ? 1 : opts.volume;
       if (preferred) u.voice = preferred;
-      if (typeof opts.onstart === 'function') u.onstart = opts.onstart;
-      if (typeof opts.onend === 'function') u.onend = opts.onend;
-      if (typeof opts.onerror === 'function') u.onerror = opts.onerror;
+      duckBgm(true);
+      // onend/onerror 가 오지 않는 브라우저를 위한 안전 복구 타이머
+      var est = Math.min(12000, 600 + String(text).length * 85);
+      setTimeout(function () { if (token === duckSeq) duckBgm(false); }, est);
+      u.onstart = function () { if (typeof opts.onstart === 'function') opts.onstart(); };
+      u.onend = function () {
+        if (token === duckSeq) duckBgm(false);
+        if (typeof opts.onend === 'function') opts.onend();
+      };
+      u.onerror = function () {
+        if (token === duckSeq) duckBgm(false);
+        if (typeof opts.onerror === 'function') opts.onerror();
+      };
       synth.speak(u);
       return true;
     } catch (e) {
+      duckBgm(false);
       return false;
     }
   }
@@ -72,6 +91,10 @@
       if (muted) return false;
       return speak(text, { rate: 0.88 });
     },
-    cancel: function () { if (supported) { try { synth.cancel(); } catch (e) { /* noop */ } } }
+    cancel: function () {
+      duckSeq++;
+      duckBgm(false);
+      if (supported) { try { synth.cancel(); } catch (e) { /* noop */ } }
+    }
   };
 })();
