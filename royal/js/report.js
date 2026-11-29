@@ -1,5 +1,5 @@
 /* ============================================================
-   📊 관리자용 아이들 활동 리포트 — 코아 로얄 매치
+   📊 관리자용 아이들 활동 리포트 — 코아 킹덤
    ============================================================ */
 (function () {
   'use strict';
@@ -51,7 +51,7 @@
 
     if (elToday) {
       elToday.innerHTML =
-        card('💎 로얄 매치', num(today.royal.plays) + '<span>판</span>',
+        card('👑 코아 킹덤', num(today.royal.plays) + '<span>판</span>',
           '최고 <b>' + num(today.royal.bestScore) + '점</b> · 클리어 ' + num(today.royal.levels) + '레벨') +
         card('✨ 특수 블록', num(today.royal.specials) + '<span>개</span>',
           '터뜨린 보석 <b>' + num(today.royal.gems) + '개</b>') +
@@ -82,11 +82,11 @@
         li.innerHTML =
           '<div class="rep-date"><b>' + (i === 0 ? '오늘' : p[1] + '/' + p[2]) + '</b><span>' + dowLabel(d.date) + '요일</span></div>' +
           '<div class="rep-bars">' +
-            row('💎', d.royal.plays + '판', d.royal.plays, maxPlay, '') +
+            row('👑', d.royal.plays + '판', d.royal.plays, maxPlay, '') +
             row('📚', d.quiz.asked ? (d.quiz.correct + '/' + d.quiz.asked) : '0', d.quiz.asked, maxQuiz, ' q') +
           '</div>' +
           '<div class="rep-day-detail">' +
-            '최고 <b>💎 ' + num(d.royal.bestScore) + '점</b>' +
+            '최고 <b>👑 ' + num(d.royal.bestScore) + '점</b>' +
             '레벨 <b>' + num(d.royal.levels) + '</b>' +
             '보석 <b>' + num(d.royal.gems) + '개</b>' +
             '영어 <b>' + d.quiz.english.correct + '/' + d.quiz.english.asked + '</b>' +
@@ -100,7 +100,7 @@
 
     if (elTotal) {
       elTotal.innerHTML =
-        '7일 합계 · 💎 <b>' + num(t.royalPlays) + '판</b>' +
+        '7일 합계 · 👑 <b>' + num(t.royalPlays) + '판</b>' +
         '최고 <b>' + num(t.royalBest) + '점</b>' +
         '레벨 <b>' + num(t.royalLevels) + '</b>' +
         '보석 <b>' + num(t.royalGems) + '개</b>' +
