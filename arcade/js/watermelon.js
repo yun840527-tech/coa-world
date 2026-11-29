@@ -10,9 +10,24 @@
   var W = 360, H = 560, dpr = 1, U = 1;
   var MAX_TIER = 10;
 
-  var G = 2300;
-  var STEP = 1 / 120;
+  /* ---------------- 물리 상수 -------------
+     2026-11-29 사용자 요청: 떨어지고 굴러가는 느낌을 약 1.5배 더 경쾌하게
+     - 중력 2300 → 3450 (×1.5)
+     - 공기 감쇠를 줄여 속도가 더 오래 살아 있게
+     - 바닥 마찰을 풀어 굴러가는 거리를 늘리고, 반발은 조금 올려 탄력을 준다
+     - 충돌 해소(겹침 보정)를 단단하게 해서 뭉치는 느낌을 줄인다
+  */
+  var G = 3450;                    // 중력 (U 스케일 곱해 사용)
+  var STEP = 1 / 150;              // 물리 스텝 (기존 1/120 → 더 촐촐하게)
   var SOLVER_ITER = 6;
+  var AIR_DRAG_X = 0.5;            // 가로 공기 감쇠 (기존 1.2)
+  var AIR_DRAG_Y = 0.18;           // 세로 공기 감쇠 (기존 0.35)
+  var FLOOR_BOUNCE = 0.18;         // 바닥 반발 (기존 0.12)
+  var WALL_BOUNCE = 0.26;          // 벽 반발 (기존 0.2)
+  var FLOOR_FRICTION = 0.985;      // 바닥 마찰 (기존 0.9 → 더 오래 굴러감)
+  var HIT_BOUNCE = 0.10;           // 과일끼리 반발 (기존 0.06)
+  var HIT_FRICTION = 0.28;         // 과일끼리 접선 마찰 (기존 0.45)
+  var ROLL_GAIN = 0.85;            // 바닥에서 구르는 회전 반영
 
   var fruits = [];
   var particles = [];
@@ -249,7 +264,7 @@
     var tier = pending.tier;
     var r = radius(tier);
     var f = makeFruit(clampX(pending.x, tier), spawnY(), tier);
-    f.vy = 60;
+    f.vy = 150;
     fruits.push(f);
     if (window.Sfx) Sfx.drop();
     pending = null;
@@ -291,11 +306,11 @@
       f = fruits[i];
       if (f.dead) continue;
       f.vy += G2 * dt;
-      f.vx *= (1 - 1.2 * dt);
-      f.vy *= (1 - 0.35 * dt);
+      f.vx *= (1 - AIR_DRAG_X * dt);
+      f.vy *= (1 - AIR_DRAG_Y * dt);
       f.x += f.vx * dt;
       f.y += f.vy * dt;
-      f.rot += f.spin * dt * 0.35;
+      f.rot += f.spin * dt;
       if (f.pop > 0) f.pop = Math.max(0, f.pop - dt * 4);
     }
 
@@ -306,16 +321,17 @@
         if (f.dead) continue;
         if (f.x - f.r < 0) {
           f.x = f.r;
-          if (f.vx < 0) f.vx = -f.vx * 0.2;
+          if (f.vx < 0) f.vx = -f.vx * WALL_BOUNCE;
         } else if (f.x + f.r > W) {
           f.x = W - f.r;
-          if (f.vx > 0) f.vx = -f.vx * 0.2;
+          if (f.vx > 0) f.vx = -f.vx * WALL_BOUNCE;
         }
         if (f.y + f.r > H) {
           f.y = H - f.r;
-          if (f.vy > 0) f.vy = -f.vy * 0.12;
-          f.vx *= 0.9;
-          f.spin *= 0.9;
+          if (f.vy > 0) f.vy = -f.vy * FLOOR_BOUNCE;
+          // 바닥에서 구를 때는 속도에 맞춰 몸도 굴러가게
+          f.spin = f.spin * (1 - ROLL_GAIN) + (f.vx / Math.max(6, f.r)) * ROLL_GAIN;
+          f.vx *= FLOOR_FRICTION;
         }
         if (f.y - f.r < -H) { f.y = -H + f.r; f.vy = Math.abs(f.vy) * 0.2; }
       }
@@ -344,7 +360,7 @@
           var nx = dx / d, ny = dy / d;
           var overlap = minD - d;
           var totalInv = a.inv + b.inv;
-          var corr = Math.max(0, overlap - 0.25) * 0.85 / totalInv;
+          var corr = Math.max(0, overlap - 0.1) * 0.95 / totalInv;
           a.x -= nx * corr * a.inv;
           a.y -= ny * corr * a.inv;
           b.x += nx * corr * b.inv;
@@ -354,7 +370,7 @@
           var rvy = b.vy - a.vy;
           var vn = rvx * nx + rvy * ny;
           if (vn < 0) {
-            var e = 0.06;
+            var e = HIT_BOUNCE;
             var jimp = -(1 + e) * vn / totalInv;
             a.vx -= jimp * nx * a.inv;
             a.vy -= jimp * ny * a.inv;
@@ -364,7 +380,7 @@
             // 접선 마찰
             var tx = -ny, ty = nx;
             var vt = rvx * tx + rvy * ty;
-            var jt = -vt / totalInv * 0.45;
+            var jt = -vt / totalInv * HIT_FRICTION;
             a.vx -= jt * tx * a.inv;
             a.vy -= jt * ty * a.inv;
             b.vx += jt * tx * b.inv;
@@ -590,7 +606,7 @@
     if (cooldown > 0) cooldown = Math.max(0, cooldown - dtReal);
     accum += dtReal;
     var guard = 0;
-    while (accum >= STEP && guard++ < 8) {
+    while (accum >= STEP && guard++ < 10) {
       physics(STEP);
       accum -= STEP;
     }
@@ -651,6 +667,12 @@
     _state: function () {
       return { state: state, score: score, fruits: fruits.length, pending: pending ? pending.tier : null, danger: dangerTime };
     },
-    _dropAt: function (x) { if (pending) { pending.x = clampX(x, pending.tier); drop(); } }
+    _dropAt: function (x) { if (pending) { pending.x = clampX(x, pending.tier); drop(); } },
+    /** 테스트/디버그용 — 과일 위치·속도 */
+    _fruits: function () {
+      return fruits.map(function (f) {
+        return { x: f.x, y: f.y, r: f.r, vx: f.vx, vy: f.vy, tier: f.tier, spin: f.spin, rot: f.rot };
+      });
+    }
   };
 })();

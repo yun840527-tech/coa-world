@@ -6,6 +6,7 @@
 
   var KEY = 'coa-arcade-rankings-v1';
   var KEEP = 20;
+  var GAMES = ['watermelon', 'match', 'puzzle'];
   var DEFAULT_PLAYERS = ['솜이', '쭈니', '엄마', '아빠'];
 
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -22,9 +23,9 @@
   function load() {
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
-    var d = { watermelon: [], match: [] };
+    var d = { watermelon: [], match: [], puzzle: [] };
     if (raw && typeof raw === 'object') {
-      ['watermelon', 'match'].forEach(function (g) {
+      GAMES.forEach(function (g) {
         if (Array.isArray(raw[g])) {
           d[g] = raw[g]
             .filter(function (e) { return e && Number.isFinite(+e.score); })
@@ -44,7 +45,7 @@
   }
 
   function save() {
-    ['watermelon', 'match'].forEach(function (g) {
+    GAMES.forEach(function (g) {
       data[g].sort(function (a, b) {
         return b.score - a.score || a.ts - b.ts;
       });
@@ -57,7 +58,7 @@
   }
 
   function add(game, name, score) {
-    if (game !== 'watermelon' && game !== 'match') return null;
+    if (GAMES.indexOf(game) < 0) return null;
     var s = Math.max(0, Math.round(score || 0));
     if (s <= 0) return null;
     var entry = {
@@ -96,16 +97,17 @@
   window.Ranking = {
     KEY: KEY,
     players: DEFAULT_PLAYERS,
+    games: GAMES.slice(),
     add: add,
     rename: rename,
     top: top,
     hasAny: hasAny,
     all: function () {
-      return { watermelon: top('watermelon', 10), match: top('match', 10) };
+      return { watermelon: top('watermelon', 10), match: top('match', 10), puzzle: top('puzzle', 10) };
     },
     clear: function (game) {
       if (game) data[game] = [];
-      else { data.watermelon = []; data.match = []; }
+      else GAMES.forEach(function (g) { data[g] = []; });
       save();
     }
   };

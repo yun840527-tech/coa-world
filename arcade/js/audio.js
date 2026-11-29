@@ -117,6 +117,22 @@
       [523, 659, 784].forEach(function (n, i) {
         tone(n, 0.14, { type: 'triangle', gain: 0.1, when: i * 0.07 });
       });
+    },
+    /** 블록을 판에 놓을 때 */
+    block: function () {
+      tone(320, 0.09, { type: 'triangle', gain: 0.11, to: 200 });
+      noise(0.06, { gain: 0.035, freq: 900 });
+    },
+    /** 줄이 터질 때 — 줄 수와 콤보 배수에 따라 음이 올라간다 */
+    blast: function (lines, mult) {
+      var step = Math.min(5, Math.max(1, mult || 1));
+      var notes = [523, 659, 784, 988, 1175];
+      var count = Math.min(notes.length, 2 + Math.max(0, (lines || 1) - 1));
+      for (var i = 0; i < count; i++) {
+        tone(notes[i] * Math.pow(1.03, step), 0.2, { type: 'triangle', gain: 0.1, when: i * 0.055 });
+      }
+      tone(1046, 0.16, { type: 'sine', gain: 0.06, when: 0.02 });
+      noise(0.18, { gain: 0.05, freq: 2600 });
     }
   };
 

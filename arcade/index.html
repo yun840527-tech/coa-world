@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
 <meta name="theme-color" content="#FFF3E2" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="description" content="코아 아케이드 — 과일 합치기와 영단어 짝 맞추기로 놀면서 영어·수학을 익히는 우리 아이 미니게임" />
+<meta name="description" content="코아 아케이드 — 과일 합치기·영단어 짝 맞추기·퍼즐 블라스트로 놀면서 영어·수학을 익히는 우리 아이 미니게임" />
 <title>코아 아케이드 🕹️</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/icon-192.png" />
@@ -43,10 +43,13 @@
 
   <nav class="tabs" role="tablist" aria-label="게임 선택">
     <button id="tabWatermelon" class="tab is-active" role="tab" aria-selected="true" aria-controls="view-watermelon" data-tab="watermelon" type="button">
-      <span aria-hidden="true">🍉</span> 과일 합치기
+      <span class="tab-ico" aria-hidden="true">🍉</span><span class="tab-txt">과일 합치기</span>
     </button>
     <button id="tabMatching" class="tab" role="tab" aria-selected="false" aria-controls="view-matching" data-tab="matching" type="button">
-      <span aria-hidden="true">🃏</span> 영단어 짝 맞추기
+      <span class="tab-ico" aria-hidden="true">🃏</span><span class="tab-txt">영단어 짝 맞추기</span>
+    </button>
+    <button id="tabPuzzle" class="tab" role="tab" aria-selected="false" aria-controls="view-puzzle" data-tab="puzzle" type="button">
+      <span class="tab-ico" aria-hidden="true">🧩</span><span class="tab-txt">퍼즐 블라스트</span>
     </button>
   </nav>
 
@@ -180,6 +183,72 @@
               <button class="btn btn-ghost" id="mtHomeBtn" type="button">그만두기</button>
             </div>
             <button class="link-btn result-rank-link" type="button" data-open-rank="match">🏆 가족 랭킹 보기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== 게임 3 : 퍼즐 블라스트 ======== -->
+    <section class="view" id="view-puzzle" role="tabpanel" aria-labelledby="tabPuzzle" hidden>
+      <div class="hud hud-pb">
+        <div class="hud-cell">
+          <span class="hud-label">점수</span>
+          <b class="hud-value" id="pbScore">0</b>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">콤보</span>
+          <b class="hud-value combo" id="pbCombo">x1</b>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">최고</span>
+          <b class="hud-value" id="pbBest">0</b>
+        </div>
+      </div>
+
+      <div class="pb-wrap" id="pbWrap">
+        <div class="pb-board-shell" id="pbShell">
+          <div class="pb-board" id="pbBoard" role="grid" aria-label="퍼즐 블라스트 8×8 보드">
+            <div class="pb-cells" id="pbCells"></div>
+            <div class="pb-fx" id="pbFx" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="pb-tray" id="pbTray" aria-label="놓을 블록 세 개"></div>
+        <p class="pb-hint" id="pbHint">블록을 끌어다 놓아요 · 손을 떼면 그 자리에 쏙!</p>
+
+        <div class="board-overlay" id="pbOverlay">
+          <div class="ov-card">
+            <div class="ov-emoji" aria-hidden="true">🧩</div>
+            <h2>퍼즐 블라스트</h2>
+            <p class="ov-desc">블록을 8×8 판에 놓아<br />가로·세로 한 줄을 꽉 채워 터뜨려요!</p>
+            <div class="player-pick">
+              <span class="player-pick-label">누가 놀까요?</span>
+              <div class="player-chips" data-picker="pb"></div>
+            </div>
+            <button class="btn btn-primary" id="pbStartBtn" type="button">
+              놀이 시작 <span class="btn-cost">-1회</span>
+            </button>
+            <p class="ov-note" id="pbOverlayNote">오늘 남은 횟수 3회</p>
+          </div>
+        </div>
+
+        <div class="board-overlay gameover" id="pbGameover" hidden>
+          <div class="ov-card">
+            <div class="ov-emoji" aria-hidden="true">🧩</div>
+            <h2>더 놓을 곳이 없어요!</h2>
+            <div class="result-score">
+              <span>이번 점수</span>
+              <b id="pbFinalScore">0</b>
+            </div>
+            <p class="ov-note" id="pbBestNote">최고 기록 0점</p>
+            <p class="ov-note" id="pbRunNote">줄 0개 · 최고 콤보 x1</p>
+            <p class="result-player">이번 판 <b id="pbResultPlayer">솜이</b>
+              <button class="link-btn" type="button" data-change-player="puzzle">바꾸기</button></p>
+            <div class="ov-buttons">
+              <button class="btn btn-primary" id="pbRetryBtn" type="button">한 번 더 <span class="btn-cost">-1회</span></button>
+              <button class="btn btn-ghost" id="pbHomeBtn" type="button">그만두기</button>
+            </div>
+            <button class="link-btn result-rank-link" type="button" data-open-rank="puzzle">🏆 가족 랭킹 보기</button>
           </div>
         </div>
       </div>
@@ -386,6 +455,7 @@
       <div class="rank-tabs" role="tablist" aria-label="게임 선택">
         <button type="button" class="rank-tab is-on" data-rank="watermelon">🍉 과일 합치기</button>
         <button type="button" class="rank-tab" data-rank="match">🃏 영단어 짝</button>
+        <button type="button" class="rank-tab" data-rank="puzzle">🧩 퍼즐 블라스트</button>
       </div>
       <ol class="rank-list" id="rankList"></ol>
       <p class="rank-empty" id="rankEmpty" hidden>아직 기록이 없어요.<br />첫 기록을 세워 볼까요?</p>
@@ -426,6 +496,7 @@
 <script src="js/fruits.js"></script>
 <script src="js/watermelon.js"></script>
 <script src="js/matching.js"></script>
+<script src="js/puzzle.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/report.js"></script>
 <script src="js/app.js"></script>

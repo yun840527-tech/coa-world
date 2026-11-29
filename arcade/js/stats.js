@@ -27,6 +27,7 @@
     return {
       wm: { plays: 0, best: 0, merges: 0 },
       mt: { plays: 0, best: 0, clears: 0 },
+      pz: { plays: 0, best: 0, lines: 0 },
       quiz: { en: { ask: 0, ok: 0 }, ma: { ask: 0, ok: 0 }, bonus: 0 }
     };
   }
@@ -38,6 +39,9 @@
     });
     ['plays', 'best', 'clears'].forEach(function (k) {
       if (raw.mt && Number.isFinite(+raw.mt[k])) d.mt[k] = +raw.mt[k];
+    });
+    ['plays', 'best', 'lines'].forEach(function (k) {
+      if (raw.pz && Number.isFinite(+raw.pz[k])) d.pz[k] = +raw.pz[k];
     });
     ['en', 'ma'].forEach(function (k) {
       if (raw.quiz && raw.quiz[k]) {
@@ -99,6 +103,7 @@
       return mutate(null, function (d) {
         if (game === 'watermelon') d.wm.plays += 1;
         else if (game === 'match') d.mt.plays += 1;
+        else if (game === 'puzzle') d.pz.plays += 1;
       });
     },
 
@@ -108,6 +113,7 @@
       return mutate(null, function (d) {
         if (game === 'watermelon') d.wm.best = Math.max(d.wm.best, s);
         else if (game === 'match') d.mt.best = Math.max(d.mt.best, s);
+        else if (game === 'puzzle') d.pz.best = Math.max(d.pz.best, s);
       });
     },
 
@@ -117,6 +123,11 @@
 
     recordMatchClear: function () {
       return mutate(null, function (d) { d.mt.clears += 1; });
+    },
+
+    /** 퍼즐 블라스트에서 터뜨린 줄 수 */
+    recordPuzzleLines: function (count) {
+      return mutate(null, function (d) { d.pz.lines += Math.max(0, Math.round(count || 1)); });
     },
 
     /** kind: 'en' | 'ma' */
@@ -140,6 +151,7 @@
         date: key || dateKey(),
         watermelon: { plays: d.wm.plays, bestScore: d.wm.best, merges: d.wm.merges },
         match: { plays: d.mt.plays, bestScore: d.mt.best, clears: d.mt.clears },
+        puzzle: { plays: d.pz.plays, bestScore: d.pz.best, lines: d.pz.lines },
         quiz: {
           english: { asked: d.quiz.en.ask, correct: d.quiz.en.ok, accuracy: rate(d.quiz.en.ok, d.quiz.en.ask) },
           math: { asked: d.quiz.ma.ask, correct: d.quiz.ma.ok, accuracy: rate(d.quiz.ma.ok, d.quiz.ma.ask) },
@@ -161,6 +173,7 @@
         days: n,
         watermelonPlays: 0, watermelonBest: 0,
         matchPlays: 0, matchBest: 0,
+        puzzlePlays: 0, puzzleBest: 0, puzzleLines: 0,
         quizAsked: 0, quizCorrect: 0, quizAccuracy: 0,
         quizEnglishAsked: 0, quizEnglishCorrect: 0,
         quizMathAsked: 0, quizMathCorrect: 0,
@@ -171,6 +184,9 @@
         t.watermelonBest = Math.max(t.watermelonBest, d.watermelon.bestScore);
         t.matchPlays += d.match.plays;
         t.matchBest = Math.max(t.matchBest, d.match.bestScore);
+        t.puzzlePlays += d.puzzle.plays;
+        t.puzzleBest = Math.max(t.puzzleBest, d.puzzle.bestScore);
+        t.puzzleLines += d.puzzle.lines;
         t.quizAsked += d.quiz.asked;
         t.quizCorrect += d.quiz.correct;
         t.quizEnglishAsked += d.quiz.english.asked;
@@ -190,7 +206,7 @@
       var sum = api.summary(n);
       var today = api.getDay();
       var child = opts.child || null;
-      var rankings = { watermelon: [], match: [] };
+      var rankings = { watermelon: [], match: [], puzzle: [] };
       try {
         if (window.Ranking) rankings = window.Ranking.all();
       } catch (e) { /* noop */ }
@@ -207,6 +223,9 @@
           watermelonBestScore: today.watermelon.bestScore,
           matchPlays: today.match.plays,
           matchBestScore: today.match.bestScore,
+          puzzlePlays: today.puzzle.plays,
+          puzzleBestScore: today.puzzle.bestScore,
+          puzzleLines: today.puzzle.lines,
           quizAsked: today.quiz.asked,
           quizCorrect: today.quiz.correct,
           quizAccuracy: today.quiz.accuracy,

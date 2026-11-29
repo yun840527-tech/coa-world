@@ -55,6 +55,8 @@
           '최고 <b>' + num(today.watermelon.bestScore) + '점</b> · 합체 ' + num(today.watermelon.merges) + '번') +
         card('🃏 영단어 짝', num(today.match.plays) + '<span>판</span>',
           '최고 <b>' + num(today.match.bestScore) + '점</b> · 클리어 ' + num(today.match.clears) + '라운드') +
+        card('🧩 퍼즐 블라스트', num(today.puzzle.plays) + '<span>판</span>',
+          '최고 <b>' + num(today.puzzle.bestScore) + '점</b> · 줄 ' + num(today.puzzle.lines) + '개') +
         '<div class="rep-card wide">' +
           '<div class="rep-title">📚 오늘 푼 문제</div>' +
           '<div class="rep-main">' + (today.quiz.asked
@@ -71,7 +73,7 @@
       var maxPlay = 1;
       var maxQuiz = 1;
       sum.days.forEach(function (d) {
-        maxPlay = Math.max(maxPlay, d.watermelon.plays, d.match.plays);
+        maxPlay = Math.max(maxPlay, d.watermelon.plays, d.match.plays, d.puzzle.plays);
         maxQuiz = Math.max(maxQuiz, d.quiz.asked);
       });
       elList.innerHTML = '';
@@ -84,10 +86,11 @@
           '<div class="rep-bars">' +
             row('🍉', d.watermelon.plays, maxPlay, '') +
             row('🃏', d.match.plays, maxPlay, '') +
+            row('🧩', d.puzzle.plays, maxPlay, '') +
             row('📚', d.quiz.asked ? (d.quiz.correct + '/' + d.quiz.asked) : '0', maxQuiz, ' q', d.quiz.asked) +
           '</div>' +
           '<div class="rep-day-detail">' +
-            '최고 <b>🍉 ' + num(d.watermelon.bestScore) + ' · 🃏 ' + num(d.match.bestScore) + '</b>' +
+            '최고 <b>🍉 ' + num(d.watermelon.bestScore) + ' · 🃏 ' + num(d.match.bestScore) + ' · 🧩 ' + num(d.puzzle.bestScore) + '</b>' +
             '영어 <b>' + d.quiz.english.correct + '/' + d.quiz.english.asked + '</b>' +
             '수학 <b>' + d.quiz.math.correct + '/' + d.quiz.math.asked + '</b>' +
             '정답률 <b>' + (d.quiz.asked ? d.quiz.accuracy + '%' : '—') + '</b>' +
@@ -101,6 +104,7 @@
       elTotal.innerHTML =
         '7일 합계 · 🍉 <b>' + num(t.watermelonPlays) + '판</b>' +
         '🃏 <b>' + num(t.matchPlays) + '판</b>' +
+        '🧩 <b>' + num(t.puzzlePlays) + '판</b>' +
         '📚 <b>' + num(t.quizCorrect) + '/' + num(t.quizAsked) + '문제</b>' +
         '정답률 <b>' + (t.quizAsked ? t.quizAccuracy + '%' : '—') + '</b>' +
         '충전 <b>' + num(t.quizBonuses) + '회</b>';
