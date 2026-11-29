@@ -103,7 +103,7 @@
     if (g.special) g.el.dataset.special = g.special;
     else delete g.el.dataset.special;
     g.el.innerHTML = Gems.art(g.type, g.special);
-    if (g.special) {
+    if (g.special || g.type === 'rainbow') {
       g.el.classList.add('is-special');
       g.el.classList.remove('is-born');
       void g.el.offsetWidth;

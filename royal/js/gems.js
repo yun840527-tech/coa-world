@@ -173,11 +173,11 @@
     var svg = '<svg class="gem-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
       '<use href="#' + ref + '"></use>';
     if (special === 'rocketH') {
-      svg += '<use href="#ovRocket" transform="translate(50 50) scale(.92) translate(-50 -50)"></use>';
+      svg += '<use href="#ovRocket" transform="translate(50 50) scale(1.06) translate(-50 -50)"></use>';
     } else if (special === 'rocketV') {
-      svg += '<use href="#ovRocket" transform="translate(50 50) rotate(90) scale(.92) translate(-50 -50)"></use>';
+      svg += '<use href="#ovRocket" transform="translate(50 50) rotate(90) scale(1.06) translate(-50 -50)"></use>';
     } else if (special === 'bomb') {
-      svg += '<use href="#ovBomb"></use>';
+      svg += '<use href="#ovBomb" transform="translate(50 52) scale(1.14) translate(-50 -52)"></use>';
     }
     return svg + '</svg>';
   }
