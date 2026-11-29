@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var LANG_KEY = 'coa-arcade-quiz-lang-v1';
+  var LANG_KEY = 'coa-royal-quiz-lang-v1';
 
   var sheet, elDots, elCorrect, elBody, elDone, elPrompt, elChoices, elBadge, elFeedback, elSpeak, elLangs, elSub;
   var questions = [];

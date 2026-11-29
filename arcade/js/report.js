@@ -59,6 +59,18 @@
       ' · 한 바퀴 남은 문제 <b>' + num(q.left) + '개</b>' + langs + '</div>';
   }
 
+  function langNote(quiz) {
+    var langs = (quiz && quiz.langs) || {};
+    var names = { ja: '🇯🇵 일본어', zh: '🇨🇳 중국어', de: '🇩🇪 독일어', ko: '🇰🇷 한국어' };
+    var parts = [];
+    Object.keys(names).forEach(function (code) {
+      var v = langs[code];
+      if (v && v.asked) parts.push(names[code] + ' <b>' + v.correct + '/' + v.asked + '</b>');
+    });
+    if (!parts.length) return '';
+    return '<div class="rep-sub">오늘 푼 외국어 · ' + parts.join(' · ') + '</div>';
+  }
+
   function render() {
     if (!window.GameStats) return;
     var sum = GameStats.summary(7);
@@ -86,6 +98,7 @@
           '<div class="rep-sub">영어 <b>' + today.quiz.english.correct + '/' + today.quiz.english.asked + '</b>' +
             ' · 수학 <b>' + today.quiz.math.correct + '/' + today.quiz.math.asked + '</b>' +
             ' · 충전 <b>' + today.quiz.bonuses + '회</b></div>' +
+          langNote(today.quiz) +
           bankNote() +
         '</div>';
     }
