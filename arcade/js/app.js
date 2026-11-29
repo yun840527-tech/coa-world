@@ -373,7 +373,7 @@
     var left = $('statLeft');
     if (d) d.textContent = String(s.daily);
     if (a) a.textContent = String(s.age);
-    if (hint) hint.textContent = Store.ageBandLabel(s.age) + ' · 영어·수학 난이도';
+    if (hint) hint.textContent = Store.ageBandLabel(s.age) + ' · 외국어·수학 난이도';
     if (used) used.textContent = Store.used() + '회';
     if (left) left.textContent = Store.remaining() + '회';
     refresh();

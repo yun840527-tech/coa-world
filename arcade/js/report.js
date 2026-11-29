@@ -71,7 +71,7 @@
       elToday.innerHTML =
         card('🍉 과일 합치기', num(today.watermelon.plays) + '<span>판</span>',
           '최고 <b>' + num(today.watermelon.bestScore) + '점</b> · 합체 ' + num(today.watermelon.merges) + '번') +
-        card('🃏 영단어 짝', num(today.match.plays) + '<span>판</span>',
+        card('🃏 단어 짝', num(today.match.plays) + '<span>판</span>',
           '최고 <b>' + num(today.match.bestScore) + '점</b> · 클리어 ' + num(today.match.clears) + '라운드') +
         card('🧩 퍼즐 블라스트', num(today.puzzle.plays) + '<span>판</span>',
           '최고 <b>' + num(today.puzzle.bestScore) + '점</b> · 줄 ' + num(today.puzzle.lines) + '개') +
