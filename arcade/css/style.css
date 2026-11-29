@@ -527,13 +527,15 @@ b { font-family: var(--font-cute); font-weight: 400; }
 .pb-blk[data-c="6"] { background: linear-gradient(180deg, #d3c8f5, #a996e8); }
 .pb-blk[data-c="7"] { background: linear-gradient(180deg, #fbd0ee, #f2a3d6); }
 
-/* 트레이 */
+/* 트레이 — 높이는 어떤 조각이 와도 고정, 조각은 슬롯 안에 맞춰 축소 */
 .pb-tray {
   flex: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
   gap: 6px;
   padding: 7px 6px;
+  height: var(--tray-h, 116px);
   border-radius: 18px;
   background: rgba(255, 255, 255, .62);
   box-shadow: inset 0 0 0 1.5px rgba(215, 190, 155, .5), 0 4px 12px rgba(150, 110, 70, .07);
@@ -542,7 +544,8 @@ b { font-family: var(--font-cute); font-weight: 400; }
 .pb-slot {
   position: relative;
   min-width: 0;
-  min-height: 58px;
+  min-height: 0;
+  height: 100%;
   display: grid;
   place-items: center;
   border-radius: 13px;
@@ -550,6 +553,10 @@ b { font-family: var(--font-cute); font-weight: 400; }
 .pb-slot.is-empty { box-shadow: inset 0 0 0 1.5px rgba(222, 200, 170, .7); }
 .pb-done { font-family: var(--font-cute); font-size: 17px; color: #cbb69c; }
 .pb-piece {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   padding: 0;
   border-radius: 12px;
   touch-action: none;
@@ -564,12 +571,12 @@ b { font-family: var(--font-cute); font-weight: 400; }
 .pb-piece.is-selected .pb-blk { box-shadow: inset 0 -3px 0 rgba(120, 80, 50, .18), inset 0 2px 0 rgba(255, 255, 255, .5); }
 .pb-shape {
   display: grid;
-  gap: 2px;
-  grid-template-columns: repeat(var(--cols, 1), var(--tcell));
-  grid-auto-rows: var(--tcell);
+  gap: var(--pgap, 2px);
+  grid-template-columns: repeat(var(--cols, 1), var(--ptcell, var(--tcell)));
+  grid-auto-rows: var(--ptcell, var(--tcell));
   place-content: center;
 }
-.pb-sc { display: block; width: var(--tcell); height: var(--tcell); }
+.pb-sc { display: block; width: var(--ptcell, var(--tcell)); height: var(--ptcell, var(--tcell)); }
 .pb-sc.is-blk { box-shadow: inset 0 -3px 0 rgba(120, 80, 50, .18), inset 0 2px 0 rgba(255, 255, 255, .55); }
 
 /* 끌고 다니는 블록 */
@@ -626,7 +633,6 @@ b { font-family: var(--font-cute); font-weight: 400; }
 .hud-pb .hud-value.combo.is-hot { color: var(--orange); }
 
 @media (max-height: 740px) {
-  .pb-slot { min-height: 50px; }
   .pb-hint { display: none; }
   .pb-wrap { gap: 6px; }
 }

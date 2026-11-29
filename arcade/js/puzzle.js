@@ -154,20 +154,62 @@
   /** 보드와 트레이 크기를 화면에 맞춰 계산 */
   function layout() {
     if (!boardEl || !shellEl) return;
-    var availW = shellEl.clientWidth;
-    var availH = shellEl.clientHeight;
+    var host = wrapEl || shellEl;
+    var availW = host.clientWidth;
+    var availH = host.clientHeight;
     if (!availW) return;
-    var size = Math.floor(Math.min(availW, availH || availW));
+    var gap = parseFloat(window.getComputedStyle(host).rowGap) || 8;
+    var hint = $('pbHint');
+    var hintH = (hint && window.getComputedStyle(hint).display !== 'none') ? hint.offsetHeight : 0;
+    var below = hintH + gap;               // 트레이 아래 힌트 + 사이 간격
+
+    // 트레이 높이는 보드 크기 비례로만 정해진다 → 1×5 세로 막대가 와도 절대 늘지 않음
+    var idealTray = clamp(Math.round(availW * 0.34), 96, 140);
+    // 보드는 폭만큼은 꼭 보이게 — 트레이는 남는 높이까지만 쓴다
+    var maxTray = Math.max(72, availH - availW - below - gap);
+    var trayH = clamp(Math.min(idealTray, maxTray), 72, idealTray);
+
+    var size = Math.floor(Math.min(availW, availH - trayH - below - gap));
     size = clamp(size, 180, 460);
     boardEl.style.width = size + 'px';
     boardEl.style.height = size + 'px';
 
     if (trayEl && trayEl.clientWidth) {
+      trayEl.style.setProperty('--tray-h', trayH + 'px');
       var slotW = (trayEl.clientWidth - 12 - 12) / 3;
       var tcell = Math.floor((slotW - 10) / 3) - 2;
       tcell = clamp(tcell, 14, 34);
       trayEl.style.setProperty('--tcell', tcell + 'px');
+      fitTrayPieces();
     }
+  }
+
+  /** 슬롯 크기 안에 들어가도록 조각 미리보기를 축소 (조각마다 칸 크기 계산) */
+  function fitTrayPieces() {
+    if (!trayEl) return;
+    var tcell = parseFloat(window.getComputedStyle(trayEl).getPropertyValue('--tcell')) || 26;
+    var gap = 2;
+    var pad = 6;                          // 슬롯 안쪽 여백
+    var slot = trayEl.querySelector('.pb-slot');
+    var slotW = slot ? slot.clientWidth : 0;
+    var slotH = slot ? slot.clientHeight : 0;
+    if (!slotW || !slotH) return;
+    Array.prototype.forEach.call(trayEl.querySelectorAll('.pb-piece'), function (btn) {
+      var shp = btn.querySelector('.pb-shape');
+      if (!shp) return;
+      var cols = Number(shp.style.getPropertyValue('--cols')) || 1;
+      var rows = Number(shp.style.getPropertyValue('--rows')) || 1;
+      var w = cols * tcell + (cols - 1) * gap;
+      var h = rows * tcell + (rows - 1) * gap;
+      var fit = Math.min(1, (slotW - pad) / w, (slotH - pad) / h);
+      fit = clamp(fit, 0.38, 1);
+      // 칸·사이 간격을 같이 줄여 슬롯 안에 꼭 들어가게 (레이아웃 밖으로 넘치지 않음)
+      var cell = Math.floor(tcell * fit * 10) / 10;
+      var g = Math.max(1, Math.round(gap * fit * 10) / 10);
+      shp.style.setProperty('--ptcell', cell + 'px');
+      shp.style.setProperty('--pgap', g + 'px');
+      btn.setAttribute('data-fit', String(Math.round(fit * 100) / 100));
+    });
   }
 
   function measure() {
@@ -317,6 +359,7 @@
       }
       trayEl.appendChild(slot);
     }
+    fitTrayPieces();
   }
 
   function buildTrayPiece(piece, idx) {
@@ -437,11 +480,18 @@
     drag.geo = g;
     var tcell = parseFloat(window.getComputedStyle(trayEl).getPropertyValue('--tcell')) || 26;
     var pitch = tcell + 2;                 // 트레이에서 칸 사이 간격까지 포함한 한 칸
-    drag.scale = g.cell / pitch;
+    // 트레이에서 축소돼 보이는 조각이면 그만큼 보정해서 잡은 자리를 그대로 유지한다
+    var shp = drag.btn ? drag.btn.querySelector('.pb-shape') : null;
+    var srect = shp ? shp.getBoundingClientRect() : drag.rect;
+    var shownW = srect.width || (piece.shape.cols * pitch);
+    var shownCell = (srect.width ? shownW / piece.shape.cols : pitch);
+    drag.scale = g.cell / (shownCell || pitch);
     // 손가락에 가리지 않게 위로 띄운다
     drag.lift = drag.type === 'touch' ? Math.min(84, g.cell * 1.8) : 0;
-    drag.grabX = (drag.x0 - drag.rect.left) * drag.scale;
-    drag.grabY = (drag.y0 - drag.rect.top) * drag.scale;
+    var gx = (drag.x0 - srect.left) / (shownCell || pitch) * g.cell;
+    var gy = (drag.y0 - srect.top) / (shownCell || pitch) * g.cell;
+    drag.grabX = clamp(gx, 0, piece.shape.cols * g.cell);
+    drag.grabY = clamp(gy, 0, piece.shape.rows * g.cell);
     drag.ghost = buildGhost(piece, g.cell);
     document.body.appendChild(drag.ghost);
     document.body.classList.add('pb-dragging');
