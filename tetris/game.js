@@ -41,6 +41,14 @@
     ['bomb', 22], ['lightning', 18], ['slow', 16],
     ['magnet', 14], ['fever', 14], ['broom', 16],
   ];
+  /* ⚔️ 대전 공격 아이템 — 아이템 대전에서 모아서 상대에게 쏩니다 */
+  const ATK_ITEMS = {
+    gblock: { icon: '🧱', name: '방해 줄 폭탄', rows: 2 },
+    speed: { icon: '⚡', name: '스피드 업', ms: 6000 },
+    ink: { icon: '🦑', name: '먹물 세례', ms: 5000 },
+    flip: { icon: '🔄', name: '좌우 반전', ms: 5000 },
+    shield: { icon: '🛡️', name: '방어막' },
+  };
 
   /* ───────────────────────── DOM ───────────────────────── */
   const $ = (s) => document.querySelector(s);
@@ -240,6 +248,32 @@
         [659, 880, 1046].forEach((f, i) => this.tone(f, { type: 'triangle', dur: 0.14, gain: 0.17, delay: i * 0.06 }));
       }
     },
+    /* ⚔️ 대전 공격 아이템 — 발사음 */
+    launch() {
+      this.tone(240, { type: 'square', dur: 0.16, gain: 0.17, to: 1450 });
+      this.tone(680, { type: 'triangle', dur: 0.1, gain: 0.1, to: 1600, delay: 0.02 });
+      this.noise(0.16, 0.1, 3200);
+    },
+    /* ⚔️ 대전 공격 아이템 — 피격음 (아이템마다 다르게) */
+    hitItem(kind) {
+      if (kind === 'gblock') {
+        this.tone(120, { type: 'sawtooth', dur: 0.3, gain: 0.26, to: 52 });
+        this.tone(70, { type: 'sine', dur: 0.34, gain: 0.3, to: 40 });
+        this.noise(0.28, 0.2, 420);
+      } else if (kind === 'speed') {
+        [520, 720, 980, 1320].forEach((f, i) => this.tone(f, { type: 'square', dur: 0.07, gain: 0.1, delay: i * 0.04 }));
+        this.tone(300, { type: 'sawtooth', dur: 0.2, gain: 0.12, to: 900, delay: 0.05 });
+      } else if (kind === 'ink') {
+        [300, 240, 180, 140].forEach((f, i) => this.tone(f, { type: 'sine', dur: 0.14, gain: 0.16, to: f * 1.4, delay: i * 0.055 }));
+        this.noise(0.24, 0.1, 600);
+      } else if (kind === 'flip') {
+        [660, 560, 660, 480, 660].forEach((f, i) => this.tone(f, { type: 'triangle', dur: 0.09, gain: 0.13, delay: i * 0.05 }));
+      } else if (kind === 'shield') {
+        [784, 1046, 1318].forEach((f, i) => this.tone(f, { type: 'sine', dur: 0.14, gain: 0.15, delay: i * 0.05 }));
+      } else {
+        [440, 660, 880].forEach((f, i) => this.tone(f, { type: 'triangle', dur: 0.12, gain: 0.15, delay: i * 0.05 }));
+      }
+    },
     round() {
       [392, 523, 659, 784, 1046].forEach((f, i) => this.tone(f, { type: 'sine', dur: 0.2, gain: 0.17, delay: i * 0.075 }));
       this.noise(0.12, 0.05, 5000);
@@ -358,7 +392,7 @@
     lockResets: 0,
     softDropping: false,
     busy: false,
-    effects: { slow: 0, fever: 0 },
+    effects: { slow: 0, fever: 0, speed: 0, ink: 0, flip: 0 },
     clearAnim: null,
     pieces: 0,
     itemsTriggered: 0,
@@ -382,6 +416,7 @@
   function emptyBoard() {
     return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
   }
+  function resetEffects() { return { slow: 0, fever: 0, speed: 0, ink: 0, flip: 0 }; }
   function fmt(n) { return n.toLocaleString('ko-KR'); }
   function roundMult() { return 1 + (G.round - 1) * 0.08; }
 
@@ -639,6 +674,7 @@
       G.lines += rows.length;
       G.linesInRound += rows.length;
       sendAttack(rows.length, chain);
+      if (G.battle && G.itemMode) grantAttackCards(rows.length, items.length);
       if (rows.length >= 3) shake(180);
       if (G.linesInRound >= LINES_PER_ROUND) { G.linesInRound -= LINES_PER_ROUND; advanceRound(); }
       updateHUD();
@@ -750,6 +786,18 @@
     window.CoaBattle.localAttack(n, rows);
   }
 
+  /** ⚔️ 아이템 대전 — 지운 줄·아이템 블록으로 상대 공격 카드를 모은다 (3칸까지) */
+  function grantAttackCards(rows, itemBlocks) {
+    if (!G.battle || !G.itemMode) return 0;
+    if (!window.CoaBattle || !window.CoaBattle.grantCard) return 0;
+    let n = rows >= 4 ? 2 : rows >= 2 ? 1 : 0;
+    n += itemBlocks | 0;
+    let added = 0;
+    for (let i = 0; i < n; i++) if (window.CoaBattle.grantCard()) added++;
+    if (added > 0) showBanner('⚔️ 공격 카드 +' + added + '!', false);
+    return added;
+  }
+
   function encodeBoard() {
     return G.board.map((row) => row.map((c) => (c ? c.c : '.')).join('')).join('');
   }
@@ -758,6 +806,7 @@
   function gravityInterval() {
     let iv = Math.max(85, 850 * Math.pow(0.74, G.round - 1));
     if (G.effects.slow > 0) iv *= 2;
+    if (G.effects.speed > 0) iv = Math.max(58, iv / 2.6);
     return iv;
   }
 
@@ -932,6 +981,42 @@
     c.restore();
   }
 
+  /* 🦑 먹물 — 상대가 뿌린 먹물이 보드 위쪽을 가린다 (보이긴 보이게, 살짝만) */
+  const INK_BLOBS = [
+    [0.16, 0.07, 0.30], [0.50, 0.05, 0.34], [0.84, 0.09, 0.29],
+    [0.29, 0.21, 0.26], [0.68, 0.23, 0.28], [0.47, 0.33, 0.23],
+  ];
+  function drawInk(now) {
+    if (!(G.effects.ink > 0)) return;
+    const fade = clamp(G.effects.ink / 1600, 0, 1);
+    const bw = COLS * cellPx;
+    const bh = ROWS * cellPx;
+    ctx.save();
+    ctx.globalAlpha = 0.66 * Math.max(0.3, fade);
+    for (let i = 0; i < INK_BLOBS.length; i++) {
+      const [bx, by, br] = INK_BLOBS[i];
+      const wob = Math.sin(now / 640 + i * 1.7) * 0.012;
+      const cx = offX + (bx + wob) * bw;
+      const cy = offY + (by + Math.cos(now / 710 + i) * 0.012) * bh;
+      const rad = br * bw;
+      const g = ctx.createRadialGradient(cx, cy, rad * 0.12, cx, cy, rad);
+      g.addColorStop(0, '#241c33');
+      g.addColorStop(0.7, '#3a2f52');
+      g.addColorStop(1, 'rgba(58,47,82,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rad * 1.12, rad * 0.82, 0.25 + wob * 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 0.85 * Math.max(0.35, fade);
+    const sz = Math.floor(cellPx * 1.15);
+    ctx.font = sz + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('🦑', offX + cellPx * 0.35, offY + cellPx * 0.3);
+    ctx.restore();
+  }
+
   function draw(now) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, fw, fh);
@@ -1036,6 +1121,7 @@
       }
     }
 
+    drawInk(now);
     drawFx();
   }
 
@@ -1085,28 +1171,43 @@
   }
 
   /* ───────────────────────── 효과 HUD ───────────────────────── */
-  let chipSlow = null, chipFever = null;
+  const CHIP_DEFS = [
+    { key: 'slow', cls: 'slow', text: '🐢 슬로우' },
+    { key: 'fever', cls: 'fever', text: '🌟 2배' },
+    { key: 'speed', cls: 'speed', text: '⚡ 스피드' },
+    { key: 'ink', cls: 'ink', text: '🦑 먹물' },
+  ];
+  const chipEls = {};
   function ensureChips() {
-    if (!chipSlow) {
-      chipSlow = document.createElement('span');
-      chipSlow.className = 'chip slow';
-      chipSlow.innerHTML = '🐢 슬로우 <b>0.0s</b>';
-      effectsEl.appendChild(chipSlow);
-    }
-    if (!chipFever) {
-      chipFever = document.createElement('span');
-      chipFever.className = 'chip fever';
-      chipFever.innerHTML = '🌟 2배 <b>0.0s</b>';
-      effectsEl.appendChild(chipFever);
+    for (const c of CHIP_DEFS) {
+      if (chipEls[c.key]) continue;
+      const el = document.createElement('span');
+      el.className = 'chip ' + c.cls;
+      el.innerHTML = c.text + ' <b>0.0s</b>';
+      effectsEl.appendChild(el);
+      chipEls[c.key] = el;
     }
   }
   function updateChips() {
     ensureChips();
-    const s = G.effects.slow, f = G.effects.fever;
-    chipSlow.style.display = s > 0 ? '' : 'none';
-    chipFever.style.display = f > 0 ? '' : 'none';
-    if (s > 0) chipSlow.querySelector('b').textContent = (s / 1000).toFixed(1) + 's';
-    if (f > 0) chipFever.querySelector('b').textContent = (f / 1000).toFixed(1) + 's';
+    for (const c of CHIP_DEFS) {
+      const el = chipEls[c.key];
+      const v = G.effects[c.key] || 0;
+      el.style.display = v > 0 ? '' : 'none';
+      if (v > 0) el.querySelector('b').textContent = (v / 1000).toFixed(1) + 's';
+    }
+    updateFlipBanner();
+  }
+
+  /* 🔄 좌우 반전 — 보드 위쪽에 남은 시간까지 크게 보여 준다 */
+  function updateFlipBanner() {
+    const fb = $('#flip-banner');
+    const on = G.effects.flip > 0 && G.status === 'playing';
+    if (fb) {
+      fb.hidden = !on;
+      if (on) fb.textContent = '🔄 좌우 반전! ' + (G.effects.flip / 1000).toFixed(1) + 's';
+    }
+    if (effectsEl) effectsEl.classList.toggle('shift', on);
   }
 
   /* ───────────────────────── 게임 흐름 ───────────────────────── */
@@ -1129,7 +1230,7 @@
     G.lockResets = 0;
     G.softDropping = false;
     G.busy = false;
-    G.effects = { slow: 0, fever: 0 };
+    G.effects = resetEffects();
     G.clearAnim = null;
     G.pieces = 0;
     G.itemsTriggered = 0;
@@ -1187,6 +1288,78 @@
     G.pendingGarbage = Math.min(20, G.pendingGarbage + Math.max(1, n | 0));
     G.garbageDelay = Math.max(G.garbageDelay, 620);
     showBanner((fromName ? fromName + ' 공격!' : '공격!') + ' 방해 줄 ⬇', false);
+  }
+
+  /* ───────────────────────── ⚔️ 아이템 공격 (받기 / 방어) ───────────────────────── */
+  /** 상대가 쏜 공격 아이템을 내 화면에 적용한다 */
+  function receiveItemAttack(kind) {
+    const def = ATK_ITEMS[kind];
+    if (!def || kind === 'shield') return false;
+    if (G.status !== 'playing') return false;
+    switch (kind) {
+      case 'gblock': {
+        const rows = def.rows || 2;
+        G.pendingGarbage = Math.min(20, G.pendingGarbage + rows);
+        G.garbageDelay = Math.max(G.garbageDelay, 420);
+        shake(260);
+        break;
+      }
+      case 'speed':
+        G.effects.speed = def.ms;
+        break;
+      case 'ink':
+        G.effects.ink = def.ms;
+        break;
+      case 'flip':
+        G.effects.flip = def.ms;
+        shake(200);
+        break;
+    }
+    updateChips();
+    return true;
+  }
+
+  /** 바닥에 남아 있는 방해 줄 중 가장 위 한 줄 */
+  function topGarbageRow() {
+    for (let r = 0; r < ROWS; r++) {
+      if (G.board[r].some((c) => c && c.c === 'G')) return r;
+    }
+    return -1;
+  }
+
+  /** 🛡️ 방어 아이템이 지금 쓸 수 있는 것: 'debuff' | 'pending' | 'garbage' | '' */
+  function shieldState() {
+    if (G.status !== 'playing') return '';
+    if (['speed', 'ink', 'flip'].some((k) => G.effects[k] > 0)) return 'debuff';
+    if (G.pendingGarbage > 0) return 'pending';
+    if (topGarbageRow() >= 0) return 'garbage';
+    return '';
+  }
+
+  /** 🛡️ 방어 — 디버프 해제 → 대기 중 방해 줄 1줄 막기 → 바닥 방해 줄 1줄 지우기 */
+  function useShield() {
+    const what = shieldState();
+    if (!what) return false;
+    if (what === 'debuff') {
+      for (const k of ['speed', 'ink', 'flip']) G.effects[k] = 0;
+      showBanner('🛡️ 방해 효과를 지웠어요!', false);
+    } else if (what === 'pending') {
+      G.pendingGarbage = Math.max(0, G.pendingGarbage - 1);
+      showBanner('🛡️ 방해 줄 1줄을 막았어요!', false);
+    } else {
+      const r = topGarbageRow();
+      for (let c = 0; c < COLS; c++) if (G.board[r][c]) burstCell(c, r, '#cfd8e2', 5);
+      removeRows([r]);
+      if (G.piece) {
+        let guard = 0;
+        while (collides(G.piece.shape, G.piece.x, G.piece.y) && guard++ < 8) G.piece.y--;
+      }
+      showBanner('🛡️ 방해 줄 1줄을 지웠어요!', false);
+      flashScreen();
+    }
+    Sfx.hitItem('shield');
+    updateChips();
+    return true;
   }
 
   /** 마지막까지 살아남았을 때 */
@@ -1284,6 +1457,9 @@
     G.time += dt;
     if (G.effects.slow > 0) G.effects.slow = Math.max(0, G.effects.slow - dt);
     if (G.effects.fever > 0) G.effects.fever = Math.max(0, G.effects.fever - dt);
+    if (G.effects.speed > 0) G.effects.speed = Math.max(0, G.effects.speed - dt);
+    if (G.effects.ink > 0) G.effects.ink = Math.max(0, G.effects.ink - dt);
+    if (G.effects.flip > 0) G.effects.flip = Math.max(0, G.effects.flip - dt);
 
     G.roundTimer += dt;
     if (G.roundTimer >= ROUND_MS) advanceRound();
@@ -1363,8 +1539,8 @@
     if (G.status === 'over') return;
     if (G.status === 'paused') { if (act === 'pause') resumeGame(); return; }
     switch (act) {
-      case 'left': move(-1, 0); break;
-      case 'right': move(1, 0); break;
+      case 'left': move(G.effects.flip > 0 ? 1 : -1, 0); break;
+      case 'right': move(G.effects.flip > 0 ? -1 : 1, 0); break;
       case 'down':
         if (move(0, 1)) addScore(1, false);
         break;
@@ -1483,7 +1659,11 @@
     if (!G.itemMode) {
       for (const row of G.board) for (const cell of row) if (cell) cell.item = null;
       if (G.piece) G.piece.items = {};
-      G.effects = { slow: 0, fever: 0 };
+      G.effects = resetEffects();
+      if (window.CoaBattle && window.CoaBattle.clearInv) window.CoaBattle.clearInv();
+      if (window.CoaBattle && window.CoaBattle.renderDock) window.CoaBattle.renderDock();
+    } else if (window.CoaBattle && window.CoaBattle.renderDock) {
+      window.CoaBattle.renderDock();
     }
     document.body.classList.toggle('items-off', !G.itemMode);
     $$('[data-item-switch]').forEach((b) => {
@@ -1590,6 +1770,9 @@
       cycleSound() { cycleSoundMode(); return Sfx.mode; },
       battleStart(info) { return startBattleGame(info || { members: [{ pid: 'x', name: '테스트' }] }); },
       battleGarbage(n, from) { receiveGarbage(n || 1, from || '테스트'); return G.pendingGarbage; },
+      battleItem(kind, from) { return receiveItemAttack(kind, from || '테스트'); },
+      shield() { return useShield(); },
+      shieldState() { return shieldState(); },
       battleWin() { battleWin(); return this.state(); },
       battleSnapshot() { return battleSnapshot(); },
       encodedBoard() { return encodeBoard(); },
@@ -1614,6 +1797,10 @@
     battleStart: startBattleGame,
     battleGarbage: receiveGarbage,
     battleWin,
+    battleItem: receiveItemAttack,
+    useShield,
+    shieldState,
+    scoreBonus: (n) => addScore(n, true),
     battleSnapshot,
     isBattle: () => !!G.battle,
   };
@@ -1626,6 +1813,8 @@
     bgmStart: () => Sfx.bgmStart(),
     bgmStop: () => Sfx.bgmStop(),
     bgmDuck: (on) => Sfx.bgmDuck(!!on),
+    launch: () => Sfx.launch(),
+    hitItem: (kind) => Sfx.hitItem(kind),
     bgmPlaying: () => Sfx.isBgmPlaying(),
   };
 

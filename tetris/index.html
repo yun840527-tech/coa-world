@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#fdf3e3">
-<meta name="description" content="아이템을 터뜨려 즐기는 🐶 코아 블럭 — 아이템 ON/OFF, 가족 실시간 대전, 라운드마다 빨라지는 낙하.">
+<meta name="description" content="아이템을 터뜨려 즐기는 🐶 코아 블럭 — 아이템 ON/OFF, 가족 실시간 대전 + 아이템 공격(방해 줄·먹물·스피드 업·좌우 반전·방어), 라운드마다 빨라지는 낙하.">
 <title>🐶 코아 블럭</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐶</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,17 +60,30 @@
 
     <div class="board-wrap" id="board-wrap">
       <div class="fx-chips" id="effects" aria-live="polite"></div>
-      <div class="board-frame">
-        <canvas id="board" aria-label="코아 블럭 게임 보드"></canvas>
-        <canvas id="fx" aria-hidden="true"></canvas>
-        <div class="banner" id="banner" aria-live="polite"></div>
-        <div class="flash" id="flash" aria-hidden="true"></div>
-        <div class="atk-toast" id="atk-toast" aria-live="assertive"></div>
+      <div class="play-row">
+        <div class="board-frame">
+          <canvas id="board" aria-label="코아 블럭 게임 보드"></canvas>
+          <canvas id="fx" aria-hidden="true"></canvas>
+          <div class="banner" id="banner" aria-live="polite"></div>
+          <div class="flash" id="flash" aria-hidden="true"></div>
+          <div class="atk-toast" id="atk-toast" aria-live="assertive"></div>
+          <div class="flip-banner" id="flip-banner" hidden aria-live="assertive">🔄 좌우 반전! 5.0s</div>
+        </div>
+
+        <aside class="opp-rail" id="opp-rail" hidden aria-label="상대방 미니 보드">
+          <div class="opp-list" id="opp-list"></div>
+        </aside>
       </div>
 
-      <aside class="opp-rail" id="opp-rail" hidden aria-label="상대방 미니 보드">
-        <div class="opp-list" id="opp-list"></div>
-      </aside>
+      <div class="attack-dock" id="attack-dock" hidden aria-label="공격 아이템 슬롯">
+        <span class="ad-label" aria-hidden="true">⚔️</span>
+        <div class="ad-slots" id="ad-slots">
+          <button class="ad-slot empty" type="button" data-slot="0" aria-label="빈 공격 아이템 칸"><span class="ad-ico">🎁</span><span class="ad-txt">빈 칸</span></button>
+          <button class="ad-slot empty" type="button" data-slot="1" aria-label="빈 공격 아이템 칸"><span class="ad-ico">🎁</span><span class="ad-txt">빈 칸</span></button>
+          <button class="ad-slot empty" type="button" data-slot="2" aria-label="빈 공격 아이템 칸"><span class="ad-ico">🎁</span><span class="ad-txt">빈 칸</span></button>
+        </div>
+        <span class="ad-target" id="ad-target">→ 상대</span>
+      </div>
 
       <div class="overlay" id="overlay" data-screen="start">
         <div class="ov-card" data-screen="start">
@@ -156,6 +169,7 @@
             <button class="cta ghost join-btn" id="btn-battle-join" type="button">입장</button>
           </div>
           <p class="m-hint">방 코드는 숫자 4자리예요. 대전도 하루 횟수를 1회 써요.</p>
+          <p class="m-hint battle-tip">🎁 아이템 모드 ON이면 공격 카드를 모아 ⚔️ 서로 공격해요!</p>
           <button class="cta ghost" id="btn-battle-back" type="button">← 처음으로</button>
         </div>
 
@@ -258,6 +272,17 @@
       <h3>⚔️ 가족 실시간 대전</h3>
       <p class="g-p">방을 만들면 <b>4자리 방 코드</b>가 생겨요. 가족이 그 코드를 입력해 들어오면 대기실에 모이고, 방장이 <b>게임 시작</b>을 누르면 함께 시작해요.</p>
       <p class="g-p">한 번에 <b>2줄 이상</b> 지우면 상대 보드 아래로 회색 방해 줄이 올라가요. 상대가 먼저 무너지면 <b>🏆 승리!</b></p>
+    </section>
+    <section class="g-card">
+      <h3>⚔️ 대전 공격 아이템</h3>
+      <p class="g-p">대전에서 <b>아이템 모드 ON</b>이면, 아이템 블록을 지우거나 <b>2줄 이상</b>을 한 번에 지울 때 <b>공격 카드</b>가 최대 3칸까지 쌓여요. 보드 아래 슬롯을 탭하면 바로 상대에게 날아가요. 상대 미니 보드를 탭하면 공격 대상을 바꿀 수 있어요.</p>
+      <ul class="g-items">
+        <li><span class="g-ico">🧱</span><div><b>방해 줄 폭탄</b><p>상대 보드 아래로 구멍 뚫린 방해 줄 2줄</p></div></li>
+        <li><span class="g-ico">⚡</span><div><b>스피드 업</b><p>6초 동안 상대 블록이 2.6배 빠르게 떨어져요</p></div></li>
+        <li><span class="g-ico">🦑</span><div><b>먹물 세례</b><p>5초 동안 상대 보드 위쪽을 먹물로 가려요</p></div></li>
+        <li><span class="g-ico">🔄</span><div><b>좌우 반전</b><p>5초 동안 상대 ←/→가 뒤바뀌어요</p></div></li>
+        <li><span class="g-ico">🛡️</span><div><b>방어막</b><p>내 디버프 해제 · 방해 줄 1줄 막기</p></div></li>
+      </ul>
     </section>
     <section class="g-card">
       <h3>조작법</h3>

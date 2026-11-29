@@ -28,6 +28,17 @@
     Z: '#ff9d9d', J: '#9fb2ee', L: '#ffb878', G: '#aeb9c4',
   };
 
+  /* ⚔️ 아이템 대전 — 공격 아이템 (넷마블 스타일) */
+  const ATK = {
+    gblock: { icon: '🧱', name: '방해 줄 폭탄', short: '+2줄', atk: true },
+    speed: { icon: '⚡', name: '스피드 업', short: '6초', atk: true },
+    ink: { icon: '🦑', name: '먹물 세례', short: '5초', atk: true },
+    flip: { icon: '🔄', name: '좌우 반전', short: '5초', atk: true },
+    shield: { icon: '🛡️', name: '방어막', short: '해제', atk: false },
+  };
+  const ATK_POOL = [['gblock', 26], ['speed', 20], ['ink', 20], ['flip', 18], ['shield', 16]];
+  const INV_MAX = 3;
+
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ));
@@ -324,6 +335,9 @@
     findDeadline: 0,
     nameOverride: '',
     recv: {},
+    inv: [],           // ⚔️ 공격 아이템 슬롯 (최대 3칸)
+    target: null,      // 공격 대상 pid
+    invMax: INV_MAX,
   };
 
   function loadStats() {
@@ -543,7 +557,9 @@
     B.members = B.members.filter((x) => x.pid !== pid);
     if (B.members.length !== before) {
       delete B.lastHeard[pid];
+      if (B.target === pid) B.target = null;
       renderRoom();
+      renderDock();
       broadcastRoom();
       if (m) toast(`${m.name} 님이 나갔어요`);
     }
@@ -575,6 +591,9 @@
         break;
       case 'atk':
         if (m.to === B.pid) onAttack(m);
+        break;
+      case 'item_attack':
+        if (m.to === B.pid) onItemAttack(m);
         break;
       case 'over':
         if (m.pid !== B.pid) onOppOver(m);
@@ -636,6 +655,8 @@
     B.screen = 'playing';
     B.counted = false;
     B.others = {};
+    B.inv = [];
+    B.target = null;
     const others = B.members.filter((m) => m.pid !== B.pid);
     buildRails(others);
     const ok = window.CoaGame && window.CoaGame.battleStart
@@ -646,7 +667,14 @@
       pub({ t: 'bye', pid: B.pid, name: myName() });
       B.playing = false;
       backToStart();
+      return;
     }
+    if (itemModeOn()) {
+      // 시작 선물 1장 — 바로 한 번 쏴 볼 수 있게
+      grantCard();
+      toast('⚔️ 아이템 대전! 지운 줄로 모은 카드를 탭해 쏘세요');
+    }
+    renderDock();
   }
 
   function otherList(list) {
@@ -677,6 +705,14 @@
       more.textContent = '+' + (list.length - 3);
       wrap.appendChild(more);
     }
+    // 상대 미니 보드를 탭하면 그 사람이 공격 대상이 된다
+    wrap.onclick = (ev) => {
+      const box = ev.target && ev.target.closest ? ev.target.closest('.opp-box') : null;
+      if (!box || !box.dataset.pid || !B.others[box.dataset.pid]) return;
+      B.target = box.dataset.pid;
+      renderDock();
+      attackToast('🎯 ' + nameOf(B.target) + '에게 공격!');
+    };
     rail.hidden = !(list || []).length;
     $('#board-wrap').classList.toggle('battle', !!(list || []).length);
   }
@@ -775,6 +811,123 @@
   function nameOf(pid) {
     const m = B.members.find((x) => x.pid === pid);
     return (m && m.name) || (B.others[pid] && B.others[pid].name) || '가족';
+  }
+
+  /* ═══════════════ ⚔️ 아이템 공격 — 카드 모으기 · 발사 · 피격 ═══════════════ */
+  function itemModeOn() {
+    return !!(window.CoaGame && window.CoaGame.itemMode && window.CoaGame.itemMode());
+  }
+
+  function pickAttackKind() {
+    const total = ATK_POOL.reduce((s, p) => s + p[1], 0);
+    let roll = Math.random() * total;
+    for (const [k, w] of ATK_POOL) {
+      roll -= w;
+      if (roll <= 0) return k;
+    }
+    return 'gblock';
+  }
+
+  function currentTarget() {
+    if (B.target && B.others[B.target]) return B.target;
+    return pickTarget();
+  }
+
+  /** game.js 가 줄·아이템 블록을 지웠을 때 호출 — 공격 카드를 1장 준다 */
+  function grantCard(kind) {
+    if (!B.playing || !itemModeOn()) return false;
+    if (B.inv.length >= B.invMax) {
+      if (window.CoaGame && window.CoaGame.scoreBonus) window.CoaGame.scoreBonus(50);
+      toast('🎁 공격 슬롯이 가득! +50점');
+      return false;
+    }
+    B.inv.push(ATK[kind] ? kind : pickAttackKind());
+    renderDock(true);
+    return true;
+  }
+
+  function clearInv() {
+    B.inv = [];
+    B.target = null;
+    renderDock();
+  }
+
+  /** 아이템 슬롯 바 — 대전 + 아이템 ON 에서만 보인다 */
+  function renderDock(pulse) {
+    const dock = $('#attack-dock');
+    if (!dock) return;
+    const show = B.playing && itemModeOn();
+    dock.hidden = !show;
+    if (!show) return;
+    $$('.ad-slot').forEach((el, i) => {
+      const def = ATK[B.inv[i]];
+      el.classList.toggle('empty', !def);
+      el.classList.toggle('shield', !!(def && !def.atk));
+      el.disabled = !def;
+      el.innerHTML = def
+        ? '<span class="ad-ico">' + def.icon + '</span><span class="ad-txt">' + def.short + '</span>'
+        : '<span class="ad-ico">🎁</span><span class="ad-txt">빈 칸</span>';
+      el.setAttribute('aria-label', def ? def.icon + ' ' + def.name + ' 발사 (' + (i + 1) + '번 칸)' : '빈 공격 아이템 칸');
+    });
+    const tEl = $('#ad-target');
+    if (tEl) {
+      const to = currentTarget();
+      tEl.textContent = to ? '→ ' + nameOf(to) : '→ 상대';
+    }
+    if (pulse) { dock.classList.remove('pop'); void dock.offsetWidth; dock.classList.add('pop'); }
+  }
+
+  /** 슬롯을 탭하면 바로 발사 (방어 아이템은 나에게 사용) */
+  function fireItem(i) {
+    if (!B.playing) return false;
+    const kind = B.inv[i];
+    const def = ATK[kind];
+    if (!def) return false;
+    if (!def.atk) {
+      const ok = window.CoaGame && window.CoaGame.useShield ? window.CoaGame.useShield() : false;
+      if (!ok) { toast('🛡️ 지금 막을 공격이 없어요'); return false; }
+      B.inv.splice(i, 1);
+      attackToast('🛡️ ' + def.name + ' 사용!');
+      renderDock(true);
+      return true;
+    }
+    const to = currentTarget();
+    if (!to) return false;
+    B.inv.splice(i, 1);
+    pub({ t: 'item_attack', pid: B.pid, to, item: kind, from: myName(), at: Date.now() });
+    if (window.CoaAudio && window.CoaAudio.launch) window.CoaAudio.launch();
+    flyAttack(def.icon + ' ' + def.name + ' → ' + nameOf(to));
+    attackToast(def.icon + ' ' + nameOf(to) + '에게 ' + def.name + '!');
+    hitMarker(to, def.icon);
+    renderDock(true);
+    return true;
+  }
+
+  /** 상대가 쏜 공격 아이템을 받았을 때 */
+  function onItemAttack(m) {
+    const def = ATK[m.item];
+    if (!def) return;
+    const from = m.from || nameOf(m.pid);
+    const ok = window.CoaGame && window.CoaGame.battleItem ? window.CoaGame.battleItem(m.item, from) : false;
+    if (window.CoaAudio && window.CoaAudio.hitItem) window.CoaAudio.hitItem(m.item);
+    if (ok !== false) {
+      attackToast(def.icon + ' ' + from + '의 ' + def.name + '!');
+      incomingFlash();
+    }
+  }
+
+  /** 맞은 상대 미니 보드에 피격 표시 */
+  function hitMarker(pid, icon) {
+    const box = document.querySelector('.opp-box[data-pid="' + pid + '"]');
+    if (!box) return;
+    box.classList.remove('hit');
+    void box.offsetWidth;
+    box.classList.add('hit');
+    const ico = document.createElement('span');
+    ico.className = 'opp-hit-ico';
+    ico.textContent = icon;
+    box.appendChild(ico);
+    setTimeout(() => { ico.remove(); box.classList.remove('hit'); }, 680);
   }
 
   /** game.js 에서 줄을 지웠을 때 호출 */
@@ -895,7 +1048,10 @@
     B.counted = false;
     B.lastPub = 0;
     B.findDeadline = 0;
+    B.inv = [];
+    B.target = null;
     clearRails();
+    renderDock();
     setStatus('idle');
   }
 
@@ -906,6 +1062,7 @@
     showScreen('room');
     B.screen = 'room';
     renderRoom();
+    renderDock();
     if (!B.connected) { reconnect(); }
     else if (B.host) broadcastRoom();
     else joinOnce();
@@ -935,6 +1092,12 @@
       });
     }
     on('#btn-room-start', 'click', hostStart);
+    $$('.ad-slot').forEach((el) => {
+      el.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        fireItem(Number(el.dataset.slot) || 0);
+      });
+    });
     on('#btn-room-leave', 'click', backToStart);
     on('#btn-room-copy', 'click', async () => {
       try {
@@ -967,6 +1130,10 @@
     publishState,
     publishOver,
     localAttack,
+    grantCard,
+    renderDock,
+    clearInv,
+    fireItem,
     state() {
       return {
         screen: B.screen,
@@ -987,6 +1154,8 @@
         wins: B.wins,
         losses: B.losses,
         playing: B.playing,
+        inv: B.inv.slice(),
+        target: B.target || pickTarget(),
         recv: Object.assign({}, B.recv),
       };
     },
@@ -1007,6 +1176,11 @@
       backToStart,
       send(payload) { let o; try { o = JSON.parse(payload); } catch (e) { return false; } if (o && o.t) { onMsg(TOPIC(B.code), payload); return true; } return false; },
       attackSelf(n) { onAttack({ pid: 'test', from: '테스트', n: n | 0 }); },
+      itemSelf(kind) { onItemAttack({ pid: 'test', from: '테스트', item: kind }); },
+      setInv(list) { B.inv = (list || []).slice(0, B.invMax); renderDock(); return B.inv.slice(); },
+      fire(i) { return fireItem(i || 0); },
+      grant(kind) { return grantCard(kind); },
+      setTarget(pid) { B.target = pid || null; renderDock(); return B.target; },
     },
   };
 

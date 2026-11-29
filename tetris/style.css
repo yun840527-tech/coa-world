@@ -144,9 +144,11 @@ body::before{
 .statbar .stat:first-child{border-left:none;}
 .fx-chips{
   position:absolute;left:50%;top:8px;transform:translateX(-50%);
-  display:flex;align-items:center;gap:5px;justify-content:center;
+  display:flex;align-items:center;gap:5px;justify-content:center;flex-wrap:wrap;
   max-width:96%;z-index:4;pointer-events:none;
 }
+/* 좌우 반전 경고 배너가 뜨면 칩을 아래로 내린다 */
+.fx-chips.shift{top:40px;}
 .chip{
   display:flex;align-items:center;gap:4px;
   padding:3px 9px;border-radius:999px;
@@ -167,7 +169,14 @@ body::before{
   position:relative;
   flex:1 1 auto;
   min-height:0;
-  display:flex;align-items:center;justify-content:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+}
+.play-row{
+  position:relative;
+  flex:1 1 auto;
+  width:100%;
+  min-height:0;
+  display:flex;align-items:center;justify-content:center;gap:6px;
 }
 .board-frame{
   position:relative;
@@ -965,3 +974,102 @@ body.items-off .g-note{color:#c08a6a;}
 .who.compact .who-picks button{padding:6px 0;font-size:12px;}
 .who.compact .who-input{margin-top:4px;padding:6px 8px;font-size:11.5px;}
 .battle-me .bm-k{font-size:10px;}
+
+/* ═════════════ 대전 공격 아이템 슬롯 (아이템 대전) ═════════════ */
+.attack-dock{
+  flex:0 0 auto;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:3px 6px;
+  border-radius:13px;
+  background:linear-gradient(180deg,#fff7ea,#f9ecdb);
+  border:1.6px solid #efd9ba;
+  box-shadow:0 4px 12px rgba(120,86,54,.13);
+}
+.attack-dock[hidden]{display:none;}
+.attack-dock.pop{animation:dockPop .3s ease;}
+@keyframes dockPop{0%{transform:scale(1)}35%{transform:scale(1.035)}100%{transform:scale(1)}}
+.ad-label{font-size:13px;line-height:1;}
+.ad-slots{display:flex;align-items:center;gap:5px;}
+.ad-slot{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:54px;height:42px;
+  border-radius:11px;
+  border:1.6px solid #f0c9a8;
+  background:linear-gradient(180deg,#fff1d9,#ffe2bd);
+  box-shadow:0 3px 0 #ecc79f;
+  color:#a4581f;font-family:'Jua',sans-serif;
+  padding:0;cursor:pointer;
+  transition:transform .1s ease, box-shadow .1s ease;
+  animation:slotIn .22s ease;
+  touch-action:manipulation;
+}
+.ad-slot .ad-ico{font-size:18px;line-height:1.05;}
+.ad-slot .ad-txt{font-size:9px;line-height:1.15;color:#b06a30;}
+.ad-slot:not(.empty):active{transform:translateY(2px);box-shadow:0 1px 0 #ecc79f;}
+.ad-slot.empty{background:#fbf4ea;border:1.6px dashed #e8d6bf;box-shadow:none;}
+.ad-slot.empty .ad-ico{opacity:.4;filter:grayscale(1);}
+.ad-slot.empty .ad-txt{color:#c3ad95;}
+.ad-slot.empty:disabled{cursor:default;}
+.ad-slot.shield{background:linear-gradient(180deg,#e8f6ff,#cfeafd);border-color:#a9d5f0;box-shadow:0 3px 0 #b6d9ef;color:#2f6f96;}
+.ad-slot.shield .ad-txt{color:#4a86aa;}
+@keyframes slotIn{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}
+.ad-target{
+  font-family:'Jua',sans-serif;font-size:10px;color:#a5763a;
+  max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+@media (max-width:380px){
+  .ad-slot{width:48px;height:40px;}
+  .ad-slot .ad-ico{font-size:16px;}
+  .ad-target{max-width:52px;font-size:9px;}
+}
+@media (max-height:760px){
+  .ad-slot{height:38px;}
+  .ad-slot .ad-ico{font-size:16px;}
+}
+
+/* 좌우 반전 경고 */
+.flip-banner{
+  position:absolute;left:50%;top:5px;transform:translateX(-50%);
+  padding:4px 11px;border-radius:999px;
+  background:linear-gradient(180deg,#ffe07a,#ffbf4d);
+  border:2px solid #f0a531;color:#6b3d05;
+  font-family:'Jua',sans-serif;font-size:13.5px;
+  box-shadow:0 6px 16px rgba(210,150,40,.34);
+  white-space:nowrap;z-index:6;pointer-events:none;
+  animation:flipPulse .7s ease-in-out infinite alternate;
+}
+.flip-banner::before{content:'';position:absolute;inset:0;border-radius:999px;box-shadow:0 0 0 3px rgba(255,208,94,.35);}
+.flip-banner[hidden]{display:none;}
+@keyframes flipPulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.05)}}
+
+/* 디버프 칩 */
+.chip.speed{background:linear-gradient(135deg,#ffd05e,#ff9a3d);}
+.chip.ink{background:linear-gradient(135deg,#8b7bb8,#5b4a7d);}
+.chip.flip{background:linear-gradient(135deg,#ffe07a,#f0a531);color:#6b3d05;}
+
+/* 상대 미니 보드 피격 표시 */
+.opp-box{position:relative;}
+.opp-box.hit{animation:oppHit .5s ease;border-color:#f19a80;box-shadow:0 0 0 3px rgba(241,154,128,.4),0 3px 8px rgba(120,86,54,.1);}
+@keyframes oppHit{
+  0%{transform:translateX(0) rotate(0)}
+  22%{transform:translateX(-3px) rotate(-2.5deg)}
+  48%{transform:translateX(3px) rotate(2.5deg)}
+  74%{transform:translateX(-2px) rotate(-1deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+.opp-hit-ico{
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+  font-size:20px;pointer-events:none;z-index:2;
+  animation:oppHitIco .62s ease-out forwards;
+}
+@keyframes oppHitIco{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-20deg)}
+  30%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(6deg)}
+  100%{opacity:0;transform:translate(-50%,-90%) scale(.9) rotate(0)}
+}
+
+/* 좁은·짧은 화면에서는 대전 로비의 아이템 안내 줄을 숨겨 카드 넘침을 막는다 */
+@media (max-height:700px){
+  .m-hint.battle-tip{display:none;}
+}
