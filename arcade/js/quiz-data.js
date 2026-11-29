@@ -570,10 +570,46 @@
      내보내기
      ============================================================ */
   window.QuizData = {
-    /** kind 를 번갈아 섞어 count문제 만들기 (영어 2~3 + 수학 2~3) */
-    makeSet: function (band, count) {
+    /** kind 를 번갈아 섞어 count문제 만들기 (영어 2~3 + 수학 2~3)
+     *  lang 을 주면 그 언어 문제만 만든다 (en·ja·zh·de·ko / ma=수학만) */
+    makeSet: function (band, count, lang) {
       band = clampBand(band);
       count = count || 5;
+
+      if (lang === 'ma') {
+        var only = [];
+        for (var m = 0; m < count; m++) only.push(mathQuestion(band));
+        return only;
+      }
+
+      if (lang === 'en') {
+        var ens = [];
+        var skipEn = {};
+        for (var e = 0; e < count; e++) {
+          var eq = englishQuestion(band, skipEn);
+          skipEn[eq.key] = true;
+          ens.push(eq);
+        }
+        return ens;
+      }
+
+      if (lang && lang !== 'en') {
+        var out = [];
+        var skipLang = {};
+        for (var i2 = 0; i2 < count; i2++) {
+          var lq = window.CoaLang ? CoaLang.quiz(lang, band, skipLang) : null;
+          if (!lq) break;
+          skipLang[CoaLang.keyOf(lq)] = true;
+          out.push(lq);
+        }
+        if (out.length) return out;
+        // 언어 은행이 없으면 수학으로 대신
+        var fb = [];
+        for (var f = 0; f < count; f++) fb.push(mathQuestion(band));
+        return fb;
+      }
+
+      // lang 없음 = 영어·수학 섞어서 (기본)
       var enCount = Math.random() < 0.5 ? Math.ceil(count / 2) : Math.floor(count / 2);
       enCount = Math.max(1, Math.min(count - 1, enCount));
       if (count >= 4) enCount = Math.max(2, Math.min(count - 2, enCount));
@@ -593,6 +629,13 @@
     english: englishQuestion,
     math: mathQuestion,
 
+    /** 언어별 문제 하나 (중복 방지) */
+    lang: function (code, band, skip) {
+      if (code === 'en') return englishQuestion(band, skip);
+      if (code === 'ma') return mathQuestion(band);
+      return window.CoaLang ? CoaLang.quiz(code, clampBand(band), skip) : null;
+    },
+
     /** 문제 은행 현황 — {words, opposites, phrases, forms, total} */
     bank: function (band) {
       band = clampBand(band);
@@ -608,6 +651,13 @@
       var sum = 0;
       for (var b = 0; b < 4; b++) sum += items(b).length;
       return sum;
+    },
+
+    /** 언어별 전체 문제 수 (영어·수학은 기존 은행, 나머지는 다국어 은행) */
+    totalOf: function (code) {
+      if (!code || code === 'en') return window.QuizData.total();
+      if (code === 'ma') return 0;
+      return window.CoaLang ? CoaLang.count(code) : 0;
     },
 
     /** 이번 바퀴 진행 상황 — {total, used, left, cycle} */

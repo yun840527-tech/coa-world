@@ -41,15 +41,22 @@
     return ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
   }
 
-  /** 영어 문제 은행 규모 — 부모가 '문제가 반복되지 않는지' 바로 확인할 수 있게 */
+  /** 문제 은행 규모 — 부모가 '문제가 반복되지 않는지' 바로 확인할 수 있게 */
   function bankNote() {
     if (!window.QuizData || !window.Store) return '';
     var band = Store.ageBand(Store.settings().age);
     var info = QuizData.bank(band);
     var q = QuizData.queue(band);
+    var langs = '';
+    if (window.CoaLang) {
+      langs = ' · 일본어 <b>' + num(CoaLang.count('ja')) + '</b>' +
+        ' · 중국어 <b>' + num(CoaLang.count('zh')) + '</b>' +
+        ' · 독일어 <b>' + num(CoaLang.count('de')) + '</b>' +
+        ' · 한국어 <b>' + num(CoaLang.count('ko')) + '</b>';
+    }
     return '<div class="rep-sub" style="margin-top:4px">영어 문제 은행 <b>' + num(QuizData.total()) + '개</b>' +
       ' · 이번 나이대 ' + num(info.total) + '개' +
-      ' · 한 바퀴 남은 문제 <b>' + num(q.left) + '개</b></div>';
+      ' · 한 바퀴 남은 문제 <b>' + num(q.left) + '개</b>' + langs + '</div>';
   }
 
   function render() {
@@ -68,6 +75,8 @@
           '최고 <b>' + num(today.match.bestScore) + '점</b> · 클리어 ' + num(today.match.clears) + '라운드') +
         card('🧩 퍼즐 블라스트', num(today.puzzle.plays) + '<span>판</span>',
           '최고 <b>' + num(today.puzzle.bestScore) + '점</b> · 줄 ' + num(today.puzzle.lines) + '개') +
+        card('🌧️ 퀴즈 레인', num(today.rain.plays) + '<span>판</span>',
+          '최고 <b>' + num(today.rain.bestScore) + '점</b> · 외국어·수학 낱말 맞히기') +
         '<div class="rep-card wide">' +
           '<div class="rep-title">📚 오늘 푼 문제</div>' +
           '<div class="rep-main">' + (today.quiz.asked
@@ -85,7 +94,7 @@
       var maxPlay = 1;
       var maxQuiz = 1;
       sum.days.forEach(function (d) {
-        maxPlay = Math.max(maxPlay, d.watermelon.plays, d.match.plays, d.puzzle.plays);
+        maxPlay = Math.max(maxPlay, d.watermelon.plays, d.match.plays, d.puzzle.plays, d.rain.plays);
         maxQuiz = Math.max(maxQuiz, d.quiz.asked);
       });
       elList.innerHTML = '';
@@ -99,10 +108,11 @@
             row('🍉', d.watermelon.plays, maxPlay, '') +
             row('🃏', d.match.plays, maxPlay, '') +
             row('🧩', d.puzzle.plays, maxPlay, '') +
+            row('🌧️', d.rain.plays, maxPlay, '') +
             row('📚', d.quiz.asked ? (d.quiz.correct + '/' + d.quiz.asked) : '0', maxQuiz, ' q', d.quiz.asked) +
           '</div>' +
           '<div class="rep-day-detail">' +
-            '최고 <b>🍉 ' + num(d.watermelon.bestScore) + ' · 🃏 ' + num(d.match.bestScore) + ' · 🧩 ' + num(d.puzzle.bestScore) + '</b>' +
+            '최고 <b>🍉 ' + num(d.watermelon.bestScore) + ' · 🃏 ' + num(d.match.bestScore) + ' · 🧩 ' + num(d.puzzle.bestScore) + ' · 🌧️ ' + num(d.rain.bestScore) + '</b>' +
             '영어 <b>' + d.quiz.english.correct + '/' + d.quiz.english.asked + '</b>' +
             '수학 <b>' + d.quiz.math.correct + '/' + d.quiz.math.asked + '</b>' +
             '정답률 <b>' + (d.quiz.asked ? d.quiz.accuracy + '%' : '—') + '</b>' +
@@ -117,6 +127,7 @@
         '7일 합계 · 🍉 <b>' + num(t.watermelonPlays) + '판</b>' +
         '🃏 <b>' + num(t.matchPlays) + '판</b>' +
         '🧩 <b>' + num(t.puzzlePlays) + '판</b>' +
+        '🌧️ <b>' + num(t.rainPlays) + '판</b>' +
         '📚 <b>' + num(t.quizCorrect) + '/' + num(t.quizAsked) + '문제</b>' +
         '정답률 <b>' + (t.quizAsked ? t.quizAccuracy + '%' : '—') + '</b>' +
         '충전 <b>' + num(t.quizBonuses) + '회</b>';

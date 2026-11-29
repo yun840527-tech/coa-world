@@ -19,7 +19,7 @@
     used: 0,
     bonus: 0,
     settings: { daily: 3, age: 8, pin: DEFAULT_PIN, muted: false, sound: 'on', player: '솜이' },
-    best: { watermelon: 0, match: 0, puzzle: 0 }
+    best: { watermelon: 0, match: 0, puzzle: 0, rain: 0 }
   };
 
   var state = load();
@@ -53,6 +53,7 @@
       if (Number.isFinite(+parsed.best.watermelon)) s.best.watermelon = Math.max(0, Math.round(+parsed.best.watermelon));
       if (Number.isFinite(+parsed.best.match)) s.best.match = Math.max(0, Math.round(+parsed.best.match));
       if (Number.isFinite(+parsed.best.puzzle)) s.best.puzzle = Math.max(0, Math.round(+parsed.best.puzzle));
+      if (Number.isFinite(+parsed.best.rain)) s.best.rain = Math.max(0, Math.round(+parsed.best.rain));
     }
     return s;
   }

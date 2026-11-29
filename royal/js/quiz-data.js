@@ -252,10 +252,44 @@
   }
 
   window.QuizData = {
-    /** kind 를 번갈아 섞어 count 문제 만들기 (영어 단어는 묶음 안에서 겹치지 않음) */
-    makeSet: function (band, count) {
+    /** kind 를 번갈아 섞어 count 문제 만들기 (영어 단어는 묶음 안에서 겹치지 않음)
+     *  lang 을 주면 그 언어 문제만 만든다 (en·ja·zh·de·ko / ma=수학만) */
+    makeSet: function (band, count, lang) {
       band = Math.max(0, Math.min(3, Number(band) || 0));
       count = count || 5;
+
+      if (lang === 'ma') {
+        var only = [];
+        for (var m = 0; m < count; m++) only.push(mathQuestion(band));
+        return only;
+      }
+
+      if (lang === 'en') {
+        var ens = [];
+        var usedEn = {};
+        for (var e = 0; e < count; e++) {
+          var eq = englishQuestion(band, usedEn);
+          if (eq) { usedEn[eq.word] = true; ens.push(eq); }
+        }
+        if (ens.length === count) return ens;
+        if (ens.length) return ens;
+      }
+
+      if (lang && lang !== 'en') {
+        var out2 = [];
+        var skipLang = {};
+        for (var i2 = 0; i2 < count; i2++) {
+          var lq = window.CoaLang ? CoaLang.quiz(lang, band, skipLang) : null;
+          if (!lq) break;
+          skipLang[CoaLang.keyOf(lq)] = true;
+          out2.push(lq);
+        }
+        if (out2.length) return out2;
+        var fb = [];
+        for (var f = 0; f < count; f++) fb.push(mathQuestion(band));
+        return fb;
+      }
+
       for (var attempt = 0; attempt < 8; attempt++) {
         var out = [];
         var used = {};
@@ -289,6 +323,13 @@
     },
     english: englishQuestion,
     math: mathQuestion,
+    /** 언어별 문제 하나 */
+    lang: function (code, band, skip) {
+      band = Math.max(0, Math.min(3, Number(band) || 0));
+      if (code === 'en') return englishQuestion(band, skip || {});
+      if (code === 'ma') return mathQuestion(band);
+      return window.CoaLang ? CoaLang.quiz(code, band, skip || {}) : null;
+    },
     /** 남은 큐 정보 (검사·디버그용) */
     progress: function () {
       var store = loadQueue();

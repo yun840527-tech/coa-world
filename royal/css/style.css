@@ -194,40 +194,45 @@ b { font-family: var(--font-cute); font-weight: 400; }
 /* ---------- 이번 판 미션 (인게임 HUD) ---------- */
 .goal-row {
   display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
+  gap: 3px;
+  flex-wrap: nowrap;
   flex: none;
-  min-height: 34px;
-  align-content: flex-start;
+  min-height: 28px;
+  align-items: center;
+  align-content: center;
 }
 .goal-chip {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 7px 2px 3px;
-  border-radius: 12px;
+  gap: 3px;
+  padding: 0 6px 0 4px;
+  height: 22px;
+  border-radius: 11px;
   background:
     linear-gradient(90deg, rgba(214,243,226,.95) var(--p, 0%), rgba(255,255,255,.92) calc(var(--p, 0%) + 1%));
   box-shadow: inset 0 0 0 1.5px #e7d3ba, var(--shadow-sm);
-  font-size: 12px;
+  font-size: 11px;
   overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
   transition: background .3s;
 }
 .goal-chip .goal-body {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.15;
-  min-width: 30px;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 3px;
+  line-height: 1.2;
+  min-width: 0;
 }
-.goal-chip .goal-name { font-size: 10px; color: var(--ink-soft); letter-spacing: -.2px; white-space: nowrap; }
-.goal-chip .goal-num { font-size: 12.5px; color: var(--ink); font-family: var(--font-cute); font-weight: 400; }
-.goal-chip .goal-num span { font-size: 10px; color: var(--ink-faint); }
-.goal-chip .gem-ico { width: 20px; height: 20px; display: block; position: relative; flex: none; }
+.goal-chip .goal-name { font-size: 10px; color: var(--ink-soft); letter-spacing: -.3px; white-space: nowrap; }
+.goal-chip .goal-num { font-size: 11px; color: var(--ink); font-family: var(--font-cute); font-weight: 400; white-space: nowrap; }
+.goal-chip .goal-num span { font-size: 9.5px; color: var(--ink-faint); }
+.goal-chip .gem-ico { width: 15px; height: 15px; display: block; position: relative; flex: none; }
 .goal-chip .gem-ico .gem-svg { left: 0; top: 0; width: 100%; height: 100%; }
-.goal-chip .m-ico { font-size: 15px; line-height: 1; display: block; width: 19px; text-align: center; flex: none; }
-.goal-chip .star-ico { font-size: 14px; line-height: 1; padding-left: 3px; }
+.goal-chip .m-ico { font-size: 12.5px; line-height: 1; display: block; width: 15px; text-align: center; flex: none; }
+.goal-chip .star-ico { font-size: 11px; line-height: 1; padding-left: 2px; }
 .goal-chip.is-done {
   background: linear-gradient(90deg, #dff7e8, #eafaf0);
   box-shadow: inset 0 0 0 1.5px #8fd9ac, var(--shadow-sm);
@@ -1261,4 +1266,57 @@ b { font-family: var(--font-cute); font-weight: 400; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ============================================================
+   학습 언어 칩 · 다국어 문제 표기 (2026-11-29)
+   ============================================================ */
+.cat-bar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 1px;
+}
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  font-family: var(--font-cute);
+  font-size: clamp(10px, 2.5vw, 11.5px);
+  letter-spacing: -.3px;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, .85);
+  box-shadow: inset 0 0 0 1.2px rgba(216, 190, 155, .75), var(--shadow-sm);
+  transition: background .16s, color .16s, box-shadow .16s, transform .1s;
+  white-space: nowrap;
+}
+.cat-chip span { font-size: 1.08em; line-height: 1; }
+.cat-chip:active { transform: translateY(1px); }
+.cat-chip.is-on {
+  color: #fff;
+  background: linear-gradient(180deg, #6ecf9b, #46b37c);
+  box-shadow: inset 0 0 0 1.2px #3d9c6b, 0 2px 6px rgba(60, 150, 100, .28);
+}
+.cat-bar-quiz { justify-content: center; margin: 6px 0 0; }
+
+.quiz-prompt .q-ko { color: #7a4a2c; }
+.quiz-prompt .q-read { display: block; font-family: var(--font-body); font-size: 15px; color: var(--ink-soft); margin-top: 2px; }
+.quiz-badge.lang-ja { color: #8a4a52; background: #fdeef0; box-shadow: inset 0 0 0 1px #f6d6dc; }
+.quiz-badge.lang-zh { color: #8a5a2c; background: #fff2e4; box-shadow: inset 0 0 0 1px #f6dcbc; }
+.quiz-badge.lang-de { color: #55603a; background: #f1f6e6; box-shadow: inset 0 0 0 1px #dde8c8; }
+.quiz-badge.lang-ko { color: #3f6a80; background: #eaf5fa; box-shadow: inset 0 0 0 1px #cfe6f0; }
+
+/* ---------- 일본어·중국어 글자는 전용 폰트로 (Jua 는 한글 전용) ---------- */
+.quiz-prompt[data-lang="ja"] .q-en,
+.quiz-prompt[data-lang="zh"] .q-en,
+.quiz-prompt[data-lang="ja"] .q-read,
+.quiz-prompt[data-lang="zh"] .q-read {
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP',
+    'Noto Sans SC', 'Source Han Sans', 'Microsoft YaHei', 'Malgun Gothic', var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
 }

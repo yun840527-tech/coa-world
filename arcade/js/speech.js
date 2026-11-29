@@ -1,7 +1,7 @@
 /* ============================================================
-   영어 발음 — Web Speech API (en-US, rate 0.88)
+   발음 — Web Speech API (다국어: en-US · ja-JP · zh-CN · de-DE · ko-KR)
    · 안드로이드 크롬 · 삼성 인터넷 · 인앱 웹뷰 대응
-     - voiceschanged + en-US/en 음성 안전 선택 (없으면 lang='en-US' 만)
+     - voiceschanged + 언어별 음성 안전 선택 (없으면 lang 속성만)
      - cancel() 직후 바로 speak() 하면 씹히는 버그 → 40ms 뒤 재생
      - utterance 참조를 잡아 둬서 GC 로 발음이 끊기는 문제 방지
      - speechSynthesis.paused 면 resume()
@@ -15,7 +15,7 @@
   var supported = !!(synth && typeof window.SpeechSynthesisUtterance === 'function');
 
   var voices = [];
-  var preferred = null;
+  var preferredByLang = {};
   var voicesLoadedAt = 0;
 
   var duckSeq = 0;          // BGM 덕킹 토큰
@@ -24,6 +24,7 @@
   var current = null;       // 지금 재생 중인 utterance
   var keepAlive = [];       // 최근 utterance 보관 — GC 로 발음이 끊기지 않게
   var lastText = '';
+  var lastLang = 'en-US';
   var warnedOnce = false;
   var spokenCount = 0;
 
@@ -45,18 +46,27 @@
     try { if (window.Sfx && window.Sfx.duckBgm) window.Sfx.duckBgm(!!on); } catch (e) { /* noop */ }
   }
 
-  /* ---------------- 음성 고르기 ---------------- */
-  function rank(v) {
+  /* ---------------- 음성 고르기 (언어별) ---------------- */
+  function langKey(lang) {
+    return String(lang || 'en-US').toLowerCase().replace('_', '-');
+  }
+  function langPrefix(lang) {
+    return langKey(lang).split('-')[0];
+  }
+
+  function rank(v, want) {
     var name = (v.name || '').toLowerCase();
-    var lang = (v.lang || '').toLowerCase();
+    var lang = (v.lang || '').toLowerCase().replace('_', '-');
+    var wantKey = langKey(want);
+    var wantPrefix = langPrefix(want);
     var score = 0;
-    if (lang === 'en-us') score += 10;
-    else if (lang.indexOf('en') === 0) score += 5;
-    else score -= 20;                       // 영어가 아니면 뒤로
-    if (name.indexOf('samantha') >= 0) score += 6;
-    if (name.indexOf('google us english') >= 0) score += 6;
-    if (name.indexOf('aria') >= 0 || name.indexOf('jenny') >= 0) score += 4;
+    if (lang === wantKey) score += 20;
+    else if (lang.indexOf(wantPrefix) === 0) score += 10;
+    else score -= 30;                       // 다른 언어 음성은 뒤로
+    if (name.indexOf('google') >= 0) score += 5;
     if (name.indexOf('natural') >= 0 || name.indexOf('neural') >= 0) score += 3;
+    if (name.indexOf('yuna') >= 0 || name.indexOf('kyoko') >= 0 || name.indexOf('tingting') >= 0 ||
+        name.indexOf('ting-ting') >= 0 || name.indexOf('anna') >= 0 || name.indexOf('samantha') >= 0) score += 4;
     if (v.localService) score += 1;
     return score;
   }
@@ -66,10 +76,25 @@
     try { voices = synth.getVoices() || []; } catch (e) { voices = []; }
     if (!voices.length) return;             // 아직 목록이 비어 있으면 다음 기회에
     voicesLoadedAt = Date.now();
-    var en = voices.filter(function (v) { return (v.lang || '').toLowerCase().indexOf('en') === 0; });
-    var pool = en.length ? en : voices;
-    pool = pool.slice().sort(function (a, b) { return rank(b) - rank(a); });
-    preferred = pool[0] || null;
+    preferredByLang = {};
+    ['en-US', 'ja-JP', 'zh-CN', 'de-DE', 'ko-KR'].forEach(function (want) {
+      var prefix = langPrefix(want);
+      var same = voices.filter(function (v) { return String(v.lang || '').toLowerCase().replace('_', '-').indexOf(prefix) === 0; });
+      if (!same.length) { preferredByLang[want] = null; return; }
+      same = same.slice().sort(function (a, b) { return rank(b, want) - rank(a, want); });
+      preferredByLang[want] = same[0] || null;
+    });
+  }
+
+  function voiceFor(lang) {
+    var key = langKey(lang);
+    if (!voices.length) loadVoices();
+    if (preferredByLang[key] !== undefined) return preferredByLang[key];
+    var prefix = langPrefix(key);
+    var same = voices.filter(function (v) { return String(v.lang || '').toLowerCase().replace('_', '-').indexOf(prefix) === 0; });
+    var best = same.sort(function (a, b) { return rank(b, key) - rank(a, key); })[0] || null;
+    preferredByLang[key] = best;
+    return best;
   }
 
   /* voiceschanged + 늦게 채워지는 목록 대비 몇 번 더 시도 */
@@ -104,13 +129,17 @@
 
   /* ---------------- 실제 재생 ---------------- */
   function build(text, opts) {
+    var lang = String(opts.lang || 'en-US');
+    var key = langKey(lang);
     var u = new SpeechSynthesisUtterance(String(text));
-    u.lang = 'en-US';
-    u.rate = opts.rate == null ? 0.88 : opts.rate;
+    u.lang = lang;
+    // 일본어·중국어·한국어는 조금 더 천천히 — 아이들이 따라 읽기 좋게
+    u.rate = opts.rate == null ? (langPrefix(key) === 'en' ? 0.88 : 0.82) : opts.rate;
     u.pitch = opts.pitch == null ? 1.05 : opts.pitch;
     u.volume = opts.volume == null ? 1 : opts.volume;
-    if (preferred) {
-      try { u.voice = preferred; } catch (e) { /* noop */ }
+    var voice = voiceFor(key);
+    if (voice) {
+      try { u.voice = voice; } catch (e) { /* noop */ }
     }
     return u;
   }
@@ -176,6 +205,7 @@
     if (!supported) { warnUnsupported(); return false; }
     opts = opts || {};
     lastText = String(text);
+    lastLang = String(opts.lang || 'en-US');
     spokenCount += 1;
     seq += 1;
     duckSeq = seq;
@@ -194,15 +224,17 @@
 
   window.Speech = {
     supported: supported,
+    /** 언어 코드 (예: 'ja-JP') → voice 목록에서 가장 알맞은 음성 */
+    voice: function (lang) { var v = voiceFor(lang); return v ? (v.name + ' / ' + v.lang) : null; },
     /** 사용자가 🔊 버튼을 눌렀을 때: 음소거와 무관하게 발음 */
     say: function (text, opts) { return speak(text, opts); },
     /** 자동 발음: 음소거 상태면 하지 않음 */
-    auto: function (text) {
+    auto: function (text, opts) {
       if (!supported || !text) return false;
       var muted = false;
       try { muted = !!(window.Store && window.Store.settings().muted); } catch (e) { /* noop */ }
       if (muted) return false;
-      return speak(text, { rate: 0.88 });
+      return speak(text, opts || {});
     },
     cancel: function () {
       seq += 1;
@@ -215,14 +247,16 @@
     /** 첫 터치에서 음성 목록 깨우기 (앱에서도 부를 수 있게 열어 둠) */
     warm: warm,
     last: function () { return lastText; },
+    lastLang: function () { return lastLang; },
     _debug: function () {
       return {
         supported: supported,
         voices: voices.length,
-        voice: preferred ? (preferred.name + ' / ' + preferred.lang) : null,
+        voice: lastLang && preferredByLang[lastLang] ? (preferredByLang[lastLang].name + ' / ' + preferredByLang[lastLang].lang) : null,
         voicesLoadedAt: voicesLoadedAt,
         spoken: spokenCount,
         last: lastText,
+        lang: lastLang,
         speaking: supported ? !!synth.speaking : false,
         paused: supported ? !!synth.paused : false
       };

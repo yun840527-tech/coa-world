@@ -1,7 +1,7 @@
 /* ============================================================
-   🃏 그림·영단어 짝 맞추기
+   🃏 그림·낱말 짝 맞추기 — 🇺🇸 영어 · 🇯🇵 일본어 · 🇨🇳 중국어 · 🇩🇪 독일어 · 🇰🇷 한국어
    - 라운드마다 카드 증가 (3×4 → 4×4 → 4×5)
-   - 카드를 뒤집으면 영어 단어를 원어민 발음으로 읽어 줌
+   - 카드를 뒤집으면 그 언어 발음(en-US · ja-JP · zh-CN · de-DE · ko-KR)으로 읽어 줌
    - 🔊 발음 다시 듣기: 위쪽 발음 버튼 · 단어 카드의 스피커 · 맞춘 단어 카드 탭
    - 콤보 점수 · 제한 시간 · 별점 · 최고 기록
    ============================================================ */
@@ -14,7 +14,7 @@
     { cols: 4, rows: 5, time: 100 }
   ];
 
-  var grid, elRound, elScore, elCombo, elTime, elFill, elHud, elSpeakBtn, elHint;
+  var grid, elRound, elScore, elCombo, elTime, elFill, elHud, elSpeakBtn, elHint, elCats;
   var state = 'idle';               // idle | playing | check | clear | over
   var round = 0;
   var score = 0;
@@ -33,10 +33,17 @@
   var best = 0;
   var starting = false;
   var registered = false;
-  var lastWord = '';                // 마지막으로 들려준 영어 단어 (다시 듣기용)
+  var lastWord = '';                // 마지막으로 들려준 낱말 (다시 듣기용)
+  var lastLang = 'en-US';
+  var lang = 'en';                  // 고른 학습 언어
 
   function $(id) { return document.getElementById(id); }
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+  function meta(code) {
+    if (window.CoaLang) return CoaLang.langMeta(code || lang);
+    return { code: 'en', name: '영어', flag: '🇺🇸', speech: 'en-US' };
+  }
 
   function init() {
     grid = $('mtGrid');
@@ -48,6 +55,7 @@
     elHud = document.querySelector('.hud-mt');
     elSpeakBtn = $('mtSpeakBtn');
     elHint = $('mtHint');
+    elCats = $('mtCats');
     best = window.Store ? Store.best('match') : 0;
     window.addEventListener('resize', layoutCards);
 
@@ -57,26 +65,79 @@
         repeatLast(false);
       });
     }
+    if (elCats) {
+      Array.prototype.forEach.call(elCats.querySelectorAll('[data-lang]'), function (b) {
+        b.addEventListener('click', function () {
+          if (window.Sfx) Sfx.tap();
+          setLang(b.dataset.lang);
+        });
+      });
+    }
+    paintCats();
     updateIdleNote();
   }
 
-  /** 자동 발음 — 음소거면 조용히 넘어가고, 들려준 단어는 다시 듣기용으로 기억해 둔다 */
-  function sayAuto(text) {
+  /** 학습 언어 고르기 — 시작 전에는 다음 판부터, 하는 중에는 새 판부터 */
+  function setLang(code) {
+    if (!code || code === lang) { paintCats(); return false; }
+    lang = code;
+    paintCats();
+    paintTexts();
+    if (state !== 'idle') {
+      // 판 도중에 바꾸면 그 판은 끝내고, 결과 화면에서 '한 번 더'부터 새 언어로
+      if (window.Toast) Toast(meta().flag + ' ' + meta().name + '로 바꿨어요 · 다음 판부터 나와요');
+    } else if (window.Toast) {
+      Toast(meta().flag + ' ' + meta().name + ' 낱말로 놀아요');
+    }
+    return true;
+  }
+
+  function paintCats() {
+    if (!elCats) return;
+    Array.prototype.forEach.call(elCats.querySelectorAll('[data-lang]'), function (b) {
+      var on = b.dataset.lang === lang;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function paintTexts() {
+    var m = meta();
+    var title = $('mtTitle');
+    var desc = $('mtDesc');
+    var lbl = $('mtLangLabel');
+    if (title) title.textContent = m.name + ' 낱말 짝 맞추기';
+    if (desc) {
+      desc.innerHTML = (lang === 'ko')
+        ? '낱말 카드와 반대말 카드를<br />짝지어 뒤집어요!<br /><b class="ov-desc-hl">카드를 누르면 발음이 나와요 🔊</b>'
+        : '그림 카드와 ' + m.name + ' 낱말 카드를<br />짝지어 뒤집어요!<br /><b class="ov-desc-hl">' + m.name + ' 카드를 누르면 발음이 나와요 🔊</b>';
+    }
+    if (lbl) lbl.textContent = m.flag + ' ' + m.name;
+    if (grid) grid.setAttribute('aria-label', m.name + ' 낱말 짝 맞추기 카드판');
+    updateHint();
+    paintSpeakBtn();
+  }
+
+  /** 자동 발음 — 음소거면 조용히 넘어가고, 들려준 낱말은 다시 듣기용으로 기억해 둔다 */
+  function sayAuto(text, speechLang) {
     if (!text) return false;
     lastWord = String(text);
+    lastLang = speechLang || lastLang;
     paintSpeakBtn();
     if (!window.Speech || !Speech.supported) return false;
     var muted = false;
     try { muted = !!(window.Store && Store.settings().muted); } catch (e) { /* noop */ }
     if (muted) return false;
-    return Speech.auto(text);
+    return Speech.auto(text, { lang: lastLang });
   }
 
-  /** 🔊 다시 듣기 — 들려준 단어가 아직 없으면 안내만 */
+  /** 🔊 다시 듣기 — 들려준 낱말이 아직 없으면 안내만 */
   function repeatLast(withFlipSound) {
     if (lastWord) {
+      var m = meta();
       if (window.Speech) {
         Speech.say(lastWord, {
+          lang: lastLang || m.speech,
           onstart: function () { if (elSpeakBtn) elSpeakBtn.classList.add('is-playing'); },
           onend: function () { if (elSpeakBtn) elSpeakBtn.classList.remove('is-playing'); },
           onerror: function () { if (elSpeakBtn) elSpeakBtn.classList.remove('is-playing'); }
@@ -85,11 +146,11 @@
       if (withFlipSound && window.Sfx) Sfx.flip();
       return true;
     }
-    if (window.Toast) Toast('영어 카드를 먼저 눌러 보세요! 🔉');
+    if (window.Toast) Toast(meta().name + ' 카드를 먼저 눌러 보세요! 🔉');
     return false;
   }
 
-  /** 위쪽 발음 버튼 — 들려줄 단어가 생기기 전에는 흐리게 */
+  /** 위쪽 발음 버튼 — 들려줄 낱말이 생기기 전에는 흐리게 */
   function paintSpeakBtn() {
     if (!elSpeakBtn) return;
     elSpeakBtn.classList.toggle('is-empty', !lastWord);
@@ -120,14 +181,16 @@
     round = idx;
     var cfg = ROUNDS[idx];
     var pairs = (cfg.cols * cfg.rows) / 2;
-    var words = window.Words.pickPairs(band(), pairs);
+    var made = window.CoaLang
+      ? CoaLang.pairs(lang, band(), pairs)
+      : [];
 
     deck = [];
-    words.forEach(function (w, i) {
-      deck.push({ pair: i, type: 'pic', word: w, matched: false, flipped: false });
-      deck.push({ pair: i, type: 'word', word: w, matched: false, flipped: false });
+    made.forEach(function (p, i) {
+      deck.push({ pair: i, type: 'pic', side: p.a, speak: p.a.speak || p.speak, lang: p.lang, matched: false, flipped: false });
+      deck.push({ pair: i, type: 'word', side: p.b, speak: p.b.speak || p.speak, lang: p.lang, matched: false, flipped: false });
     });
-    deck = window.Words.shuffle(deck);
+    deck = window.Words ? Words.shuffle(deck) : CoaLang.shuffle(deck);
 
     flipped = [];
     lock = false;
@@ -135,6 +198,7 @@
     matches = 0;
     combo = 1;
     lastWord = '';
+    lastLang = meta().speech;
     paintSpeakBtn();
     roundTime = cfg.time;
     timeLeft = cfg.time;
@@ -161,6 +225,7 @@
     grid.innerHTML = '';
     grid.style.gridTemplateColumns = 'repeat(' + cfg.cols + ', minmax(0, 1fr))';
     grid.style.gridTemplateRows = 'repeat(' + cfg.rows + ', minmax(0, 1fr))';
+    grid.dataset.lang = lang;
     cardsEls = [];
 
     deck.forEach(function (card, i) {
@@ -178,32 +243,51 @@
 
       var front = document.createElement('div');
       front.className = 'card-face card-front ' + (card.type === 'pic' ? 'pic' : 'word');
+
       if (card.type === 'pic') {
-        var em = document.createElement('span');
-        em.className = 'emoji';
-        em.textContent = card.word.emoji;
-        var ko = document.createElement('span');
-        ko.className = 'ko';
-        ko.textContent = card.word.ko;
-        front.appendChild(em);
-        front.appendChild(ko);
+        var side = card.side || {};
+        if (side.emoji) {
+          var em = document.createElement('span');
+          em.className = 'emoji';
+          em.textContent = side.emoji;
+          front.appendChild(em);
+          if (side.sub) {
+            var ko = document.createElement('span');
+            ko.className = 'ko';
+            ko.textContent = side.sub;
+            front.appendChild(ko);
+          }
+        } else {
+          // 한국어 모드: 그림 대신 낱말 카드
+          var main = document.createElement('span');
+          main.className = 'txt-main';
+          main.textContent = side.text || '';
+          main.dataset.len = String((side.text || '').length);
+          front.appendChild(main);
+        }
       } else {
         var en = document.createElement('span');
-        en.className = 'en';
-        en.textContent = card.word.en;
-        en.dataset.len = String(card.word.en.length);
+        en.className = 'en txt-main';
+        en.textContent = card.side.text;
+        en.dataset.len = String(card.side.text.length);
         front.appendChild(en);
+        if (card.side.reading) {
+          var rd = document.createElement('span');
+          rd.className = 'reading';
+          rd.textContent = card.side.reading;
+          front.appendChild(rd);
+        }
 
-        // 🔊 단어 카드의 작은 스피커 — 카드를 뒤집으면 나타나고, 누르면 그 단어를 다시 들려준다
+        // 🔊 단어 카드의 작은 스피커 — 카드를 뒤집으면 나타나고, 누르면 그 낱말을 다시 들려준다
         var chip = document.createElement('span');
         chip.className = 'speak-chip';
         chip.setAttribute('role', 'button');
-        chip.setAttribute('aria-label', card.word.en + ' 발음 듣기');
+        chip.setAttribute('aria-label', card.side.text + ' 발음 듣기');
         chip.textContent = '🔊';
         chip.addEventListener('click', function (e) {
           e.stopPropagation();
           e.preventDefault();
-          sayWord(card.word.en);
+          sayWord(card.side.text, card.lang);
         });
         front.appendChild(chip);
       }
@@ -224,7 +308,7 @@
     var cols = ROUNDS[round] ? ROUNDS[round].cols : 3;
     var cardW = (grid.clientWidth - (cols - 1) * 6) / cols;
     cardsEls.forEach(function (el) {
-      var en = el.querySelector('.en');
+      var en = el.querySelector('.txt-main');
       if (!en) return;
       var len = Number(en.dataset.len) || 5;
       var size = Math.max(8.5, Math.min(19, (cardW - 8) / (len * 0.56)));
@@ -239,14 +323,14 @@
     var card = deck[i];
     if (!card) return;
 
-    // 이미 맞춘 영어 카드를 누르면 발음을 다시 들려준다
+    // 이미 맞춘 낱말 카드를 누르면 발음을 다시 들려준다
     if (card.matched) {
-      if (card.type === 'word') sayWord(card.word.en);
+      if (card.type === 'word') sayWord(card.side.text, card.lang);
       return;
     }
     if (state !== 'playing' || lock) return;
     if (card.flipped) {
-      if (card.type === 'word') sayWord(card.word.en);
+      if (card.type === 'word') sayWord(card.side.text, card.lang);
       return;
     }
 
@@ -255,8 +339,8 @@
     el.classList.add('is-flipped');
     if (window.Sfx) Sfx.flip();
 
-    // 카드를 뒤집으면 영어 단어를 들려준다 (음소거가 아니면)
-    sayAuto(card.word.en);
+    // 카드를 뒤집으면 그 낱말을 들려준다 (음소거가 아니면)
+    sayAuto(card.speak || card.side.text, card.lang);
 
     flipped.push(i);
     if (flipped.length === 2) {
@@ -267,7 +351,7 @@
   }
 
   /** 사용자가 직접 누른 발음 — 음소거와 상관없이 들려준다 */
-  function sayWord(text) {
+  function sayWord(text, speechLang) {
     if (!text) return false;
     if (window.Speech) Speech.warm();
     if (!window.Speech || !Speech.supported) {
@@ -275,6 +359,7 @@
       return false;
     }
     lastWord = String(text);
+    lastLang = speechLang || meta().speech;
     paintSpeakBtn();
     return repeatLast(true);
   }
@@ -303,13 +388,13 @@
       timeLeft = Math.min(roundTime, timeLeft + 2);
 
       if (window.Sfx) Sfx.match(combo - 1);
-      sayAuto(a.word.en);
+      sayAuto(a.speak || a.side.text, a.lang);
       showFloat(cardsEls[j], '+' + gain);
 
-      // 맞춘 영어 카드는 다시 눌러 발음을 들을 수 있게 열어 둔다
-      [cardsEls[i], cardsEls[j]].forEach(function (el, k) {
-        var d = deck[k === 0 ? i : j];
-        if (d && d.type === 'word') el.classList.add('can-replay');
+      // 맞춘 낱말 카드는 다시 눌러 발음을 들을 수 있게 열어 둔다
+      [i, j].forEach(function (idx) {
+        var d = deck[idx];
+        if (d && d.type === 'word') cardsEls[idx].classList.add('can-replay');
       });
 
       updateScore();
@@ -505,18 +590,27 @@
     updateIdleNote();
   }
 
+  function updateHint() {
+    if (!elHint) return;
+    var m = meta();
+    if (!(window.Speech && Speech.supported)) {
+      elHint.textContent = '이 브라우저에서는 발음이 안 나와요';
+    } else if (lang === 'ko') {
+      elHint.textContent = '낱말 카드를 누르면 발음이 나와요';
+    } else {
+      elHint.textContent = m.name + ' 카드를 누르면 발음이 나와요';
+    }
+  }
+
   function updateIdleNote() {
     var left = window.Store ? Store.remaining() : 0;
     var n = $('mtOverlayNote');
     if (n) n.textContent = left > 0 ? ('오늘 남은 횟수 ' + left + '회') : '오늘 횟수를 다 썼어요 · 문제를 풀면 +1회';
     var btn = $('mtStartBtn');
     if (btn) btn.disabled = false;
-    if (elHint) {
-      elHint.textContent = (window.Speech && Speech.supported)
-        ? '영어 카드를 누르면 발음이 나와요'
-        : '이 브라우저에서는 발음이 안 나와요';
-    }
+    updateHint();
     paintSpeakBtn();
+    paintCats();
   }
 
   function hideOverlays() {
@@ -531,6 +625,10 @@
     start: start,
     toIdle: toIdle,
     nextRound: nextRound,
+    setLang: setLang,
+    lang: function () { return lang; },
+    label: function () { return meta().name; },
+    speakLang: function () { return meta().speech; },
     stop: function () { stopTimer(); },
     resume: resume,
     updateIdleNote: updateIdleNote,
@@ -539,15 +637,23 @@
       return {
         state: state, round: round, score: score, combo: combo,
         matches: matches, timeLeft: Math.round(timeLeft * 10) / 10,
-        cards: deck.length, flipped: flipped.slice()
+        cards: deck.length, flipped: flipped.slice(), lang: lang
       };
     },
     _flip: function (i) { onCard(i); },
     _forceTime: function (t) { timeLeft = t; updateTime(); },
     _speak: function () { return repeatLast(false); },
     _lastWord: function () { return lastWord; },
+    _lastLang: function () { return lastLang; },
     _deck: function () {
-      return deck.map(function (c, i) { return { i: i, pair: c.pair, type: c.type, en: c.word.en, ko: c.word.ko, matched: c.matched }; });
+      return deck.map(function (c, i) {
+        return {
+          i: i, pair: c.pair, type: c.type,
+          text: c.side.text, reading: c.side.reading || '',
+          en: c.side.text, ko: c.side.sub || '',
+          speak: c.speak, lang: c.lang, matched: c.matched
+        };
+      });
     }
   };
 })();

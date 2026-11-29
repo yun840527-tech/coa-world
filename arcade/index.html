@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
 <meta name="theme-color" content="#FFF3E2" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="description" content="코아 아케이드 — 과일 합치기·영단어 짝 맞추기·퍼즐 블라스트로 놀면서 영어·수학을 익히는 우리 아이 미니게임" />
+<meta name="description" content="코아 아케이드 — 과일 합치기·낱말 짝 맞추기·퍼즐 블라스트·퀴즈 레인으로 놀면서 영어·일본어·중국어·독일어·한국어·수학을 익히는 우리 아이 미니게임" />
 <title>코아 아케이드 🕹️</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="assets/icon-192.png" />
@@ -43,13 +43,16 @@
 
   <nav class="tabs" role="tablist" aria-label="게임 선택">
     <button id="tabWatermelon" class="tab is-active" role="tab" aria-selected="true" aria-controls="view-watermelon" data-tab="watermelon" type="button">
-      <span class="tab-ico" aria-hidden="true">🍉</span><span class="tab-txt">과일 합치기</span>
+      <span class="tab-ico" aria-hidden="true">🍉</span><span class="tab-txt">과일</span>
     </button>
     <button id="tabMatching" class="tab" role="tab" aria-selected="false" aria-controls="view-matching" data-tab="matching" type="button">
-      <span class="tab-ico" aria-hidden="true">🃏</span><span class="tab-txt">영단어 짝 맞추기</span>
+      <span class="tab-ico" aria-hidden="true">🃏</span><span class="tab-txt">단어 짝</span>
     </button>
     <button id="tabPuzzle" class="tab" role="tab" aria-selected="false" aria-controls="view-puzzle" data-tab="puzzle" type="button">
-      <span class="tab-ico" aria-hidden="true">🧩</span><span class="tab-txt">퍼즐 블라스트</span>
+      <span class="tab-ico" aria-hidden="true">🧩</span><span class="tab-txt">퍼즐</span>
+    </button>
+    <button id="tabRain" class="tab" role="tab" aria-selected="false" aria-controls="view-rain" data-tab="rain" type="button">
+      <span class="tab-ico" aria-hidden="true">🌧️</span><span class="tab-txt">퀴즈 레인</span>
     </button>
   </nav>
 
@@ -137,6 +140,14 @@
       </div>
       <div class="timebar" aria-hidden="true"><i id="mtTimeFill"></i></div>
 
+      <div class="cat-bar" id="mtCats" role="group" aria-label="학습 언어 고르기">
+        <button type="button" class="cat-chip is-on" data-lang="en"><span aria-hidden="true">🇺🇸</span>영어</button>
+        <button type="button" class="cat-chip" data-lang="ja"><span aria-hidden="true">🇯🇵</span>일본어</button>
+        <button type="button" class="cat-chip" data-lang="zh"><span aria-hidden="true">🇨🇳</span>중국어</button>
+        <button type="button" class="cat-chip" data-lang="de"><span aria-hidden="true">🇩🇪</span>독일어</button>
+        <button type="button" class="cat-chip" data-lang="ko"><span aria-hidden="true">🇰🇷</span>한국어</button>
+      </div>
+
       <div class="mt-tools">
         <p class="mt-hint" id="mtHint">영어 카드를 누르면 발음이 나와요</p>
         <button class="speak-btn mt-speak" id="mtSpeakBtn" type="button" aria-label="발음 다시 듣기">
@@ -150,8 +161,8 @@
         <div class="board-overlay" id="mtOverlay">
           <div class="ov-card">
             <div class="ov-emoji" aria-hidden="true">🃏</div>
-            <h2>영단어 짝 맞추기</h2>
-            <p class="ov-desc">그림 카드와 영단어 카드를<br />짝지어 뒤집어요!<br /><b class="ov-desc-hl">영어 카드를 누르면 발음이 나와요 🔊</b></p>
+            <h2 id="mtTitle">영어 낱말 짝 맞추기</h2>
+            <p class="ov-desc" id="mtDesc">그림 카드와 영어 낱말 카드를<br />짝지어 뒤집어요!<br /><b class="ov-desc-hl">영어 카드를 누르면 발음이 나와요 🔊</b></p>
             <div class="player-pick">
               <span class="player-pick-label">누가 놀까요?</span>
               <div class="player-chips" data-picker="mt"></div>
@@ -261,6 +272,82 @@
       </div>
     </section>
 
+    <!-- ======== 게임 4 : 퀴즈 레인 ======== -->
+    <section class="view" id="view-rain" role="tabpanel" aria-labelledby="tabRain" hidden>
+      <div class="hud hud-rn">
+        <div class="hud-cell">
+          <span class="hud-label">점수</span>
+          <b class="hud-value" id="rnScore">0</b>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">콤보</span>
+          <b class="hud-value combo" id="rnCombo">x1</b>
+        </div>
+        <div class="hud-cell hud-hearts">
+          <span class="hud-label">하트</span>
+          <b class="hud-value" id="rnHearts">❤️❤️❤️</b>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">최고</span>
+          <b class="hud-value" id="rnBest">0</b>
+        </div>
+      </div>
+
+      <div class="cat-bar" id="rnCats" role="group" aria-label="학습 언어 고르기"></div>
+
+      <div class="rn-field" id="rnField">
+        <div class="rn-sky" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="rn-drop" id="rnDrop">
+          <span class="rn-text" id="rnText">apple</span>
+          <span class="rn-read" id="rnRead" hidden></span>
+          <span class="rn-sub" id="rnSub">이 단어의 뜻은?</span>
+        </div>
+        <div class="rn-ground" aria-hidden="true"></div>
+        <button class="speak-btn rn-speak" id="rnSpeakBtn" type="button" aria-label="지금 낱말 발음 듣기">
+          <span aria-hidden="true">🔊</span> 발음
+        </button>
+
+        <div class="board-overlay" id="rnOverlay">
+          <div class="ov-card">
+            <div class="ov-emoji" aria-hidden="true">🌧️</div>
+            <h2>퀴즈 레인</h2>
+            <p class="ov-desc">하늘에서 낱말이 내려와요!<br />바닥에 닿기 전에 알맞은 뜻을 골라요.<br /><b class="ov-desc-hl">맞히면 그 언어 발음이 나와요 🔊</b></p>
+            <p class="rn-hint" id="rnHint">🇺🇸 영어 낱말이 내려와요 · 아래에서 뜻을 골라요</p>
+            <div class="player-pick">
+              <span class="player-pick-label">누가 놀까요?</span>
+              <div class="player-chips" data-picker="rn"></div>
+            </div>
+            <button class="btn btn-primary" id="rnStartBtn" type="button">
+              놀이 시작 <span class="btn-cost">-1회</span>
+            </button>
+            <p class="ov-note" id="rnOverlayNote">오늘 남은 횟수 3회</p>
+          </div>
+        </div>
+
+        <div class="board-overlay gameover" id="rnGameover" hidden>
+          <div class="ov-card">
+            <div class="ov-emoji" aria-hidden="true">🌧️</div>
+            <h2>하트를 다 잃었어요!</h2>
+            <div class="result-score">
+              <span>이번 점수</span>
+              <b id="rnFinalScore">0</b>
+            </div>
+            <p class="ov-note" id="rnBestNote">최고 기록 0점</p>
+            <p class="ov-note" id="rnRetryNote">오늘 남은 횟수 3회</p>
+            <p class="result-player">이번 판 <b id="rnResultPlayer">솜이</b>
+              <button class="link-btn" type="button" data-change-player="rain">바꾸기</button></p>
+            <div class="ov-buttons">
+              <button class="btn btn-primary" id="rnRetryBtn" type="button">한 번 더 <span class="btn-cost">-1회</span></button>
+              <button class="btn btn-ghost" id="rnHomeBtn" type="button">그만두기</button>
+            </div>
+            <button class="link-btn result-rank-link" type="button" data-open-rank="rain">🏆 가족 랭킹 보기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rn-answers" id="rnAnswers" aria-label="정답 보기 네 개"></div>
+    </section>
+
   </main>
 
   <!-- ======== 문제 풀기 (퀴즈) ======== -->
@@ -270,10 +357,12 @@
       <div class="sheet-head">
         <div>
           <h2 id="quizTitle">📚 문제 풀고 +1회</h2>
-          <p class="sheet-sub">영어·수학 5문제를 맞히면 놀이 1회가 충전돼요</p>
+          <p class="sheet-sub" id="quizSub">영어·수학·외국어 5문제를 맞히면 놀이 1회가 충전돼요</p>
         </div>
         <button class="icon-btn close-btn" type="button" data-close="quiz" aria-label="닫기">✕</button>
       </div>
+
+      <div class="cat-bar cat-bar-quiz" id="quizLangs" role="group" aria-label="문제 언어 고르기"></div>
 
       <div class="quiz-top">
         <div class="quiz-progress" id="quizDots" aria-label="문제 진행"></div>
@@ -461,8 +550,9 @@
       </div>
       <div class="rank-tabs" role="tablist" aria-label="게임 선택">
         <button type="button" class="rank-tab is-on" data-rank="watermelon">🍉 과일 합치기</button>
-        <button type="button" class="rank-tab" data-rank="match">🃏 영단어 짝</button>
+        <button type="button" class="rank-tab" data-rank="match">🃏 단어 짝</button>
         <button type="button" class="rank-tab" data-rank="puzzle">🧩 퍼즐 블라스트</button>
+        <button type="button" class="rank-tab" data-rank="rain">🌧️ 퀴즈 레인</button>
       </div>
       <ol class="rank-list" id="rankList"></ol>
       <p class="rank-empty" id="rankEmpty" hidden>아직 기록이 없어요.<br />첫 기록을 세워 볼까요?</p>
@@ -498,12 +588,14 @@
 <script src="js/ranking.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/speech.js"></script>
+<script src="js/lang-bank.js"></script>
 <script src="js/words.js"></script>
 <script src="js/quiz-data.js"></script>
 <script src="js/fruits.js"></script>
 <script src="js/watermelon.js"></script>
 <script src="js/matching.js"></script>
 <script src="js/puzzle.js"></script>
+<script src="js/quiz-rain.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/report.js"></script>
 <script src="js/app.js"></script>

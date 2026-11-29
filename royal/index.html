@@ -169,10 +169,12 @@
       <div class="sheet-head">
         <div>
           <h2 id="quizTitle">📚 문제 풀고 +1회</h2>
-          <p class="sheet-sub">영어·수학 5문제를 맞히면 놀이 1회가 충전돼요</p>
+          <p class="sheet-sub" id="quizSub">영어·수학·외국어 5문제를 맞히면 놀이 1회가 충전돼요</p>
         </div>
         <button class="icon-btn close-btn" type="button" data-close="quiz" aria-label="닫기">✕</button>
       </div>
+
+      <div class="cat-bar cat-bar-quiz" id="quizLangs" role="group" aria-label="문제 언어 고르기"></div>
 
       <div class="quiz-top">
         <div class="quiz-progress" id="quizDots" aria-label="문제 진행"></div>
@@ -401,6 +403,7 @@
 <script src="js/ranking.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/speech.js"></script>
+<script src="js/lang-bank.js"></script>
 <script src="js/words.js"></script>
 <script src="js/quiz-data.js"></script>
 <script src="js/gems.js"></script>

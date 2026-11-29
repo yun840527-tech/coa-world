@@ -394,11 +394,15 @@
     <p class="quiz-age-badge">현재 설정: <b id="quiz-age">10세</b> 수준</p>
     <div id="quiz-setup">
       <h2 id="quiz-title">📚 문제 풀고 +1회</h2>
-      <p class="m-sub">5문제를 <b>모두</b> 맞히면 오늘 플레이 1회가 충전돼요.</p>
+      <p class="m-sub">5문제를 <b>모두</b> 맞히면 오늘 플레이 1회가 충전돼요.<br><b>언어를 골라서 풀어 보세요!</b></p>
       <div class="quiz-pick">
-        <button type="button" data-subject="english"><span>🔤</span>영어</button>
-        <button type="button" data-subject="math"><span>➗</span>수학</button>
-        <button type="button" data-subject="mixed"><span>🎲</span>랜덤</button>
+        <button type="button" data-subject="english"><span>🇺🇸</span>영어</button>
+        <button type="button" data-subject="japanese"><span>🇯🇵</span>일본어</button>
+        <button type="button" data-subject="chinese"><span>🇨🇳</span>중국어</button>
+        <button type="button" data-subject="german"><span>🇩🇪</span>독일어</button>
+        <button type="button" data-subject="korean"><span>🇰🇷</span>한국어</button>
+        <button type="button" data-subject="math"><span>🔢</span>수학</button>
+        <button type="button" data-subject="mixed"><span>🎲</span>섞어서</button>
       </div>
       <p class="m-hint">나이는 <b>관리자 설정(⚙️)</b>에서 바꿀 수 있어요</p>
       <button class="cta ghost" type="button" data-close="quiz">닫기</button>
@@ -429,6 +433,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="en-bank.js"></script>
+<script src="lang-bank.js"></script>
 <script src="meta.js"></script>
 <script src="battle.js"></script>
 <script src="game.js"></script>

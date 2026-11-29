@@ -686,24 +686,55 @@
     const id = enNextId(level);
     const item = (id && pool.find((p) => p.id === id)) || pick(pool);
     const { choices, answer } = enChoicesFor(item);
-    return { q: item.q, choices, answer, speak: item.speak, subject: 'english', id: item.id, kind: item.type };
+    return { q: item.q, choices, answer, speak: item.speak, speakLang: 'en-US', subject: 'english', id: item.id, kind: item.type };
+  }
+
+  /* ── 다국어 문제 (일본어·중국어·독일어·한국어) — 코아 다국어 학습 은행 ── */
+  const LANG_SUBJECT = {
+    japanese: { code: 'ja', name: '일본어' },
+    chinese: { code: 'zh', name: '중국어' },
+    german: { code: 'de', name: '독일어' },
+    korean: { code: 'ko', name: '한국어' },
+  };
+
+  function langQ(subject, level) {
+    const meta = LANG_SUBJECT[subject];
+    if (!meta || !window.CoaLang) return null;
+    const band = Math.max(0, Math.min(3, (Number(level) || 1) - 1));
+    const lq = window.CoaLang.quiz(meta.code, band);
+    if (!lq) return null;
+    const choices = lq.choices.map((c) => c.text);
+    const answer = lq.choices.findIndex((c) => c.correct);
+    const prompt = String(lq.promptHTML).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ')
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, ' ')
+      .replace(/\s+/g, ' ').trim();
+    return {
+      q: prompt, choices, answer,
+      speak: lq.speakText || lq.answerSpeak || null,
+      speakLang: lq.speakLang || lq.answerLang || window.CoaLang.langMeta(meta.code).speech,
+      subject,
+      kind: lq.type,
+      lang: meta.code,
+      answerSpeak: lq.answerSpeak || null,
+      answerLang: lq.answerLang || null,
+    };
   }
 
   function makeQuestions(subject, level) {
     const out = [];
     const seen = new Set();
     let guard = 0;
+    const SUBS = ['english', 'japanese', 'chinese', 'german', 'korean', 'math'];
     while (out.length < QUIZ_N && guard++ < 500) {
-      const s = subject === 'mixed' ? (Math.random() < 0.5 ? 'math' : 'english') : subject;
-      const q = s === 'math' ? mathQ(level) : englishQ(level);
+      const s = subject === 'mixed' ? SUBS[Math.floor(Math.random() * SUBS.length)] : subject;
+      const q = s === 'math' ? mathQ(level) : (s === 'english' ? englishQ(level) : langQ(s, level));
       if (!q) {
-        // 영어 은행이 비어 있으면 수학으로 대체
+        // 그 언어 문제가 없으면 수학으로 대체
         const alt = mathQ(level);
         alt.subject = 'math';
         if (!seen.has(alt.q)) { seen.add(alt.q); out.push(alt); }
         continue;
       }
-      q.subject = s;
       if (seen.has(q.q)) continue;
       seen.add(q.q);
       out.push(q);
@@ -754,9 +785,33 @@
       if (!this.supported) return;
       try { this.voices = window.speechSynthesis.getVoices() || []; } catch (e) { this.voices = []; }
       if (!this.voices.length) return;
-      const en = this.voices.filter((v) => String(v.lang || '').toLowerCase().indexOf('en') === 0);
-      const pool = (en.length ? en : this.voices).slice().sort((a, b) => this.rank(b) - this.rank(a));
-      this.preferred = pool[0] || null;
+      this.voiceCache = {};
+    },
+
+    /** 언어 코드에 맞는 음성 — 없으면 null (utterance.lang 만 지정) */
+    voiceFor(lang) {
+      const key = String(lang || 'en-US').toLowerCase().replace('_', '-');
+      if (!this.voices.length) this.loadVoices();
+      this.voiceCache = this.voiceCache || {};
+      if (this.voiceCache[key] !== undefined) return this.voiceCache[key];
+      const prefix = key.split('-')[0];
+      const same = this.voices.filter((v) => String(v.lang || '').toLowerCase().replace('_', '-').indexOf(prefix) === 0);
+      const best = same.slice().sort((a, b) => this.rankFor(b, key) - this.rankFor(a, key))[0] || null;
+      this.voiceCache[key] = best;
+      return best;
+    },
+
+    rankFor(v, want) {
+      const name = String(v.name || '').toLowerCase();
+      const lang = String(v.lang || '').toLowerCase().replace('_', '-');
+      const key = String(want || 'en-US').toLowerCase();
+      let score = 0;
+      if (lang === key) score += 20;
+      else if (lang.indexOf(key.split('-')[0]) === 0) score += 10;
+      if (name.indexOf('google') >= 0) score += 5;
+      if (name.indexOf('natural') >= 0 || name.indexOf('neural') >= 0) score += 3;
+      if (v.localService) score += 1;
+      return score;
     },
 
     /** 첫 터치에서 음성 목록을 깨우고 멈춰 있으면 풀어 준다 */
@@ -767,11 +822,12 @@
       try { if (sy.paused) sy.resume(); } catch (e) { /* noop */ }
     },
 
-    speak(text) {
+    speak(text, lang) {
       if (!text) return false;
       if (!this.supported) return false;         // 콘솔 에러 없이 조용히 실패 (화면에서 안내)
       const sy = window.speechSynthesis;
       this.lastText = String(text);
+      this.lastLang = String(lang || 'en-US');
       this.spoken += 1;
       const token = ++this.seq;
 
@@ -781,23 +837,24 @@
       this.timer = setTimeout(() => {
         this.timer = null;
         if (token !== this.seq) return;
-        this.play(String(text), token);
+        this.play(String(text), token, this.lastLang);
       }, 40);
       return true;
     },
 
-    play(text, token) {
+    play(text, token, lang) {
       if (!this.supported) return false;
       const sy = window.speechSynthesis;
       if (!this.voices.length) this.loadVoices();
       let u;
       try {
         u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-US';
-        u.rate = 0.88;
+        u.lang = String(lang || 'en-US');
+        u.rate = u.lang.indexOf('en') === 0 ? 0.88 : 0.82;
         u.pitch = 1.05;
         u.volume = 1;
-        if (this.preferred) u.voice = this.preferred;
+        const voice = this.voiceFor(u.lang);
+        if (voice) u.voice = voice;
       } catch (e) {
         return false;
       }
@@ -840,6 +897,7 @@
         voice: this.preferred ? this.preferred.name + ' / ' + this.preferred.lang : null,
         spoken: this.spoken,
         last: this.lastText,
+        lang: this.lastLang || null,
       };
     },
   };
@@ -1040,6 +1098,7 @@
         dots.appendChild(i2);
       }
       $('#quiz-q').textContent = q.q;
+      $('#quiz-q').dataset.lang = q.lang || (q.subject === 'japanese' ? 'ja' : (q.subject === 'chinese' ? 'zh' : (q.subject === 'korean' ? 'ko' : 'en')));
       const speakBtn = $('#quiz-speak');
       speakBtn.hidden = !q.speak;
       const box = $('#quiz-choices');
@@ -1057,10 +1116,10 @@
       $('#quiz-fb').textContent = '';
       $('#quiz-fb').classList.remove('bad');
       this.locked = false;
-      // 새 영어 문제는 자동으로 한 번 읽어 줌
+      // 새 문제는 자동으로 한 번 읽어 줌 (그 언어 발음으로)
       const token = ++this.speakToken;
       if (q.speak && !Speech.muted()) {
-        setTimeout(() => { if (token === this.speakToken) Speech.speak(q.speak); }, 320);
+        setTimeout(() => { if (token === this.speakToken) Speech.speak(q.speak, q.speakLang); }, 320);
       }
     },
     choose(i) {
@@ -1084,7 +1143,12 @@
         $('#quiz-fb').classList.remove('bad');
         if (q.speak && !Speech.muted()) {
           this.speakToken++;
-          setTimeout(() => Speech.speak(q.speak), 160);
+          setTimeout(() => Speech.speak(q.speak, q.speakLang), 160);
+        }
+        // 정답 낱말이 다른 언어면 정답도 읽어 준다
+        if (q.answerSpeak && !Speech.muted()) {
+          this.speakToken++;
+          setTimeout(() => Speech.speak(q.answerSpeak, q.answerLang || q.speakLang), 620);
         }
       } else {
         $('#quiz-fb').textContent = '아쉬워요, 다시 기억해 봐요';
@@ -1216,7 +1280,7 @@
       if (!q || !q.speak) return;
       if (!Speech.supported) { toast('이 브라우저에서는 음성 합성이 지원되지 않아요'); return; }
       Speech.warm();
-      const played = Speech.speak(q.speak);
+      const played = Speech.speak(q.speak, q.speakLang);
       if (!played) toast('발음을 재생할 수 없어요');
     });
 
@@ -1299,7 +1363,7 @@
         active: !$('#modal-quiz').hidden,
         idx: Quiz.idx,
         correct: Quiz.correct,
-        question: q ? { q: q.q, choices: q.choices.slice(), answer: q.answer, speak: q.speak || null, subject: q.subject, kind: q.kind || null, id: q.id || null } : null,
+        question: q ? { q: q.q, choices: q.choices.slice(), answer: q.answer, speak: q.speak || null, speakLang: q.speakLang || null, subject: q.subject, kind: q.kind || null, id: q.id || null } : null,
       };
     },
     speech: {

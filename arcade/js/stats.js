@@ -28,7 +28,8 @@
       wm: { plays: 0, best: 0, merges: 0 },
       mt: { plays: 0, best: 0, clears: 0 },
       pz: { plays: 0, best: 0, lines: 0 },
-      quiz: { en: { ask: 0, ok: 0 }, ma: { ask: 0, ok: 0 }, bonus: 0 }
+      rn: { plays: 0, best: 0 },
+      quiz: { en: { ask: 0, ok: 0 }, ma: { ask: 0, ok: 0 }, bonus: 0, langs: {} }
     };
   }
   function normalizeDay(raw) {
@@ -43,12 +44,22 @@
     ['plays', 'best', 'lines'].forEach(function (k) {
       if (raw.pz && Number.isFinite(+raw.pz[k])) d.pz[k] = +raw.pz[k];
     });
+    ['plays', 'best'].forEach(function (k) {
+      if (raw.rn && Number.isFinite(+raw.rn[k])) d.rn[k] = +raw.rn[k];
+    });
     ['en', 'ma'].forEach(function (k) {
       if (raw.quiz && raw.quiz[k]) {
         if (Number.isFinite(+raw.quiz[k].ask)) d.quiz[k].ask = +raw.quiz[k].ask;
         if (Number.isFinite(+raw.quiz[k].ok)) d.quiz[k].ok = +raw.quiz[k].ok;
       }
     });
+    if (raw.quiz && raw.quiz.langs && typeof raw.quiz.langs === 'object') {
+      Object.keys(raw.quiz.langs).forEach(function (code) {
+        var v = raw.quiz.langs[code];
+        if (!v || typeof v !== 'object') return;
+        d.quiz.langs[code] = { ask: +v.ask || 0, ok: +v.ok || 0 };
+      });
+    }
     if (raw.quiz && Number.isFinite(+raw.quiz.bonus)) d.quiz.bonus = +raw.quiz.bonus;
     return d;
   }
@@ -104,6 +115,7 @@
         if (game === 'watermelon') d.wm.plays += 1;
         else if (game === 'match') d.mt.plays += 1;
         else if (game === 'puzzle') d.pz.plays += 1;
+        else if (game === 'rain') d.rn.plays += 1;
       });
     },
 
@@ -114,6 +126,7 @@
         if (game === 'watermelon') d.wm.best = Math.max(d.wm.best, s);
         else if (game === 'match') d.mt.best = Math.max(d.mt.best, s);
         else if (game === 'puzzle') d.pz.best = Math.max(d.pz.best, s);
+        else if (game === 'rain') d.rn.best = Math.max(d.rn.best, s);
       });
     },
 
@@ -130,15 +143,19 @@
       return mutate(null, function (d) { d.pz.lines += Math.max(0, Math.round(count || 1)); });
     },
 
-    /** kind: 'en' | 'ma' */
+    /** kind: 'en' | 'ma' | 'ja' | 'zh' | 'de' | 'ko' */
     recordQuizAsk: function (kind) {
       return mutate(null, function (d) {
         if (d.quiz[kind]) d.quiz[kind].ask += 1;
+        if (!d.quiz.langs[kind]) d.quiz.langs[kind] = { ask: 0, ok: 0 };
+        d.quiz.langs[kind].ask += 1;
       });
     },
     recordQuizCorrect: function (kind) {
       return mutate(null, function (d) {
         if (d.quiz[kind]) d.quiz[kind].ok += 1;
+        if (!d.quiz.langs[kind]) d.quiz.langs[kind] = { ask: 0, ok: 0 };
+        d.quiz.langs[kind].ok += 1;
       });
     },
     recordQuizBonus: function () {
@@ -152,9 +169,18 @@
         watermelon: { plays: d.wm.plays, bestScore: d.wm.best, merges: d.wm.merges },
         match: { plays: d.mt.plays, bestScore: d.mt.best, clears: d.mt.clears },
         puzzle: { plays: d.pz.plays, bestScore: d.pz.best, lines: d.pz.lines },
+        rain: { plays: d.rn.plays, bestScore: d.rn.best },
         quiz: {
           english: { asked: d.quiz.en.ask, correct: d.quiz.en.ok, accuracy: rate(d.quiz.en.ok, d.quiz.en.ask) },
           math: { asked: d.quiz.ma.ask, correct: d.quiz.ma.ok, accuracy: rate(d.quiz.ma.ok, d.quiz.ma.ask) },
+          langs: (function () {
+            var out = {};
+            Object.keys(d.quiz.langs).forEach(function (code) {
+              var v = d.quiz.langs[code];
+              out[code] = { asked: v.ask, correct: v.ok, accuracy: rate(v.ok, v.ask) };
+            });
+            return out;
+          })(),
           asked: d.quiz.en.ask + d.quiz.ma.ask,
           correct: d.quiz.en.ok + d.quiz.ma.ok,
           accuracy: rate(d.quiz.en.ok + d.quiz.ma.ok, d.quiz.en.ask + d.quiz.ma.ask),
@@ -174,6 +200,7 @@
         watermelonPlays: 0, watermelonBest: 0,
         matchPlays: 0, matchBest: 0,
         puzzlePlays: 0, puzzleBest: 0, puzzleLines: 0,
+        rainPlays: 0, rainBest: 0,
         quizAsked: 0, quizCorrect: 0, quizAccuracy: 0,
         quizEnglishAsked: 0, quizEnglishCorrect: 0,
         quizMathAsked: 0, quizMathCorrect: 0,
@@ -187,6 +214,8 @@
         t.puzzlePlays += d.puzzle.plays;
         t.puzzleBest = Math.max(t.puzzleBest, d.puzzle.bestScore);
         t.puzzleLines += d.puzzle.lines;
+        t.rainPlays += d.rain.plays;
+        t.rainBest = Math.max(t.rainBest, d.rain.bestScore);
         t.quizAsked += d.quiz.asked;
         t.quizCorrect += d.quiz.correct;
         t.quizEnglishAsked += d.quiz.english.asked;
@@ -206,7 +235,7 @@
       var sum = api.summary(n);
       var today = api.getDay();
       var child = opts.child || null;
-      var rankings = { watermelon: [], match: [], puzzle: [] };
+      var rankings = { watermelon: [], match: [], puzzle: [], rain: [] };
       try {
         if (window.Ranking) rankings = window.Ranking.all();
       } catch (e) { /* noop */ }
@@ -226,6 +255,8 @@
           puzzlePlays: today.puzzle.plays,
           puzzleBestScore: today.puzzle.bestScore,
           puzzleLines: today.puzzle.lines,
+          rainPlays: today.rain.plays,
+          rainBestScore: today.rain.bestScore,
           quizAsked: today.quiz.asked,
           quizCorrect: today.quiz.correct,
           quizAccuracy: today.quiz.accuracy,

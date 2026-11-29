@@ -508,17 +508,17 @@ kbd{
 
 /* 퀴즈 */
 .quiz-card{max-width:350px;}
-.quiz-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0 2px;}
+.quiz-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 2px;}
 .quiz-pick button{
-  display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:12px 4px;border-radius:14px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:9px 3px;border-radius:13px;cursor:pointer;
   border:1.5px solid #edd8b8;background:linear-gradient(180deg,#fffdf8,#fbf0dd);
   font-family:'Jua',sans-serif;font-size:14px;color:#7a5f49;
   box-shadow:0 3px 0 #edd8b8;
   transition:transform .08s ease;
 }
 .quiz-pick button:active{transform:translateY(2px);box-shadow:0 1px 0 #edd8b8;}
-.quiz-pick button span{font-size:20px;}
+.quiz-pick button span{font-size:17px;}
 .quiz-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
 .quiz-prog{font-family:'Jua',sans-serif;font-size:12px;color:#a58a6c;}
 .dots{display:flex;gap:4px;margin-left:auto;}
@@ -1072,4 +1072,10 @@ body.items-off .g-note{color:#c08a6a;}
 /* 좁은·짧은 화면에서는 대전 로비의 아이템 안내 줄을 숨겨 카드 넘침을 막는다 */
 @media (max-height:700px){
   .m-hint.battle-tip{display:none;}
+}
+
+/* 일본어·중국어 글자는 전용 폰트로 */
+.quiz-q[data-lang="ja"], .quiz-q[data-lang="zh"]{
+  font-family:'Hiragino Sans','Yu Gothic','Noto Sans JP','Noto Sans SC','Source Han Sans','Microsoft YaHei','Malgun Gothic',sans-serif;
+  font-weight:600;
 }
