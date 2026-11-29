@@ -222,6 +222,14 @@
     open: open,
     close: close,
     isOpen: function () { return openState; },
-    _state: function () { return { open: openState, qi: qi, correct: correctCount, band: band, questions: questions.length }; }
+    _state: function () {
+      var q = questions[qi] || null;
+      return {
+        open: openState, qi: qi, correct: correctCount, band: band, questions: Array.isArray(questions) ? questions.length : 0,
+        type: q ? q.type : null,
+        speakText: q ? (q.speakText || null) : null,
+        answerSpeak: q ? (q.answerSpeak || null) : null
+      };
+    }
   };
 })();
