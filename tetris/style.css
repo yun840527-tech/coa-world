@@ -828,7 +828,7 @@ body.items-off .g-note{color:#c08a6a;}
   display:flex;flex-direction:column;justify-content:center;
 }
 .opp-rail[hidden]{display:none;}
-.opp-list{display:flex;flex-direction:column;gap:6px;height:100%;justify-content:center;}
+.opp-list{display:flex;flex-direction:column;gap:7px;height:100%;justify-content:center;}
 .opp-box{
   display:flex;flex-direction:column;align-items:center;gap:2px;
   padding:3px 2px 2px;border-radius:9px;
@@ -841,8 +841,8 @@ body.items-off .g-note{color:#c08a6a;}
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .opp-box .opp-canvas{
-  display:block;width:100%;flex:1 1 auto;min-height:0;max-height:100%;
-  border-radius:4px;background:#fffdf8;
+  display:block;width:100%;height:auto;aspect-ratio:1/2;flex:0 0 auto;
+  border-radius:5px;background:#fffdf8;border:1px solid #f2e6d2;
 }
 .opp-box .opp-score{
   font-family:'Jua',sans-serif;font-size:9px;color:#c2663c;

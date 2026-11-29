@@ -710,6 +710,13 @@
     c.fillRect(0, 0, W, H);
     const cw = W / 10;
     const ch = H / 20;
+    // 빈 보드도 격자로 보이게
+    c.strokeStyle = 'rgba(180,145,108,.16)';
+    c.lineWidth = 1;
+    c.beginPath();
+    for (let i = 1; i < 10; i++) { c.moveTo(Math.round(i * cw) + 0.5, 0); c.lineTo(Math.round(i * cw) + 0.5, H); }
+    for (let j = 1; j < 20; j++) { c.moveTo(0, Math.round(j * ch) + 0.5); c.lineTo(W, Math.round(j * ch) + 0.5); }
+    c.stroke();
     const s = o.board || '';
     for (let r = 0; r < 20; r++) {
       for (let col = 0; col < 10; col++) {
