@@ -13,8 +13,12 @@
   var BASE = 60;               // 보석 하나 점수
   var CASCADE_MAX = 5;         // 콤보 배수 상한
   var HINT_DELAY = 3600;       // 힌트까지 조용한 시간
-  var EASE_SOFT = 'cubic-bezier(0.22, 1, 0.36, 1)';
-  var EASE_BACK = 'cubic-bezier(0.34, 1.4, 0.5, 1)';
+  var SWAP_MS = 195;           // 스왑 애니메이션 (부드러운 easeInOutCubic)
+  var HINT_TEXT = '보석을 밀거나 두 번 눌러 바꿔요 · 특수 블록은 한 번 누르면 발동!';
+  var EASE_SWAP = 'cubic-bezier(0.645, 0.045, 0.355, 1)';   // easeInOutCubic
+  var EASE_OUT = 'cubic-bezier(0.215, 0.61, 0.355, 1)';     // easeOutCubic
+  var EASE_SOFT = EASE_OUT;
+  var EASE_BACK = 'cubic-bezier(0.34, 1.28, 0.5, 1)';
 
   /* ============================================================
      미션 · 레벨
@@ -311,6 +315,22 @@
   var hintCells = [];
   var hintOn = false;
 
+  /** 무지개 구슬은 type='rainbow' 로 표현되므로 특수 종류를 한 곳에서 판별한다 */
+  function specOf(g) {
+    if (!g) return '';
+    if (g.type === 'rainbow') return 'rainbow';
+    return g.special || '';
+  }
+
+  var SPECIAL_CHEER = {
+    rainbow: '무지개 완성! 한 번 누르면 그 색을 모두 지워요',
+    bomb: '폭탄 완성! 한 번 누르면 주변 3×3을 날려요',
+    propeller: '프로펠러 완성! 한 번 누르면 목표로 날아가요',
+    rocketH: '로켓 완성! 한 번 누르면 한 줄이 사라져요',
+    rocketV: '로켓 완성! 한 번 누르면 한 줄이 사라져요'
+  };
+  var SPECIAL_POP = { rainbow: '무지개!', bomb: '폭탄!', propeller: '프로펠러!', rocketH: '로켓!', rocketV: '로켓!' };
+
   function $(id) { return document.getElementById(id); }
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
   function rnd(n) { return Math.floor(Math.random() * n); }
@@ -344,6 +364,7 @@
      보석 만들기 / 그리기
      ============================================================ */
   function makeGem(type, special) {
+    if (type === 'rainbow') special = 'rainbow';
     var g = { id: ++uid, type: type, special: special || '' };
     var node = document.createElement('div');
     node.className = 'gem';
@@ -355,6 +376,7 @@
   }
 
   function paint(g) {
+    if (g.type === 'rainbow') g.special = 'rainbow';
     g.el.dataset.type = String(g.type);
     if (g.special) g.el.dataset.special = g.special;
     else delete g.el.dataset.special;
@@ -381,7 +403,7 @@
       g.el.style.transform = posOf(r, c);
       void g.el.offsetWidth;
     } else {
-      g.el.style.transition = 'transform ' + (dur || 180) + 'ms ' + (ease || EASE_SOFT);
+      g.el.style.transition = 'transform ' + (dur || 190) + 'ms ' + (ease || EASE_OUT);
       g.el.style.transform = posOf(r, c);
     }
   }
@@ -404,7 +426,7 @@
 
   /** 중력 낙하 — 가속 + 착지 스쿼시(살짝 눌렸다 복원) */
   function fallDur(dist) {
-    return Math.max(150, Math.min(430, 120 + Math.sqrt(Math.max(1, dist)) * 85));
+    return Math.max(165, Math.min(460, 130 + Math.sqrt(Math.max(1, dist)) * 88));
   }
 
   function animateFall(g, c, fromRow, toRow, dur) {
@@ -413,7 +435,7 @@
     dur = dur || fallDur(Math.abs(span));
     return new Promise(function (res) {
       var t0 = performance.now();
-      var settle = 140;
+      var settle = 175;
       g.el.style.transition = 'none';
       function frame(now) {
         var e = now - t0;
@@ -422,17 +444,17 @@
           var t = e / dur;
           var k = t * t;                        // 등가속도 낙하
           y = fromRow + span * k;
-          if (t > 0.72) {                       // 떨어지는 동안 살짝 늘어남
-            var s = (t - 0.72) / 0.28;
-            sy = 1 + 0.10 * s;
-            sx = 1 - 0.06 * s;
+          if (t > 0.78) {                       // 떨어지는 동안 살짝 늘어남
+            var s = (t - 0.78) / 0.22;
+            sy = 1 + 0.075 * s * s;
+            sx = 1 - 0.045 * s * s;
           }
         } else {
           var st = Math.min(1, (e - dur) / settle);
           y = toRow;
           var press = Math.sin(st * Math.PI);   // 착지 → 눌림 → 복원
-          sy = 1 - 0.15 * press;
-          sx = 1 + 0.12 * press;
+          sy = 1 - 0.10 * press;
+          sx = 1 + 0.085 * press;
           if (st >= 1) {
             g.el.style.transform = posOf(toRow, c);
             res();
@@ -721,23 +743,24 @@
   function blastArea(g, r, c) {
     var out = [];
     var i;
-    if (g.special === 'rocketH') {
+    var sp = specOf(g);
+    if (sp === 'rocketH') {
       for (i = 0; i < COLS; i++) out.push({ r: r, c: i });
-    } else if (g.special === 'rocketV') {
+    } else if (sp === 'rocketV') {
       for (i = 0; i < ROWS; i++) out.push({ r: i, c: c });
-    } else if (g.special === 'bomb') {
+    } else if (sp === 'bomb') {
       for (var dr = -1; dr <= 1; dr++) {
         for (var dc = -1; dc <= 1; dc++) {
           if (inB(r + dr, c + dc)) out.push({ r: r + dr, c: c + dc });
         }
       }
-    } else if (g.special === 'propeller') {
+    } else if (sp === 'propeller') {
       // 자기 자리 + 십자 4칸을 살짝 터뜨리고, 날아가서 목표 한 칸을 더 터뜨린다
       out.push({ r: r, c: c });
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
         if (inB(r + d[0], c + d[1])) out.push({ r: r + d[0], c: c + d[1] });
       });
-    } else if (g.special === 'rainbow') {
+    } else if (sp === 'rainbow') {
       var target = mostCommonType();
       for (var rr = 0; rr < ROWS; rr++) {
         for (var cc = 0; cc < COLS; cc++) {
@@ -759,7 +782,7 @@
       var p = set[k];
       if (!p) continue;
       var g = grid[p.r] && grid[p.r][p.c];
-      if (!g || !g.special || triggers[k]) continue;
+      if (!g || !specOf(g) || triggers[k]) continue;
       triggers[k] = true;
       blastArea(g, p.r, p.c).forEach(function (q) {
         if (!inB(q.r, q.c)) return;
@@ -772,7 +795,7 @@
   /** 특수 블록 하나만 터뜨리기 (그 칸은 남긴다 — 새 특수 블록이 들어갈 자리) */
   function detonateAt(r, c, set, triggers) {
     var g = grid[r][c];
-    if (!g || !g.special || triggers[keyOf(r, c)]) return;
+    if (!g || !specOf(g) || triggers[keyOf(r, c)]) return;
     triggers[keyOf(r, c)] = true;
     blastArea(g, r, c).forEach(function (q) {
       if (!inB(q.r, q.c)) return;
@@ -850,15 +873,28 @@
         c: (fromC + toC) / 2 + (toC - fromC) * 0.12
       };
       var lastTrail = 0;
+      var WIND = 0.17;                       // 제자리 회전 예열 (전체 시간의 17%)
       function frame(now) {
         var t = Math.min(1, (now - t0) / dur);
-        var e = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;   // easeInOutQuad
-        var mt = 1 - e;
-        var r = mt * mt * fromR + 2 * mt * e * ctrl.r + e * e * toR;
-        var c = mt * mt * fromC + 2 * mt * e * ctrl.c + e * e * toC;
-        var sc = 1 + Math.sin(t * Math.PI) * 0.18;
-        d.style.transform = 'translate3d(' + (c * 100) + '%,' + (r * 100) + '%,0) scale(' + sc + ') rotate(' + ((e * 26) - 13) + 'deg)';
-        if (now - lastTrail > 58 && t < 0.92) {
+        var r, c, sc, deg;
+        if (t < WIND) {
+          var w = t / WIND;
+          var lift = Math.sin(w * Math.PI * 0.5) * 0.34;   // 살짝 떠올랐다 날아간다
+          r = fromR - lift;
+          c = fromC;
+          sc = 1 + 0.05 * w;
+          deg = -10 * w;
+        } else {
+          var p = (t - WIND) / (1 - WIND);
+          var e = p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p;   // easeInOutQuad
+          var mt = 1 - e;
+          r = mt * mt * fromR + 2 * mt * e * ctrl.r + e * e * toR;
+          c = mt * mt * fromC + 2 * mt * e * ctrl.c + e * e * toC;
+          sc = 1.04 + Math.sin(p * Math.PI) * 0.16;
+          deg = (e * 26) - 13;
+        }
+        d.style.transform = 'translate3d(' + (c * 100) + '%,' + (r * 100) + '%,0) scale(' + sc + ') rotate(' + deg + 'deg)';
+        if (now - lastTrail > 58 && t > WIND && t < 0.94) {
           lastTrail = now;
           trailAt(c, r);
         }
@@ -876,7 +912,7 @@
     Object.keys(set).forEach(function (k) {
       var p = set[k];
       var g = grid[p.r] && grid[p.r][p.c];
-      if (g && g.special === 'propeller') list.push({ r: p.r, c: p.c });
+      if (g && specOf(g) === 'propeller') list.push({ r: p.r, c: p.c });
     });
     if (!list.length) return 0;
     var want = Math.max(list.length, cfg.count || list.length);
@@ -1177,7 +1213,7 @@
       }
       if (g.type === 'egg') return;                 // 보물은 폭발에 살아남는다
       collect(g);
-      noteSpecial(g.special);
+      noteSpecial(specOf(g));
       gems++;
       sumR += p.r; sumC += p.c; count++;
       if (ice[p.r][p.c] && breakIce(p.r, p.c)) iceHits++;
@@ -1189,12 +1225,13 @@
         }
       });
 
-      if (g.special === 'rainbow') audioKind = 'rainbow';
-      else if (g.special === 'bomb' && audioKind !== 'rainbow') audioKind = 'bomb';
-      else if (g.special && audioKind === '') audioKind = 'rocket';
-      if (g.special === 'rocketH') beamAt(p.r, p.c, 'row');
-      if (g.special === 'rocketV') beamAt(p.r, p.c, 'col');
-      if (g.special === 'bomb') shockAt(p.r, p.c);
+      var sp = specOf(g);
+      if (sp === 'rainbow') audioKind = 'rainbow';
+      else if (sp === 'bomb' && audioKind !== 'rainbow') audioKind = 'bomb';
+      else if (sp && audioKind === '') audioKind = 'rocket';
+      if (sp === 'rocketH') beamAt(p.r, p.c, 'row');
+      if (sp === 'rocketV') beamAt(p.r, p.c, 'col');
+      if (sp === 'bomb') shockAt(p.r, p.c);
 
       if (kept[k]) return;
       g.el.classList.add('is-clearing');
@@ -1219,7 +1256,7 @@
       }
     }
 
-    await wait(fxFast ? 90 : 200);
+    await wait(fxFast ? 90 : 195);
 
     keys.forEach(function (k) {
       var p = set[k];
@@ -1274,9 +1311,9 @@
       jobs.forEach(function (j) {
         var dur = fallDur(Math.abs(j.to - j.from));
         maxDur = Math.max(maxDur, dur);
-        place(j.g, j.to, j.c, dur, 'cubic-bezier(0.48, 0, 0.82, 0.42)');
+        place(j.g, j.to, j.c, dur, 'cubic-bezier(0.45, 0, 0.88, 0.55)');
       });
-      return wait(maxDur + 70);
+      return wait(maxDur + 90);
     }
 
     var anims = jobs.map(function (j) {
@@ -1311,7 +1348,7 @@
         });
         if (grp.special && pos) {
           var type = (grp.special === 'rainbow') ? 'rainbow' : grp.type;
-          keep.push({ r: pos.r, c: pos.c, type: type, special: grp.special === 'rainbow' ? '' : grp.special });
+          keep.push({ r: pos.r, c: pos.c, type: type, special: grp.special === 'rainbow' ? 'rainbow' : grp.special });
           created++;
         }
       });
@@ -1329,7 +1366,7 @@
 
       var bonus = 0;
       keep.forEach(function (k) {
-        bonus += (k.special === '') ? 300 : 150;
+        bonus += (k.special === 'rainbow') ? 300 : 150;
       });
 
       G.cascade = cascade;
@@ -1358,14 +1395,9 @@
           paint(g);
         }
         G.runSpecials++;
-        setCheer(k.special === '' ? '무지개 완성! 아무 보석과 바꿔 보세요'
-          : (k.special === 'bomb' ? '폭탄 완성! 주변 3×3을 날려요'
-          : (k.special === 'propeller' ? '프로펠러 완성! 같은 색 2개와 맞추면 목표로 날아가요'
-          : '로켓 완성! 옆 보석과 바꾸면 한 줄이 사라져요')));
+        setCheer(SPECIAL_CHEER[k.special] || '특수 블록 완성! 한 번 누르면 발동해요');
         if (window.Sfx) Sfx.sparkle();
-        popText(k.r, k.c, k.special === '' ? '무지개!'
-          : (k.special === 'bomb' ? '폭탄!'
-          : (k.special === 'propeller' ? '프로펠러!' : '로켓!')), 'is-special');
+        popText(k.r, k.c, SPECIAL_POP[k.special] || '특수!', 'is-special');
       });
 
       await wait(keep.length ? 170 : 0);
@@ -1410,15 +1442,19 @@
 
     grid[r1][c1] = b;
     grid[r2][c2] = a;
-    place(a, r2, c2, 200, EASE_SOFT);
-    place(b, r1, c1, 200, EASE_SOFT);
+    [a, b].forEach(function (g) {
+      g.el.classList.add('is-swapping');
+      setTimeout(function () { g.el.classList.remove('is-swapping'); }, SWAP_MS + 60);
+    });
+    place(a, r2, c2, SWAP_MS, EASE_SWAP);
+    place(b, r1, c1, SWAP_MS, EASE_SWAP);
     if (window.Sfx) Sfx.swipe();
     G.stage = 'swap-anim';
-    await wait(205);
+    await wait(SWAP_MS + 10);
     if (myGen !== gen) return;
     G.stage = 'swap-done';
 
-    var sa = a.special, sb = b.special;
+    var sa = specOf(a), sb = specOf(b);
     var aPos = { r: r2, c: c2 };
     var bPos = { r: r1, c: c1 };
 
@@ -1460,11 +1496,11 @@
       // 되돌리기 — 부드러운 스냅백
       grid[r1][c1] = a;
       grid[r2][c2] = b;
-      place(a, r1, c1, 240, EASE_BACK);
-      place(b, r2, c2, 240, EASE_BACK);
+      place(a, r1, c1, 215, EASE_BACK);
+      place(b, r2, c2, 215, EASE_BACK);
       if (window.Sfx) Sfx.wrong();
       shakeSwap(r1, c1, r2, c2);
-      await wait(250);
+      await wait(230);
       G.lastSwap = null;
       G.busy = false;
       scheduleHint();
@@ -1496,7 +1532,7 @@
     function addRow(r) { for (var c = 0; c < COLS; c++) add(r, c); }
     function addCol(c) { for (var r = 0; r < ROWS; r++) add(r, c); }
 
-    var sa = a.special, sb = b.special;
+    var sa = specOf(a), sb = specOf(b);
 
     // ---- 프로펠러 조합 ----
     if (sa === 'propeller' || sb === 'propeller') {
@@ -1515,7 +1551,7 @@
         for (var rr = 0; rr < ROWS; rr++) {
           for (var cc = 0; cc < COLS; cc++) {
             var g = grid[rr][cc];
-            if (g && g.type === propGem.type && !g.special) add(rr, cc);
+            if (g && g.type === propGem.type && !specOf(g)) add(rr, cc);
           }
         }
         add(rainbowPos.r, rainbowPos.c);
@@ -1548,8 +1584,8 @@
       var other2 = sa === 'rainbow' ? b : a;
       var otherPos2 = sa === 'rainbow' ? bPos : aPos;
       var rainbowPos2 = sa === 'rainbow' ? aPos : bPos;
-      if (other2.special === 'rocketH' || other2.special === 'rocketV' || other2.special === 'bomb') {
-        convert = { type: other2.type, special: other2.special };
+      if (isRocket(specOf(other2)) || specOf(other2) === 'bomb') {
+        convert = { type: other2.type, special: specOf(other2) };
         for (var r2 = 0; r2 < ROWS; r2++) {
           for (var c2 = 0; c2 < COLS; c2++) {
             var g2 = grid[r2][c2];
@@ -1609,7 +1645,7 @@
     for (var r = 0; r < ROWS; r++) {
       for (var c = 0; c < COLS; c++) {
         var g = grid[r][c];
-        if (g && g.type === type && !g.special) {
+        if (g && g.type === type && !specOf(g)) {
           g.special = special;
           paint(g);
         }
@@ -1805,12 +1841,12 @@
     for (r = 0; r < ROWS; r++) {
       for (c = 0; c < COLS; c++) {
         g = grid[r][c];
-        if (!g || !g.special) continue;
+        if (!g || !specOf(g)) continue;
         var dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
         for (var d = 0; d < dirs.length; d++) {
           var rr = r + dirs[d][0], cc = c + dirs[d][1];
           if (!inB(rr, cc) || !grid[rr][cc]) continue;
-          if (grid[rr][cc].special) return [{ r: r, c: c }, { r: rr, c: cc }];
+          if (specOf(grid[rr][cc])) return [{ r: r, c: c }, { r: rr, c: cc }];
           if (swapCreatesMatch(r, c, rr, cc)) return [{ r: r, c: c }, { r: rr, c: cc }];
         }
       }
@@ -1841,7 +1877,7 @@
       for (c = 0; c < COLS; c++) {
         g = grid[r][c];
         if (!g) continue;
-        if (g.special === 'rainbow') {
+        if (specOf(g) === 'rainbow') {
           if (c + 1 < COLS && grid[r][c + 1]) return [{ r: r, c: c }, { r: r, c: c + 1 }];
           if (c > 0 && grid[r][c - 1]) return [{ r: r, c: c }, { r: r, c: c - 1 }];
           if (r + 1 < ROWS && grid[r + 1][c]) return [{ r: r, c: c }, { r: r + 1, c: c }];
@@ -1917,7 +1953,7 @@
       });
       hintOn = false;
       hintCells = [];
-      if (el.hint) el.hint.textContent = '보석을 밀거나, 두 번 눌러서 자리를 바꿔요';
+      if (el.hint) el.hint.textContent = HINT_TEXT;
     }
   }
 
@@ -2013,8 +2049,8 @@
     if (Math.abs(along) > px * 0.42) {
       attemptSwap(d.r, d.c, d.nr, d.nc);
     } else {
-      place(a, d.r, d.c, 200, EASE_BACK);
-      place(b, d.nr, d.nc, 200, EASE_BACK);
+      place(a, d.r, d.c, 190, EASE_OUT);
+      place(b, d.nr, d.nc, 190, EASE_OUT);
     }
   }
 
@@ -2023,23 +2059,94 @@
     var d = drag;
     drag = null;
     if (d.dir && d.a && d.b) {
-      place(d.a, d.r, d.c, 200, EASE_BACK);
-      place(d.b, d.nr, d.nc, 200, EASE_BACK);
+      place(d.a, d.r, d.c, 190, EASE_OUT);
+      place(d.b, d.nr, d.nc, 190, EASE_OUT);
     }
   }
 
+  /** 탭 — 특수 블록은 한 번만 눌러도 바로 발동, 일반 보석은 두 번 눌러 교환 */
   function handleTap(r, c) {
+    var g = grid[r] && grid[r][c];
+    var sp = specOf(g);
     if (selected) {
-      if (selected.r === r && selected.c === c) { deselect(); return; }
+      if (selected.r === r && selected.c === c) {
+        deselect();
+        if (sp) tapSpecial(r, c);
+        return;
+      }
       if (Math.abs(selected.r - r) + Math.abs(selected.c - c) === 1) {
         var s = selected;
         deselect();
         attemptSwap(s.r, s.c, r, c);
         return;
       }
+      deselect();
+      if (sp) { tapSpecial(r, c); return; }
+      select(r, c);
+      return;
     }
+    if (sp) { tapSpecial(r, c); return; }
     select(r, c);
     if (window.Sfx) Sfx.tap();
+  }
+
+  /** 특수 블록 단독 탭 — 스왑 없이 그 자리에서 곀 바로 터뜨린다 (이동 1회) */
+  async function tapSpecial(r, c) {
+    if (G.busy || G.phase !== 'playing') return;
+    var g = grid[r] && grid[r][c];
+    var sp = specOf(g);
+    if (!sp) return;
+
+    G.busy = true;
+    var myGen = gen;
+    G.lastSwap = null;
+    stopHint();
+    deselect();
+    G.stage = 'tap-' + sp;
+    G.movesLeft--;
+    updateHud();
+
+    var set = {};
+    var trig = {};
+    set[keyOf(r, c)] = { r: r, c: c };
+
+    if (sp === 'rainbow') {
+      // 보드에서 가장 많은 색을 골라 그 색 전부를 지운다
+      var target = mostCommonType();
+      for (var rr = 0; rr < ROWS; rr++) {
+        for (var cc = 0; cc < COLS; cc++) {
+          var q = grid[rr][cc];
+          if (q && q.type === target) set[keyOf(rr, cc)] = { r: rr, c: cc };
+        }
+      }
+      ringAt(r, c, 'is-fly');
+      popText(r, c, '무지개!', 'is-special');
+      setCheer('무지개 구슬! ' + Gems.name(target) + ' 보석을 모두 지워요');
+      if (window.Sfx) Sfx.rainbow();
+    } else if (sp === 'propeller') {
+      // 목표 우선 타겟으로 날아가 터뜨린다
+      if (window.Sfx) Sfx.charge();
+      G.stage = 'tap-fly';
+      await flyPropellers(set, { count: 1 });
+      if (myGen !== gen) return;
+    } else {
+      // 로켓·폭탄 — 그 자리에서 바로 터진다 (빔·충격파는 clearCells 가 그린다)
+      detonateAt(r, c, set, trig);
+      popText(r, c, SPECIAL_POP[sp] || '특수!', 'is-special');
+    }
+
+    G.stage = 'tap-clear';
+    expandSpecials(set, trig);
+    await clearCells(set, { mult: 1, bonus: 160 });
+    if (myGen !== gen) return;
+    await wait(70);
+    await refill();
+    await settleEggs();
+    if (myGen !== gen) return;
+    G.stage = 'tap-cascade';
+    await resolveCascades(2);
+    if (myGen !== gen) return;
+    await afterMove();
   }
 
   /* ============================================================

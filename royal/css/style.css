@@ -441,11 +441,14 @@ b { font-family: var(--font-cute); font-weight: 400; }
   0%, 100% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 3px rgba(255, 240, 150, .8)); }
   50% { transform: scale(1.12) rotate(3deg); filter: drop-shadow(0 0 12px rgba(255, 230, 120, 1)); }
 }
-.gem.is-clearing .gem-svg { animation: gemPop .22s cubic-bezier(0.3, 0, 0.4, 1) forwards; }
+.gem.is-clearing .gem-svg { animation: gemPop .19s cubic-bezier(0.4, 0, 0.5, 1) forwards; }
+.gem.is-swapping { z-index: 5; }
+.gem.is-swapping .gem-svg { transform: scale(1.05); transition: transform .19s cubic-bezier(0.645, 0.045, 0.355, 1); }
 @keyframes gemPop {
   0% { transform: scale(1); opacity: 1; }
-  38% { transform: scale(1.26); opacity: 1; filter: brightness(1.7); }
-  100% { transform: scale(.16) rotate(14deg); opacity: 0; }
+  30% { transform: scale(1.12); opacity: 1; filter: brightness(1.45); }
+  62% { transform: scale(.86) rotate(6deg); opacity: .85; }
+  100% { transform: scale(.24) rotate(12deg); opacity: 0; filter: brightness(1.2); }
 }
 .gem.is-wrong .gem-svg { animation: gemWrong .4s cubic-bezier(.36,.07,.19,.97); }
 @keyframes gemWrong {
