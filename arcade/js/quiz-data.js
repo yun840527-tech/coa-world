@@ -54,7 +54,13 @@
       ['fast', '빠른', 'slow', '느린'],
       ['wet', '젖은', 'dry', '마른'],
       ['in', '안', 'out', '밖'],
-      ['many', '많은', 'few', '적은']
+      ['many', '많은', 'few', '적은'],
+      /* 2026-11-30 1주차: 겨울 날씨·집 안 사물 형용사 */
+      ['warm', '따뜻한', 'cool', '서늘한'],
+      ['awake', '깨어 있는', 'sleepy', '졸린'],
+      ['dark', '어두운', 'bright', '밝은'],
+      ['thick', '두꺼운', 'thin', '얇은'],
+      ['soft', '부드러운', 'rough', '거친']
     ],
     /* 1 : 8~9세 */
     [
@@ -69,7 +75,13 @@
       ['full', '가득한', 'empty', '빈'],
       ['quiet', '조용한', 'noisy', '시끄러운'],
       ['near', '가까운', 'far', '먼'],
-      ['first', '첫 번째', 'last', '마지막']
+      ['first', '첫 번째', 'last', '마지막'],
+      /* 2026-11-30 1주차: 학교·시간 기초 형용사 반대말 */
+      ['deep', '깊은', 'shallow', '얕은'],
+      ['sharp', '날카로운', 'blunt', '무딘'],
+      ['wide', '넓은', 'narrow', '좁은'],
+      ['sweet', '단', 'sour', '신'],
+      ['kind', '친절한', 'mean', '못된']
     ],
     /* 2 : 10~11세 */
     [
@@ -84,7 +96,13 @@
       ['win', '이기다', 'lose', '지다'],
       ['arrive', '도착하다', 'leave', '떠나다'],
       ['remember', '기억하다', 'forget', '잊다'],
-      ['inside', '안쪽', 'outside', '바깥쪽']
+      ['inside', '안쪽', 'outside', '바깥쪽'],
+      /* 2026-11-30 1주차: 여행·길 묻기 형용사 반대말 */
+      ['polite', '예의 바른', 'rude', '무례한'],
+      ['possible', '가능한', 'impossible', '불가능한'],
+      ['urban', '도시의', 'rural', '시골의'],
+      ['patient', '참는', 'impatient', '조급한'],
+      ['honest', '정직한', 'dishonest', '부정직한']
     ],
     /* 3 : 12~13세 */
     [
@@ -100,7 +118,13 @@
       ['expand', '확장하다', 'contract', '수축하다'],
       ['praise', '칭찬하다', 'blame', '비난하다'],
       ['voluntary', '자발적인', 'forced', '강제적인'],
-      ['complex', '복잡한', 'simple', '단순한']
+      ['complex', '복잡한', 'simple', '단순한'],
+      /* 2026-11-30 1주차: 시사·환경 어휘 반대말 */
+      ['optimistic', '낙관적인', 'pessimistic', '비관적인'],
+      ['flexible', '유연한', 'rigid', '경직된'],
+      ['major', '주요한', 'minor', '사소한'],
+      ['artificial', '인공의', 'natural', '자연의'],
+      ['reward', '보상', 'punishment', '처벌']
     ]
   ];
 
@@ -119,7 +143,12 @@
       ['I love you.', '사랑해요', '❤️'],
       ['How are you?', '어떻게 지내요?', '🙂'],
       ['What\'s your name?', '이름이 뭐예요?', '❓'],
-      ['Let\'s go!', '가자!', '🚀']
+      ['Let\'s go!', '가자!', '🚀'],
+      /* 2026-11-30 1주차: 겨울 옷·집 안 회화 */
+      ['Put on your coat.', '코트를 입어요', '🧥'],
+      ['It is cold today.', '오늘은 추워요', '🥶'],
+      ['Close the door, please.', '문을 닫아 주세요', '🚪'],
+      ['Sit down, please.', '앉아 주세요', '🪑']
     ],
     /* 1 */
     [
@@ -136,7 +165,12 @@
       ['Have a nice day.', '좋은 하루 보내세요', '🌞'],
       ['I\'m fine.', '난 괜찮아', '🙂'],
       ['Where are you?', '어디에 있어요?', '📍'],
-      ['Wait a minute.', '잠깐만 기다려요', '✋']
+      ['Wait a minute.', '잠깐만 기다려요', '✋'],
+      /* 2026-11-30 1주차: 학교 교실·시간 회화 */
+      ['May I borrow your ruler?', '자 좀 빌려도 될까요?', '📏'],
+      ['What day is it today?', '오늘 무슨 요일이에요?', '📅'],
+      ['Raise your hand.', '손을 들어요', '🙋'],
+      ['Line up, please.', '줄을 서 주세요', '🧍']
     ],
     /* 2 */
     [
@@ -153,7 +187,12 @@
       ['What do you think?', '어떻게 생각해?', '👀'],
       ['I\'ll try my best.', '최선을 다할게', '💪'],
       ['Don\'t worry.', '걱정하지 마', '😌'],
-      ['See you later.', '나중에 봐', '👋']
+      ['See you later.', '나중에 봐', '👋'],
+      /* 2026-11-30 1주차: 여행·길 묻기·부탁 회화 */
+      ['Could you help me, please?', '저 좀 도와주시겠어요?', '🙏'],
+      ['How do I get to the station?', '역에 어떻게 가요?', '🧭'],
+      ['Would you like some tea?', '차 드실래요?', '🍵'],
+      ['Turn left at the corner.', '모퉁이에서 왼쪽으로 도세요', '⬅️']
     ],
     /* 3 */
     [
@@ -170,7 +209,12 @@
       ['Are you kidding?', '농담이지?', '😲'],
       ['I\'m proud of you.', '자랑스러워', '🥰'],
       ['Let\'s keep in touch.', '연락하고 지내자', '📱'],
-      ['No worries.', '걱정 마', '🙆']
+      ['No worries.', '걱정 마', '🙆'],
+      /* 2026-11-30 1주차: 실전 문맥 회화 */
+      ['I couldn\'t agree more.', '전적으로 동의해요', '🙌'],
+      ['Let me get back to you.', '나중에 다시 알려 드릴게요', '📩'],
+      ['That\'s a fair point.', '타당한 지적이에요', '⚖️'],
+      ['It\'s worth a try.', '해 볼 만한 가치가 있어', '👍']
     ]
   ];
 
@@ -178,7 +222,13 @@
   var FORMS = [
     [],
     [],
-    [],
+    /* 2 : 10~11세 — 기초 불규칙 과거형 */
+    [
+      ['run', '달리다', 'ran', ['runned', 'runs', 'running'], '과거형은?'],
+      ['come', '오다', 'came', ['comed', 'comes', 'coming'], '과거형은?'],
+      ['drink', '마시다', 'drank', ['drinked', 'drinks', 'drinking'], '과거형은?'],
+      ['sing', '노래하다', 'sang', ['singed', 'sings', 'singing'], '과거형은?']
+    ],
     [
       ['go', '가다', 'went', ['goed', 'goes', 'going'], '과거형은?'],
       ['eat', '먹다', 'ate', ['eated', 'eats', 'eating'], '과거형은?'],
@@ -191,7 +241,12 @@
       ['run', '달리다', 'ran', ['runned', 'runs', 'running'], '과거형은?'],
       ['swim', '수영하다', 'swam', ['swimmed', 'swims', 'swimming'], '과거형은?'],
       ['child', '아이', 'children', ['childs', 'childes', 'childrens'], '복수형은?'],
-      ['mouse', '쥐', 'mice', ['mouses', 'mices', 'mouse'], '복수형은?']
+      ['mouse', '쥐', 'mice', ['mouses', 'mices', 'mouse'], '복수형은?'],
+      /* 2026-11-30 1주차: 기초 불규칙 과거분사 */
+      ['throw', '던지다', 'thrown', ['throwed', 'throws', 'throwing'], '과거분사형은?'],
+      ['grow', '자라다', 'grown', ['growed', 'grows', 'growing'], '과거분사형은?'],
+      ['hide', '숨다', 'hidden', ['hided', 'hides', 'hiding'], '과거분사형은?'],
+      ['ride', '타다', 'ridden', ['rided', 'rides', 'riding'], '과거분사형은?']
     ]
   ];
 
