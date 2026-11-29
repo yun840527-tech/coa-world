@@ -727,6 +727,7 @@
         promptHTML: '<span class="q-en">' + esc(w.reading) + '</span>' +
           '<span class="q-small">이렇게 읽는 ' + meta.name + ' 낱말은?</span>',
         speakText: null,
+        speakLang: meta.speech,
         answerSpeak: w.text, answerLang: meta.speech,
         choices: buildChoices(w.text, othersText),
         answerText: w.text,
