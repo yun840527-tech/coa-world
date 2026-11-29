@@ -45,6 +45,9 @@
 | 🥚 황금알 내리기 | 보드 위쪽의 황금알 아래를 비워 맨 아랫줄까지 내려 수집 |
 | 🚁🚀💣 특수 블록 발동 | 프로펠러 날리기 · 로켓 발사 · 폭탄 터뜨리기 횟수 채우기 |
 
+- **라운드가 시작되면 보드 위에 `레벨 N · 이번 판 미션` 배너**가 1.9초 떠서 이번 판에 무엇을 해야 하는지 한눈에 보여 줍니다 (보드를 누르면 바로 닫히고, 터치를 막지 않습니다)
+- **상단 미션 HUD**는 `❄️ 얼음 4/12`, `📦 상자 2/8`, `🥚 황금알 1/2`, `⭐ 점수 4,200/5,000`처럼 **아이콘 + 이름 + 현재/목표**를 항상 보여 주고, 칩 배경이 진행률만큼 채워집니다
+- 미션 목표가 어떤 이유로 사라지면(예: 알이 폭발에 휘말림) 다음 수에서 자동으로 다시 보충해 달성 불가능해지지 않습니다
 - 레벨마다 **남은 이동 횟수**(17~25수)와 2~4개의 미션 + 목표 점수
 - 장애물 배치는 라운드마다 중앙 십자 · 네 모서리 · 대각선 · 아래줄 · 체크무늬 · 고리 · 줄무늬 · 모래시계로 바뀝니다
 - 목표를 채우면 **레벨 클리어** — 남은 이동 횟수만큼 🚀 로켓을 쏘는 **피버 타임**으로 보너스 점수
@@ -54,6 +57,15 @@
 - 교환·스냅백은 `cubic-bezier(0.22, 1, 0.36, 1)` 계열 이징으로 미끄러지듯
 - 낙하는 등가속도로 떨어지고 착지할 때 살짝 눌렸다(스쿼시) 튀어 오릅니다
 - 보석이 터질 때 스케일업+페이드+파티클, 🚀 로켓 빔, 💣 충격파, 🚁 프로펠러는 포물선을 그리며 날아가 착지·폭발
+
+## 다른 폰에서도 움직이는 입력 (호환성)
+- **Pointer Events → Touch Events → 마우스** 순서로 자동 지원. 한 기기에서 두 경로가 겹쳐 두 번 처리되지 않습니다 (포인터가 터치를 받으면 터치 경로는 꺼짐)
+- 보드에 `touch-action: none` · `-webkit-user-select: none` · `-webkit-touch-callout: none` · `overscroll-behavior: contain` 적용
+- `setPointerCapture` 예외, `pointercancel`, `lostpointercapture`, 창 밖으로 나감(blur) 모두 드래그를 원위치로 되돌림
+- 한 수 처리 중 예외가 나도 **잠금이 남지 않습니다** — 비동기 체인마다 오류를 잡아 `busy` 를 풀고 보드를 제자리로 되돌립니다. 7초 동안 상태가 멈추면 자동 복구(워치독)
+- Web Audio 예외(오디오 장치 없음·iOS 인터럽트·정지된 컨텍스트)는 소리만 조용히 포기하고 게임은 계속됩니다
+- `js/compat.js` 가 `padStart` · `Number.isFinite` · `Element.remove/closest` · `Set/Map` 등을 채워 넣고, 치명 오류는 화면 상단에 작게 알립니다
+- 관리자(⚙️) → **터치 진단**: 포인터/터치 지원, 보드 크기, 저장소·오디오 상태, 최근 오류를 보여 주고 JSON 을 복사합니다 (`window.CoaDiag()`)
 
 ## 공통 시스템
 - **하루 놀이 횟수** (기본 3회, 날짜가 바뀌면 자동 리셋) — 게임을 시작할 때 1회 차감
@@ -110,12 +122,15 @@ python3 -m http.server 8000
 Playwright 검증 (모바일 390×844 · 데스크톱 1280×900, 콘솔 에러 0건):
 
 ```bash
-python3 tests/test_royal.py
+python3 tests/test_royal.py        # 게임 전체 130개 검사
+python3 tests/compat_test.py       # 다른 폰·구형 웹뷰 호환성 27개 검사
+python3 tests/mission_spawn.py     # 1~30레벨 미션 스폰 + 목표 보충 검사
+python3 tests/mission_play.py      # 미션을 아는 봇으로 1~15레벨 달성 가능성 점검
 ```
 
 ## 검증에 쓰는 디버그 API
 `Royal._state()` · `Royal._board()` · `Royal._findMove()` · `Royal._setBoard(rows)` ·
-`Royal._setSpecial(r,c,special)` · `Royal._clearReady()` · `Royal._newBoard()` ·
-`QuizData.progress()` · `Bgm.isPlaying()` — 테스트에서만 사용합니다.
+`Royal._setSpecial(r,c,special)` · `Royal._clearReady()` · `Royal._newBoard()` · `Royal._topUp()` ·
+`QuizData.progress()` · `Bgm.isPlaying()` · `CoaDiag()` — 테스트·진단에서만 사용합니다.
 
 > 기본 PIN은 관리자 화면에서 바꿀 수 있습니다. 공개 페이지에는 실명·연락처 등 개인정보를 두지 않습니다.

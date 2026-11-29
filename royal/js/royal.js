@@ -261,6 +261,23 @@
     cfg.ice = iceList;
     cfg.eggs = eggList;
 
+    // 장애물 미션인데 보드에 하나도 못 놓은 경우 — 기본 배치로 채운다
+    var wants = function (k) {
+      for (var i = 0; i < cfg.goals.length; i++) if (cfg.goals[i].k === k) return cfg.goals[i];
+      return null;
+    };
+    if (wants('crate') && !cfg.crates.length) {
+      cfg.crates = pat('bottom', 5, n).filter(function (p) { return p[0] > 0; });
+    }
+    if (wants('ice') && !cfg.ice.length) {
+      var crateSet2 = {};
+      cfg.crates.forEach(function (p) { crateSet2[keyOf(p[0], p[1])] = true; });
+      cfg.ice = pat('checker', 8, n).filter(function (p) { return !crateSet2[keyOf(p[0], p[1])]; });
+    }
+    if (wants('egg') && !cfg.eggs.length) {
+      cfg.eggs = [[4, 3]];
+    }
+
     // 장애물 미션의 개수는 실제 배치 칸 수로 맞춘다
     cfg.goals.forEach(function (g) {
       if (!g.need) {
@@ -314,6 +331,11 @@
   var hintTimer = null;
   var hintCells = [];
   var hintOn = false;
+  var watchdogTimer = null;
+  var lastStage = '';
+  var lastStageAt = 0;
+  var missionTimer = null;
+  var missionOutTimer = null;
 
   /** 무지개 구슬은 type='rainbow' 로 표현되므로 특수 종류를 한 곳에서 판별한다 */
   function specOf(g) {
@@ -1071,14 +1093,72 @@
   }
 
   function goalLabel(g) {
-    if (g.k === 'gem') return Gems.name(g.t);
+    if (g.k === 'gem') return Gems.name(g.t) + ' 보석';
     if (g.k === 'ice') return '얼음 깨기';
     if (g.k === 'crate') return '상자 부수기';
-    if (g.k === 'egg') return '황금알 모으기';
+    if (g.k === 'egg') return '황금알 내리기';
     if (g.k === 'special') {
       return { propeller: '프로펠러 발동', rocket: '로켓 발동', bomb: '폭탄 발동', rainbow: '무지개 발동' }[g.s] || '특수 발동';
     }
     return '목표';
+  }
+
+  /** HUD 칩에 쓰는 짧은 이름 (아이콘 옆에 바로 보인다) */
+  function goalName(g) {
+    if (g.k === 'gem') return Gems.name(g.t);
+    if (g.k === 'ice') return '얼음';
+    if (g.k === 'crate') return '상자';
+    if (g.k === 'egg') return '황금알';
+    if (g.k === 'special') {
+      return { propeller: '프로펠러', rocket: '로켓', bomb: '폭탄', rainbow: '무지개' }[g.s] || '특수';
+    }
+    return '목표';
+  }
+
+  /** 미션 배너에 쓰는 한 줄 설명 */
+  function goalMission(g) {
+    var n = g.need;
+    if (g.k === 'gem') return Gems.name(g.t) + ' 보석 ' + n + '개 모으기';
+    if (g.k === 'ice') return '얼음 ' + n + '칸 깨기';
+    if (g.k === 'crate') return '나무 상자 ' + n + '개 부수기';
+    if (g.k === 'egg') return '황금알 ' + n + '개 바닥으로 내리기';
+    if (g.k === 'special') {
+      var nm = { propeller: '프로펠러', rocket: '로켓', bomb: '폭탄', rainbow: '무지개' }[g.s] || '특수 블록';
+      return nm + ' ' + n + '번 터뜨리기';
+    }
+    return '목표 ' + n + '개';
+  }
+
+  /* ============================================================
+     라운드 시작 미션 배너 — 잠깐 떴다가 사라지고, 터치하면 바로 닫힌다
+     (터치를 막지 않는다: pointer-events: none)
+     ============================================================ */
+  function showMission(cfg) {
+    if (!el.mission || !cfg) return;
+    clearTimeout(missionTimer);
+    clearTimeout(missionOutTimer);
+    if (el.missionLv) el.missionLv.textContent = '레벨 ' + G.level;
+    if (el.missionName) el.missionName.textContent = cfg.name || '';
+    var html = '';
+    (cfg.goals || []).forEach(function (g) {
+      html += '<li>' + goalIcon(g) + '<span>' + goalMission(g) + '</span></li>';
+    });
+    html += '<li class="is-score"><span class="m-ico" aria-hidden="true">⭐</span><span>' +
+      G.scoreTarget.toLocaleString('ko-KR') + '점 넘기</span></li>';
+    if (el.missionList) el.missionList.innerHTML = html;
+    el.mission.hidden = false;
+    el.mission.classList.remove('is-out');
+    missionTimer = setTimeout(hideMission, 1900);
+  }
+
+  function hideMission() {
+    if (!el.mission || el.mission.hidden) return;
+    clearTimeout(missionTimer);
+    el.mission.classList.add('is-out');
+    clearTimeout(missionOutTimer);
+    missionOutTimer = setTimeout(function () {
+      if (el.mission) el.mission.hidden = true;
+    }, 240);
   }
 
   function collect(g) {
@@ -1144,6 +1224,71 @@
     sparks(r, c, '#d8a45c');
     if (window.Sfx) Sfx.crate();
     return true;
+  }
+
+  /** 황금알을 한 칸에 놓는다 */
+  function placeEggAt(r, c) {
+    if (!inB(r, c) || !grid[r] || !grid[r][c] || crate[r][c]) return false;
+    var old = grid[r][c];
+    if (old.el && old.el.parentNode) old.el.parentNode.removeChild(old.el);
+    var egg = makeGem('egg', '');
+    grid[r][c] = egg;
+    el.gems.appendChild(egg.el);
+    place(egg, r, c, 0);
+    return true;
+  }
+
+  /**
+   * 미션 목표가 어떤 이유로 사라졌다면 다시 보충한다.
+   * (알이 폭발에 날아갔거나, 상자·얼음이 목표보다 적게 남아 달성 불가능해지는 것 방지)
+   */
+  function topUpMission() {
+    if (G.phase !== 'playing' || !G.goals.length) return;
+    for (var i = 0; i < G.goals.length; i++) {
+      var g = G.goals[i];
+      var left = g.need - g.got;
+      if (left <= 0) continue;
+
+      if (g.k === 'egg') {
+        var missing = left - countEggs();
+        var placed = 0;
+        while (missing > 0) {
+          var spot = null;
+          for (var c = 2; c < COLS && !spot; c++) {
+            for (var r = 1; r <= 2 && !spot; r++) {
+              if (grid[r] && grid[r][c] && !crate[r][c] && grid[r][c].type !== 'egg') spot = { r: r, c: c };
+            }
+          }
+          if (!spot || !placeEggAt(spot.r, spot.c)) break;
+          missing--;
+          placed++;
+        }
+        if (placed && window.Toast) Toast('🥚 황금알이 다시 내려왔어요');
+      } else if (g.k === 'ice') {
+        var have = countGrid(ice);
+        var add = left - have;
+        for (var guard = 0; guard < 40 && add > 0; guard++) {
+          var rr = 2 + rnd(ROWS - 2), cc = rnd(COLS);
+          if (ice[rr][cc] || crate[rr][cc] || !grid[rr][cc]) continue;
+          ice[rr][cc] = true;
+          add--;
+        }
+        if (add <= 0) syncLayers();
+      } else if (g.k === 'crate') {
+        var haveC = countGrid(crate);
+        var addC = left - haveC;
+        for (var guard2 = 0; guard2 < 40 && addC > 0; guard2++) {
+          var r2 = 4 + rnd(ROWS - 4), c2 = rnd(COLS);
+          if (crate[r2][c2] || ice[r2][c2] || !grid[r2][c2]) continue;
+          if (grid[r2][c2].type === 'egg' || specOf(grid[r2][c2])) continue;
+          if (grid[r2][c2].el && grid[r2][c2].el.parentNode) grid[r2][c2].el.parentNode.removeChild(grid[r2][c2].el);
+          grid[r2][c2] = null;
+          crate[r2][c2] = true;
+          addC--;
+        }
+        if (addC <= 0) syncLayers();
+      }
+    }
   }
 
   function collectEgg(r, c) {
@@ -1664,6 +1809,7 @@
     await wait(140);
     if (myGen !== gen) return;
     updateGoals();
+    topUpMission();
 
     if (goalsMet()) {
       await levelClear();
@@ -1958,10 +2104,79 @@
   }
 
   /* ============================================================
-     입력 — 스와이프 & 탭-탭
+     안전장치 — 어떤 기기에서 예외가 나도 보드가 잠기지 않게
      ============================================================ */
-  function cellFromPoint(clientX, clientY) {
+  /** 비동기 한 수 처리에서 예외가 나면 잠금을 풀고 보드를 제자리로 되돌린다 */
+  function runGuarded(p) {
+    if (!p || typeof p.then !== 'function') return p;
+    return p.then(null, function (err) {
+      onRunError(err);
+    });
+  }
+
+  function onRunError(err) {
+    var msg = (err && (err.message || err)) || 'unknown';
+    if (window.console && console.warn) console.warn('[royal]', msg);
+    if (window.CoaDiagNote) window.CoaDiagNote('game', msg);
+    recoverFromHang('error');
+  }
+
+  /** 애니메이션·드래그가 어떤 이유로 멈춰도 입력을 다시 받을 수 있게 푼다 */
+  function recoverFromHang(reason) {
+    G.busy = false;
+    G.stage = 'recovered:' + reason;
+    drag = null;
+    stopHint();
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var g = grid[r] && grid[r][c];
+        if (!g || !g.el) continue;
+        g.el.style.transition = 'none';
+        g.el.style.transform = posOf(r, c);
+        g.el.classList.remove('is-clearing', 'is-swapping');
+        g.el.classList.remove('is-selected');
+      }
+    }
+    if (el.fx) el.fx.innerHTML = '';
+    updateHud();
+    if (G.phase === 'playing') scheduleHint();
+  }
+
+  /** 일정 시간 동안 상태가 전혀 움직이지 않으면 자동으로 풀어 준다 */
+  function startWatchdog() {
+    if (watchdogTimer) return;
+    watchdogTimer = setInterval(function () {
+      if (G.phase !== 'playing') { lastStage = ''; return; }
+      var now = Date.now();
+      if (G.stage !== lastStage) { lastStage = G.stage; lastStageAt = now; return; }
+      if (G.busy && now - lastStageAt > 7000) recoverFromHang('watchdog');
+    }, 1000);
+  }
+
+  /* ============================================================
+     입력 — 스와이프 & 탭-탭
+     · Pointer Events 를 먼저 쓰고, 포인터 이벤트가 없는 브라우저
+       (구형 안드로이드 웹뷰 · iOS 12 이하 · 일부 인앱 브라우저)는
+       Touch Events 로 그대로 이어받는다. 한 기기에서 둘이 겹쳐
+       두 번 처리되는 일은 없다(포인터가 터치를 처리하면 터치 경로를 끈다).
+     · setPointerCapture 실패 · pointercancel · 예외로 드래그가 끊겨도
+       상태가 잠기지 않는다.
+     ============================================================ */
+  var pointerTouchSeen = false;   // 이 브라우저의 포인터 이벤트가 터치까지 처리한다
+
+  /** 보드 사각형 — 레이아웃이 아직 0 이어도 쓸 수 있게 한 번 더 시도한다 */
+  function boardRect() {
     var rect = el.board.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) return rect;
+    var w = el.board.offsetWidth || el.board.clientWidth || 0;
+    var h = el.board.offsetHeight || el.board.clientHeight || 0;
+    if (!w || !h) { fitBoard(); w = el.board.offsetWidth || 0; h = el.board.offsetHeight || 0; }
+    return { left: rect ? rect.left : 0, top: rect ? rect.top : 0, width: w || rect.width || 0, height: h || rect.height || 0 };
+  }
+
+  function cellFromPoint(clientX, clientY) {
+    var rect = boardRect();
+    if (!rect || !rect.width || !rect.height) return null;
     var x = (clientX - rect.left) / rect.width;
     var y = (clientY - rect.top) / rect.height;
     if (x < 0 || x > 1 || y < 0 || y > 1) return null;
@@ -1984,40 +2199,44 @@
     selected = null;
   }
 
-  function onPointerDown(e) {
-    if (G.phase !== 'playing' || G.busy) return;
-    var p = cellFromPoint(e.clientX, e.clientY);
-    if (!p) return;
+  /* ---- 드래그 상태 기계 (포인터·터치·마우스가 함께 쓴다) ---- */
+  function dragStart(x, y, id) {
+    if (drag) return false;                       // 두 번째 손가락은 무시
+    if (G.phase !== 'playing' || G.busy) return false;
+    var p = cellFromPoint(x, y);
+    if (!p) return false;
     drag = {
-      id: e.pointerId, r: p.r, c: p.c,
-      x0: e.clientX, y0: e.clientY, dir: null,
+      id: id, r: p.r, c: p.c,
+      x0: x, y0: y, dir: null,
       dx: 0, dy: 0, nr: p.r, nc: p.c
     };
     stopHint();
-    try { el.board.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    hideMission();                               // 미션 배너는 첫 터치에 바로 닫힌다 (게임은 계속)
+    return true;
   }
 
-  function onPointerMove(e) {
-    if (!drag || e.pointerId !== drag.id) return;
+  function dragMove(x, y) {
+    if (!drag) return false;
     var px = cellPx();
-    var dx = e.clientX - drag.x0;
-    var dy = e.clientY - drag.y0;
+    if (!px) return false;
+    var dx = x - drag.x0;
+    var dy = y - drag.y0;
 
     if (!drag.dir) {
-      var threshold = Math.max(5, px * 0.16);
-      if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
+      var threshold = Math.max(4, px * 0.14);
+      if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return false;
       drag.dir = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
       drag.nr = drag.r + (drag.dir === 'v' ? (dy > 0 ? 1 : -1) : 0);
       drag.nc = drag.c + (drag.dir === 'h' ? (dx > 0 ? 1 : -1) : 0);
-      if (!inB(drag.nr, drag.nc)) { drag.dir = null; return; }
-      drag.a = grid[drag.r][drag.c];
-      drag.b = grid[drag.nr][drag.nc];
-      if (!drag.a || !drag.b) { drag.dir = null; return; }
+      if (!inB(drag.nr, drag.nc)) { drag.dir = null; return false; }
+      drag.a = grid[drag.r] && grid[drag.r][drag.c];
+      drag.b = grid[drag.nr] && grid[drag.nr][drag.nc];
+      if (!drag.a || !drag.b) { drag.dir = null; return false; }
       drag.a.el.style.transition = 'none';
       drag.b.el.style.transition = 'none';
       deselect();
     }
-    if (!drag.dir) return;
+    if (!drag.dir) return false;
 
     var along = drag.dir === 'h' ? dx : dy;
     along = clamp(along, -px, px);
@@ -2028,16 +2247,29 @@
     var ay = (drag.dy / px) * 100;
     drag.a.el.style.transform = 'translate3d(' + (drag.c * 100 + ax) + '%,' + (drag.r * 100 + ay) + '%,0)';
     drag.b.el.style.transform = 'translate3d(' + (drag.nc * 100 - ax) + '%,' + (drag.nr * 100 - ay) + '%,0)';
-    if (e.cancelable) e.preventDefault();
+    return true;
   }
 
-  function onPointerUp(e) {
-    if (!drag || e.pointerId !== drag.id) return;
+  function dragEnd(x, y, cancelled) {
+    if (!drag) return;
     var d = drag;
     drag = null;
-    try { el.board.releasePointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    if (cancelled || !d) {
+      if (d && d.dir && d.a && d.b) {
+        place(d.a, d.r, d.c, 190, EASE_OUT);
+        place(d.b, d.nr, d.nc, 190, EASE_OUT);
+      }
+      scheduleHint();
+      return;
+    }
 
     if (!d.dir) {
+      // 움직임 이벤트가 한 번도 없었어도, 손을 뗀 칸이 이웃이면 스와이프로 인정
+      var up = (typeof x === 'number') ? cellFromPoint(x, y) : null;
+      if (up && (up.r !== d.r || up.c !== d.c) && Math.abs(up.r - d.r) + Math.abs(up.c - d.c) === 1) {
+        runGuarded(attemptSwap(d.r, d.c, up.r, up.c));
+        return;
+      }
       handleTap(d.r, d.c);
       return;
     }
@@ -2047,21 +2279,87 @@
     if (!a || !b) return;
 
     if (Math.abs(along) > px * 0.42) {
-      attemptSwap(d.r, d.c, d.nr, d.nc);
+      runGuarded(attemptSwap(d.r, d.c, d.nr, d.nc));
     } else {
       place(a, d.r, d.c, 190, EASE_OUT);
       place(b, d.nr, d.nc, 190, EASE_OUT);
     }
   }
 
-  function onPointerCancel() {
-    if (!drag) return;
-    var d = drag;
-    drag = null;
-    if (d.dir && d.a && d.b) {
-      place(d.a, d.r, d.c, 190, EASE_OUT);
-      place(d.b, d.nr, d.nc, 190, EASE_OUT);
+  /* ---- Pointer Events ---- */
+  function onPointerDown(e) {
+    if (e && e.pointerType === 'touch') pointerTouchSeen = true;
+    if (!dragStart(e.clientX, e.clientY, e.pointerId)) return;
+    try { el.board.setPointerCapture(e.pointerId); } catch (err) { /* 캡처 실패해도 보드 리스너로 계속 받는다 */ }
+  }
+
+  function onPointerMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (dragMove(e.clientX, e.clientY) && e.cancelable) {
+      try { e.preventDefault(); } catch (err) { /* noop */ }
     }
+  }
+
+  function onPointerUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    try { el.board.releasePointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    dragEnd(e.clientX, e.clientY, false);
+  }
+
+  function onPointerCancel(e) {
+    if (!drag) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+    dragEnd(undefined, undefined, true);
+  }
+
+  /* ---- Touch Events 폴백 (포인터 이벤트가 없는 브라우저) ---- */
+  function touchOf(e) {
+    var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+    return t ? { x: t.clientX, y: t.clientY } : null;
+  }
+
+  function onTouchStart(e) {
+    if (pointerTouchSeen) return;
+    var p = touchOf(e);
+    if (!p) return;
+    if (dragStart(p.x, p.y, 'touch')) {
+      if (e.cancelable) { try { e.preventDefault(); } catch (err) { /* noop */ } }
+    }
+  }
+
+  function onTouchMove(e) {
+    if (pointerTouchSeen || !drag) return;
+    var p = touchOf(e);
+    if (!p) return;
+    dragMove(p.x, p.y);
+    if (e.cancelable) { try { e.preventDefault(); } catch (err) { /* noop */ } }
+  }
+
+  function onTouchEnd(e) {
+    if (pointerTouchSeen || !drag) return;
+    var p = touchOf(e);
+    dragEnd(p ? p.x : undefined, p ? p.y : undefined, false);
+    if (e.cancelable) { try { e.preventDefault(); } catch (err) { /* noop */ } }
+  }
+
+  function onTouchCancel() {
+    if (pointerTouchSeen || !drag) return;
+    dragEnd(undefined, undefined, true);
+  }
+
+  /* ---- 마우스 폴백 ---- */
+  function onMouseDown(e) {
+    if (pointerTouchSeen) return;
+    if (window.PointerEvent) return;
+    if (dragStart(e.clientX, e.clientY, 'mouse')) { try { e.preventDefault(); } catch (err) { /* noop */ } }
+  }
+  function onMouseMove(e) {
+    if (window.PointerEvent || !drag || drag.id !== 'mouse') return;
+    dragMove(e.clientX, e.clientY);
+  }
+  function onMouseUp(e) {
+    if (window.PointerEvent || !drag || drag.id !== 'mouse') return;
+    dragEnd(e.clientX, e.clientY, false);
   }
 
   /** 탭 — 특수 블록은 한 번만 눌러도 바로 발동, 일반 보석은 두 번 눌러 교환 */
@@ -2071,21 +2369,21 @@
     if (selected) {
       if (selected.r === r && selected.c === c) {
         deselect();
-        if (sp) tapSpecial(r, c);
+        if (sp) runGuarded(tapSpecial(r, c));
         return;
       }
       if (Math.abs(selected.r - r) + Math.abs(selected.c - c) === 1) {
         var s = selected;
         deselect();
-        attemptSwap(s.r, s.c, r, c);
+        runGuarded(attemptSwap(s.r, s.c, r, c));
         return;
       }
       deselect();
-      if (sp) { tapSpecial(r, c); return; }
+      if (sp) { runGuarded(tapSpecial(r, c)); return; }
       select(r, c);
       return;
     }
-    if (sp) { tapSpecial(r, c); return; }
+    if (sp) { runGuarded(tapSpecial(r, c)); return; }
     select(r, c);
     if (window.Sfx) Sfx.tap();
   }
@@ -2167,17 +2465,26 @@
     var levelScore = Math.max(0, G.score - G.levelStartScore);
     G.goals.forEach(function (g) {
       var done = g.got >= g.need;
-      html += '<div class="goal-chip' + (done ? ' is-done' : '') + '" title="' + goalLabel(g) + '">' +
+      var pct = g.need > 0 ? Math.min(100, Math.max(0, Math.round(g.got / g.need * 100))) : 100;
+      html += '<div class="goal-chip goal-k-' + g.k + (done ? ' is-done' : '') + '"' +
+        ' style="--p:' + pct + '%" title="' + goalLabel(g) + ' ' + Math.min(g.got, g.need) + '/' + g.need + '">' +
         goalIcon(g) +
-        '<b>' + Math.min(g.got, g.need) + '<span>/' + g.need + '</span></b>' +
+        '<span class="goal-body">' +
+          '<span class="goal-name">' + goalName(g) + '</span>' +
+          '<b class="goal-num">' + Math.min(g.got, g.need) + '<span>/' + g.need + '</span></b>' +
+        '</span>' +
         (done ? '<span class="chip-check">✓</span>' : '') +
         '</div>';
     });
     var scoreDone = levelScore >= G.scoreTarget;
-    html += '<div class="goal-chip goal-score' + (scoreDone ? ' is-done' : '') + '">' +
-      '<span class="star-ico">⭐</span>' +
-      '<b>' + Math.min(levelScore, G.scoreTarget).toLocaleString('ko-KR') +
-      '<span>/' + G.scoreTarget.toLocaleString('ko-KR') + '</span></b>' +
+    var spct = G.scoreTarget > 0 ? Math.min(100, Math.round(levelScore / G.scoreTarget * 100)) : 100;
+    html += '<div class="goal-chip goal-score' + (scoreDone ? ' is-done' : '') + '" style="--p:' + spct + '%">' +
+      '<span class="m-ico" aria-hidden="true">⭐</span>' +
+      '<span class="goal-body">' +
+        '<span class="goal-name">점수</span>' +
+        '<b class="goal-num">' + Math.min(levelScore, G.scoreTarget).toLocaleString('ko-KR') +
+        '<span>/' + G.scoreTarget.toLocaleString('ko-KR') + '</span></b>' +
+      '</span>' +
       (scoreDone ? '<span class="chip-check">✓</span>' : '') +
       '</div>';
     el.goals.innerHTML = html;
@@ -2209,7 +2516,12 @@
     G.specialUse = { rocket: 0, bomb: 0, propeller: 0, rainbow: 0 };
     comboBadge(0);
     updateHud();
-    newBoard(cfg);
+    try {
+      newBoard(cfg);
+    } catch (err) {
+      if (window.console && console.warn) console.warn('[royal] newBoard', err);
+      if (window.CoaDiagNote) window.CoaDiagNote('board', (err && err.message) || err);
+    }
     G.busy = false;
     scheduleHint();
     setCheer('레벨 ' + n + ' · ' + cfg.name + '! ' +
@@ -2217,6 +2529,7 @@
       (cfg.crates.length ? '📦 상자 ' + cfg.crates.length + '개 ' : '') +
       (cfg.eggs.length ? '🥚 보물 ' + cfg.eggs.length + '개 ' : '') +
       (cfg.eggs.length ? '· 알 아래를 비워 내려요' : ''));
+    showMission(cfg);
     if (window.Sfx) Sfx.start();
   }
 
@@ -2247,6 +2560,7 @@
     G.busy = false;
     stopHint();
     deselect();
+    hideMission();
     hideOverlays();
     if (el.idle) el.idle.hidden = false;
     updateHud();
@@ -2289,6 +2603,10 @@
     el.note = $('ryNote');
     el.cheerText = $('ryCheerText');
     el.idle = $('ryIdle');
+    el.mission = $('ryMission');
+    el.missionLv = $('ryMissionLv');
+    el.missionName = $('ryMissionName');
+    el.missionList = $('ryMissionList');
     el.clear = $('ryLevelClear');
     el.clearTitle = $('ryClearTitle');
     el.clearScore = $('ryClearScore');
@@ -2300,7 +2618,7 @@
     el.runNote = $('ryRunNote');
     el.resultPlayer = $('ryResultPlayer');
 
-    if (window.Gems) Gems.install();
+    if (window.Gems) { try { Gems.install(); } catch (err) { if (window.CoaDiagNote) window.CoaDiagNote('gems', (err && err.message) || err); } }
     buildCellsDom();
 
     fitBoard();
@@ -2309,14 +2627,36 @@
     window.addEventListener('orientationchange', function () { setTimeout(fitBoard, 120); });
 
     if (el.board) {
-      el.board.addEventListener('pointerdown', onPointerDown);
-      el.board.addEventListener('pointermove', onPointerMove);
-      el.board.addEventListener('pointerup', onPointerUp);
-      el.board.addEventListener('pointercancel', onPointerCancel);
-      el.board.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      var listen = function (node, type, fn, opts) {
+        try { node.addEventListener(type, fn, opts); } catch (err) { node.addEventListener(type, fn, false); }
+      };
+      // 1) Pointer Events — 이벤트가 있으면 최우선
+      listen(el.board, 'pointerdown', onPointerDown, false);
+      listen(el.board, 'pointermove', onPointerMove, false);
+      listen(el.board, 'pointerup', onPointerUp, false);
+      listen(el.board, 'pointercancel', onPointerCancel, false);
+      listen(el.board, 'lostpointercapture', onPointerCancel, false);
+      // 2) Touch Events — 포인터가 없거나 터치를 못 받는 브라우저용
+      listen(el.board, 'touchstart', onTouchStart, { passive: false });
+      listen(el.board, 'touchmove', onTouchMove, { passive: false });
+      listen(el.board, 'touchend', onTouchEnd, { passive: false });
+      listen(el.board, 'touchcancel', onTouchCancel, { passive: false });
+      // 3) 마우스 — 아주 오래된 데스크톱 브라우저
+      listen(el.board, 'mousedown', onMouseDown, false);
+      listen(el.board, 'mousemove', onMouseMove, false);
+      listen(el.board, 'mouseup', onMouseUp, false);
+      listen(el.board, 'mouseleave', function () { if (drag && drag.id === 'mouse') dragEnd(undefined, undefined, true); }, false);
+      listen(el.board, 'contextmenu', function (e) { try { e.preventDefault(); } catch (err) { /* noop */ } }, false);
+      listen(el.board, 'dragstart', function (e) { try { e.preventDefault(); } catch (err) { /* noop */ } }, false);
+      // 창을 벗어나면 손을 떼도 이벤트가 오지 않는다 — 잠금이 남지 않게 정리
+      listen(window, 'blur', function () { if (drag) dragEnd(undefined, undefined, true); }, false);
     }
+    startWatchdog();
     // 시작 화면에도 보드가 보이도록 빈 보드를 한 번 깔아 둔다
-    newBoard(levelConfig(1));
+    try { newBoard(levelConfig(1)); } catch (err) {
+      if (window.console && console.warn) console.warn('[royal] init board', err);
+      if (window.CoaDiagNote) window.CoaDiagNote('init', (err && err.message) || err);
+    }
     updateHud();
     updateIdleNote();
   }
@@ -2430,15 +2770,7 @@
       g.special = special;
       paint(g);
     },
-    _placeEgg: function (r, c) {
-      if (!grid[r] || !grid[r][c]) return;
-      var old = grid[r][c];
-      if (old.el.parentNode) old.el.parentNode.removeChild(old.el);
-      var egg = makeGem('egg', '');
-      grid[r][c] = egg;
-      el.gems.appendChild(egg.el);
-      place(egg, r, c, 0);
-    },
+    _placeEgg: function (r, c) { placeEggAt(r, c); },
     _setIce: function () {
       var list = Array.prototype.slice.call(arguments);
       if (list.length === 1 && Array.isArray(list[0])) list = list[0];
@@ -2484,6 +2816,7 @@
       return resolveCascades(1).then(function () { G.busy = false; updateHud(); });
     },
     _fever: function () { return fever(); },
+    _topUp: function () { topUpMission(); return { eggs: countEggs(), ice: countGrid(ice), crates: countGrid(crate) }; },
     _flyMs: function (ms) { if (ms) FLY_MS = ms; return FLY_MS; },
     _phase: function () { return G.phase; }
   };

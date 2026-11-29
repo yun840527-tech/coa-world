@@ -372,6 +372,23 @@
     }
   };
 
+  /* ------------------------------------------------------------
+     안전 가드 — Web Audio 가 이상하게 동작하는 기기(iOS 인터럽트,
+     오디오 장치 없음, 맥락 정지 등)에서 예외가 밖으로 나가면
+     게임 한 수가 통째로 멈춘다. 소리는 조용히 포기하고 넘어간다.
+     ------------------------------------------------------------ */
+  function quiet(obj) {
+    Object.keys(obj).forEach(function (k) {
+      var fn = obj[k];
+      if (typeof fn !== 'function') return;
+      obj[k] = function () {
+        try { return fn.apply(obj, arguments); } catch (e) { return undefined; }
+      };
+    });
+  }
+  quiet(Sfx);
+  quiet(Bgm);
+
   window.Sfx = Sfx;
   window.Bgm = Bgm;
 })();

@@ -73,6 +73,17 @@
         <div class="ry-blocks" id="ryBlocks" aria-hidden="true"></div>
         <div class="ry-gems" id="ryGems"></div>
         <div class="ry-fx" id="ryFx" aria-hidden="true"></div>
+        <!-- 라운드 시작 미션 배너 (터치를 막지 않는다) -->
+        <div class="ry-mission" id="ryMission" hidden aria-hidden="true">
+          <div class="ry-mission-card">
+            <div class="ry-mission-head">
+              <span class="ry-mission-lv" id="ryMissionLv">레벨 1</span>
+              <span class="ry-mission-tag">이번 판 미션</span>
+            </div>
+            <p class="ry-mission-name" id="ryMissionName">하트 모으기</p>
+            <ul class="ry-mission-list" id="ryMissionList"></ul>
+          </div>
+        </div>
         <div class="combo-badge" id="ryCombo" hidden aria-hidden="true">x2</div>
       </div>
 
@@ -286,6 +297,8 @@
         <div class="admin-foot">
           <button class="link-btn" id="adminPinChangeBtn" type="button">PIN 변경</button>
           <span class="dot">·</span>
+          <button class="link-btn" id="adminDiagBtn" type="button">터치 진단</button>
+          <span class="dot">·</span>
           <button class="link-btn" id="adminDoneBtn" type="button">닫기</button>
         </div>
       </div>
@@ -374,7 +387,14 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+  <!-- 치명 오류 안내 (아주 작게, 자동으로 사라진다) -->
+  <div class="fatal-banner" id="ryFatal" role="status" aria-live="polite" hidden>
+    <span id="ryFatalText">잠깐 문제가 생겼어요</span>
+    <button type="button" class="fatal-x" aria-label="닫기" onclick="this.parentNode.hidden=true;this.parentNode.classList.remove('is-on');">✕</button>
+  </div>
 </div>
+
+<script src="js/compat.js"></script>
 
 <script src="js/stats.js"></script>
 <script src="js/state.js"></script>

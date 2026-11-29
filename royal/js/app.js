@@ -232,6 +232,10 @@
   /* ---------------- 게임 시작 ---------------- */
   function requestStart() {
     if (!window.Store) return false;
+    if (!window.Royal) {
+      if (window.CoaFatal) window.CoaFatal('게임을 불러오지 못했어요 · 브라우저를 업데이트하거나 다시 열어 주세요');
+      return false;
+    }
     if (Store.remaining() <= 0) { showLimit(); return false; }
     if (!Store.consume()) { showLimit(); return false; }
     hideSheet('limitSheet');
@@ -323,6 +327,20 @@
         }
       }, 120);
     }
+  }
+
+  /** 관리자 → 터치 진단 (다른 폰에서 열었을 때 상태를 그대로 볼 수 있게) */
+  function showDiag() {
+    if (!window.CoaDiag) { Toast('진단 정보를 읽을 수 없어요'); return; }
+    var d = window.CoaDiag();
+    var txt = '포인터 ' + (d.pointer ? 'O' : 'X') + ' · 터치 ' + (d.touch ? 'O' : 'X') +
+      ' · 보드 ' + (d.boardRect ? d.boardRect.w + 'px' : '-') + ' · 오류 ' + (d.errors ? d.errors.length : 0) + '건';
+    Toast(txt, 3600);
+    try {
+      var json = JSON.stringify(d);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(json);
+      if (window.console && console.log) console.log('[CoaDiag]', json);
+    } catch (e) { /* 클립보드가 막힌 브라우저는 콘솔로만 */ }
   }
 
   function syncAdmin() {
@@ -490,6 +508,7 @@
         syncAdmin();
       },
       adminPinChangeBtn: openPinChange,
+      adminDiagBtn: showDiag,
       limitQuizBtn: function () { hideSheet('limitSheet'); if (window.Quiz) Quiz.open(); },
       limitAdminBtn: function () { hideSheet('limitSheet'); openAdmin(); },
       quizDoneBtn: function () { if (window.Quiz) Quiz.close(); refresh(); }
@@ -540,12 +559,22 @@
       if (e.key === 'Escape') closeAllSheets();
     });
 
-    // 첫 터치에 오디오 잠금 해제 + 배경음악 시작
-    document.addEventListener('pointerdown', function once() {
-      if (window.Sfx) { Sfx.setMuted(!Store.sfxOn()); Sfx.unlock(); }
-      if (window.Bgm) Bgm.setEnabled(Store.bgmOn());
-      document.removeEventListener('pointerdown', once);
-    });
+    // 첫 터치에 오디오 잠금 해제 + 배경음악 시작 (포인터가 없는 브라우저는 터치로)
+    var unlocked = false;
+    function unlockOnce() {
+      if (unlocked) return;
+      unlocked = true;
+      try {
+        if (window.Sfx) { Sfx.setMuted(!Store.sfxOn()); Sfx.unlock(); }
+        if (window.Bgm) Bgm.setEnabled(Store.bgmOn());
+      } catch (e) { /* 소리는 실패해도 게임은 계속 */ }
+      document.removeEventListener('pointerdown', unlockOnce);
+      document.removeEventListener('touchstart', unlockOnce);
+      document.removeEventListener('mousedown', unlockOnce);
+    }
+    document.addEventListener('pointerdown', unlockOnce);
+    document.addEventListener('touchstart', unlockOnce, { passive: true });
+    document.addEventListener('mousedown', unlockOnce);
 
     window.addEventListener('coa:state-updated', function () { refresh(); });
     window.addEventListener('coa:stats-updated', function () { if (adminUnlocked && window.Report) Report.render(); });
@@ -563,16 +592,29 @@
   }
 
   /* ---------------- 부트 ---------------- */
+  function safe(label, fn) {
+    try { fn(); } catch (e) {
+      if (window.console && console.warn) console.warn('[boot] ' + label, e);
+      if (window.CoaDiagNote) window.CoaDiagNote('boot:' + label, (e && e.message) || e);
+    }
+  }
+
   function boot() {
-    if (window.Sfx) Sfx.setMuted(!Store.sfxOn());
-    if (window.Bgm) Bgm.enabled = Store.bgmOn();
-    updateSoundBtns();
-    if (window.Royal) Royal.init();
-    if (window.Quiz) Quiz.init();
-    if (window.Report) Report.init();
-    wire();
-    renderPlayers();
-    refresh();
+    safe('sound', function () {
+      if (window.Sfx) Sfx.setMuted(!Store.sfxOn());
+      if (window.Bgm) Bgm.enabled = Store.bgmOn();
+      updateSoundBtns();
+    });
+    safe('royal', function () { if (window.Royal) Royal.init(); });
+    safe('quiz', function () { if (window.Quiz) Quiz.init(); });
+    safe('report', function () { if (window.Report) Report.init(); });
+    safe('wire', wire);
+    safe('players', renderPlayers);
+    safe('refresh', refresh);
+    // 게임 스크립트가 통째로 실패한 경우 — 조용히 멈추지 않고 알려 준다
+    if (!window.Royal && window.CoaFatal) {
+      window.CoaFatal('게임을 불러오지 못했어요 · 브라우저를 업데이트하거나 다시 열어 주세요');
+    }
   }
 
   window.App = App;
