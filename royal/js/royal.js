@@ -419,15 +419,133 @@
     return 'translate3d(' + (c * 100) + '%,' + (r * 100) + '%,0)';
   }
 
-  function place(g, r, c, dur, ease) {
-    if (dur === 0) {
-      g.el.style.transition = 'none';
-      g.el.style.transform = posOf(r, c);
-      void g.el.offsetWidth;
-    } else {
-      g.el.style.transition = 'transform ' + (dur || 190) + 'ms ' + (ease || EASE_OUT);
-      g.el.style.transform = posOf(r, c);
+  /* ---------- 모션 엔진 ----------
+     보석의 모든 이동(스왑·낙하·스냅백)을 하나의 requestAnimationFrame 루프에서
+     프레임 보간한다. CSS transition 을 섞지 않으므로 화면과 논리 위치가 어긋나
+     '순간이동'하거나 단계 사이에서 멈칫하지 않는다.
+     · dt 는 48ms 로 잘라 백그라운드 복귀·일시적 렉 뒤에도 튀지 않게
+     · 프레임마다 각 보석의 transform 을 한 번만 기록 → 보드 전체 리렌더 없음
+     · offsetWidth 읽기(강제 리플로우) 없이 이어 붙인다 */
+  var EASE_FN = {
+    outCubic: function (t) { return 1 - Math.pow(1 - t, 3); },
+    inOutCubic: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
+    backOut: function (t) { var c1 = 1.24, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+    quadIn: function (t) { return t * t; },
+    linear: function (t) { return t; }
+  };
+  var EASE_ALIAS = {
+    'cubic-bezier(0.645, 0.045, 0.355, 1)': 'inOutCubic',
+    'cubic-bezier(0.215, 0.61, 0.355, 1)': 'outCubic',
+    'cubic-bezier(0.22, 1, 0.36, 1)': 'outCubic',
+    'cubic-bezier(0.34, 1.28, 0.5, 1)': 'backOut',
+    'cubic-bezier(0.45, 0, 0.88, 0.55)': 'quadIn'
+  };
+  var motions = [];          // { node, t, dur, step(p), done() }
+  var motionRaf = 0;
+  var motionPrev = 0;
+
+  function easeFn(ease) {
+    if (typeof ease === 'function') return ease;
+    return EASE_FN[EASE_ALIAS[ease] || ease] || EASE_FN.outCubic;
+  }
+
+  function pct(v) { return Math.round(v * 10000) / 100; }
+
+  function writeT(node, x, y, sx, sy) {
+    node.style.transform = (sx === 1 && sy === 1)
+      ? 'translate3d(' + pct(x) + '%,' + pct(y) + '%,0)'
+      : 'translate3d(' + pct(x) + '%,' + pct(y) + '%,0) scale(' + (Math.round(sx * 1000) / 1000) + ',' + (Math.round(sy * 1000) / 1000) + ')';
+  }
+
+  /** 지금 화면에 보이는 위치(칸 단위) — 우리가 쓴 인라인 transform 을 그대로 읽는다 */
+  function visualOf(node) {
+    var tr = node.style.transform || '';
+    var m = /translate3d\(\s*(-?[\d.]+)%\s*,\s*(-?[\d.]+)%/.exec(tr);
+    var s = /scale\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/.exec(tr);
+    return {
+      x: m ? parseFloat(m[1]) / 100 : 0,
+      y: m ? parseFloat(m[2]) / 100 : 0,
+      sx: s ? parseFloat(s[1]) : 1,
+      sy: s ? parseFloat(s[2]) : 1
+    };
+  }
+
+  function cancelMotion(node) {
+    for (var i = 0; i < motions.length; i++) {
+      if (motions[i].node === node) {
+        var mo = motions.splice(i, 1)[0];
+        if (mo.done) mo.done();
+        return;
+      }
     }
+  }
+
+  /** 진행 중인 모션을 모두 버린다 (복구용 — 기다리던 체인은 그대로 멈춘다) */
+  function clearMotions() {
+    motions = [];
+    if (motionRaf) { try { cancelAnimationFrame(motionRaf); } catch (err) { /* noop */ } }
+    motionRaf = 0;
+    motionPrev = 0;
+  }
+
+  function motionKick() {
+    if (motionRaf) return;
+    motionPrev = 0;
+    motionRaf = requestAnimationFrame(motionFrame);
+  }
+
+  function motionFrame(now) {
+    var dt = motionPrev ? (now - motionPrev) : 16.7;
+    motionPrev = now;
+    if (!(dt > 0)) dt = 16.7;
+    dt = Math.min(dt, 48);                  // 끊긴 뒤에도 순간이동하지 않게
+    var alive = [], i, mo, p;
+    for (i = 0; i < motions.length; i++) {
+      mo = motions[i];
+      mo.t += dt;
+      p = mo.dur > 0 ? Math.min(1, mo.t / mo.dur) : 1;
+      mo.step(p);
+      if (p < 1) alive.push(mo);
+      else if (mo.done) mo.done();
+    }
+    motions = alive;
+    if (alive.length) {
+      motionRaf = requestAnimationFrame(motionFrame);
+    } else {
+      motionRaf = 0;
+      motionPrev = 0;
+    }
+  }
+
+  function pushMotion(node, dur, step, done) {
+    motions.push({ node: node, t: 0, dur: dur, step: step, done: done });
+    motionKick();
+  }
+
+  /** 보석을 (r,c) 칸으로 부드럽게 옮긴다 — dur 0 이면 즉시 (리플로우 없음) */
+  function place(g, r, c, dur, ease) {
+    var node = g.el;
+    cancelMotion(node);
+    var from = visualOf(node);
+    if (!dur) {
+      writeT(node, c, r, 1, 1);
+      return Promise.resolve();
+    }
+    var fn = easeFn(ease);
+    var sx0 = from.sx, sy0 = from.sy;
+    return new Promise(function (res) {
+      pushMotion(node, dur, function (p) {
+        var e = fn(p);
+        writeT(node,
+          from.x + (c - from.x) * e,
+          from.y + (r - from.y) * e,
+          1 + (sx0 - 1) * (1 - e),
+          1 + (sy0 - 1) * (1 - e));
+      }, function () {
+        writeT(node, c, r, 1, 1);
+        res();
+      });
+    });
   }
 
   function cellPx() {
@@ -446,7 +564,7 @@
     el.board.style.height = size + 'px';
   }
 
-  /** 중력 낙하 — 가속 + 착지 스쿼시(살짝 눌렸다 복원) */
+  /** 중력 낙하 — 가속 + 착지 스쿼시(살짝 눌렸다 복원), 한 프레임도 튀지 않게 */
   function fallDur(dist) {
     return Math.max(165, Math.min(460, 130 + Math.sqrt(Math.max(1, dist)) * 88));
   }
@@ -455,38 +573,37 @@
     var span = toRow - fromRow;
     if (!span) return Promise.resolve();
     dur = dur || fallDur(Math.abs(span));
+    var node = g.el;
+    cancelMotion(node);
+    var v = visualOf(node);                // 드래그·이전 모션 위치에서 이어서 떨어진다
+    var x0 = v.x, y0 = v.y;
+    var x1 = c, y1 = toRow;
+    var settle = 150;                      // 착지 쿠션(눌렸다 복원)
     return new Promise(function (res) {
-      var t0 = performance.now();
-      var settle = 175;
-      g.el.style.transition = 'none';
-      function frame(now) {
-        var e = now - t0;
-        var y, sx = 1, sy = 1;
-        if (e < dur) {
-          var t = e / dur;
-          var k = t * t;                        // 등가속도 낙하
-          y = fromRow + span * k;
-          if (t > 0.78) {                       // 떨어지는 동안 살짝 늘어남
-            var s = (t - 0.78) / 0.22;
+      pushMotion(node, dur + settle, function (p) {
+        var t = p * (dur + settle);
+        var x, y, sx = 1, sy = 1;
+        if (t < dur) {
+          var k = t / dur;
+          x = x0 + (x1 - x0) * k;
+          y = y0 + (y1 - y0) * k * k;      // 등가속도 낙하
+          if (k > 0.78) {                  // 떨어지는 동안 살짝 늘어남
+            var s = (k - 0.78) / 0.22;
             sy = 1 + 0.075 * s * s;
             sx = 1 - 0.045 * s * s;
           }
         } else {
-          var st = Math.min(1, (e - dur) / settle);
-          y = toRow;
+          var st = Math.min(1, (t - dur) / settle);
+          x = x1; y = y1;
           var press = Math.sin(st * Math.PI);   // 착지 → 눌림 → 복원
           sy = 1 - 0.10 * press;
           sx = 1 + 0.085 * press;
-          if (st >= 1) {
-            g.el.style.transform = posOf(toRow, c);
-            res();
-            return;
-          }
         }
-        g.el.style.transform = 'translate3d(' + (c * 100) + '%,' + (y * 100) + '%,0) scale(' + sx + ',' + sy + ')';
-        requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
+        writeT(node, x, y, sx, sy);
+      }, function () {
+        writeT(node, x1, y1, 1, 1);
+        res();
+      });
     });
   }
 
@@ -1450,17 +1567,7 @@
     }
     if (!jobs.length) return Promise.resolve();
 
-    // 한 번에 너무 많이 떨어질 때는 가벼운 CSS 전환으로 (저사양 폰 프레임 유지)
-    if (jobs.length > 22) {
-      var maxDur = 0;
-      jobs.forEach(function (j) {
-        var dur = fallDur(Math.abs(j.to - j.from));
-        maxDur = Math.max(maxDur, dur);
-        place(j.g, j.to, j.c, dur, 'cubic-bezier(0.45, 0, 0.88, 0.55)');
-      });
-      return wait(maxDur + 90);
-    }
-
+    // 모든 낙하를 하나의 모션 루프에서 처리 (CSS 전환·강제 리플로우 없음)
     var anims = jobs.map(function (j) {
       var dist = Math.abs(j.to - j.from);
       var dur = fallDur(dist) * (j.g.type === 'egg' ? 0.9 : 1);
@@ -1487,6 +1594,12 @@
       var created = 0;
       groups.forEach(function (grp) {
         var pos = grp.special ? specialPosFor(grp) : null;
+        // 이미 특수 블록이 서 있는 칸은 '새 특수 자리'로 쓰지 않는다.
+        // (스와이프로 옮긴 특수 블록이 매치에 묻혀 사라지지 않고 도착 칸에서 터지게)
+        if (pos) {
+          var at = grid[pos.r] && grid[pos.r][pos.c];
+          if (at && specOf(at)) pos = null;
+        }
         grp.cells.forEach(function (p) {
           if (pos && p.r === pos.r && p.c === pos.c) return;
           set[keyOf(p.r, p.c)] = p;
@@ -1545,7 +1658,7 @@
         popText(k.r, k.c, SPECIAL_POP[k.special] || '특수!', 'is-special');
       });
 
-      await wait(keep.length ? 170 : 0);
+      await wait(keep.length ? 120 : 0);
       G.stage = 'refill-' + cascade;
       await refill();
       await settleEggs();
@@ -1591,17 +1704,19 @@
       g.el.classList.add('is-swapping');
       setTimeout(function () { g.el.classList.remove('is-swapping'); }, SWAP_MS + 60);
     });
-    place(a, r2, c2, SWAP_MS, EASE_SWAP);
-    place(b, r1, c1, SWAP_MS, EASE_SWAP);
     if (window.Sfx) Sfx.swipe();
     G.stage = 'swap-anim';
-    await wait(SWAP_MS + 10);
+    // 두 보석이 실제로 도착할 때까지 기다린다 (고정 대기 → 화면과 논리가 어긋나지 않게)
+    await Promise.all([
+      place(a, r2, c2, SWAP_MS, EASE_SWAP),
+      place(b, r1, c1, SWAP_MS, EASE_SWAP)
+    ]);
     if (myGen !== gen) return;
     G.stage = 'swap-done';
 
     var sa = specOf(a), sb = specOf(b);
-    var aPos = { r: r2, c: c2 };
-    var bPos = { r: r1, c: c1 };
+    var aPos = { r: r2, c: c2 };          // 스왑 뒤 a 가 도착한 칸
+    var bPos = { r: r1, c: c1 };          // 스왑 뒤 b 가 도착한 칸
 
     // ---- 특수 블록 조합 ----
     if (sa || sb) {
@@ -1622,7 +1737,7 @@
         await clearCells(comboSet.set, { mult: 1, bonus: comboSet.bonus || 0 });
         if (myGen !== gen) return;
         G.stage = 'combo-cleared';
-        await wait(130);
+        await wait(90);
         await refill();
         await settleEggs();
         if (myGen !== gen) return;
@@ -1636,16 +1751,30 @@
       }
     }
 
+    // ---- 특수 블록을 다른 블록 쪽으로 스와이프: 매치가 안 생겨도 '도착한 칸'에서 발동 ----
+    if ((sa || sb) && !findGroups().length) {
+      G.movesLeft--;
+      updateHud();
+      var spot = sa ? aPos : bPos;
+      G.stage = 'swap-fire';
+      await dischargeSpecial(spot.r, spot.c, { bonus: 90 });
+      if (myGen !== gen) return;
+      G.stage = 'swap-fired';
+      await afterMove();
+      return;
+    }
+
     // ---- 일반 매치 ----
     if (!findGroups().length) {
       // 되돌리기 — 부드러운 스냅백
       grid[r1][c1] = a;
       grid[r2][c2] = b;
-      place(a, r1, c1, 215, EASE_BACK);
-      place(b, r2, c2, 215, EASE_BACK);
       if (window.Sfx) Sfx.wrong();
       shakeSwap(r1, c1, r2, c2);
-      await wait(230);
+      await Promise.all([
+        place(a, r1, c1, 215, EASE_BACK),
+        place(b, r2, c2, 215, EASE_BACK)
+      ]);
       G.lastSwap = null;
       G.busy = false;
       scheduleHint();
@@ -1806,7 +1935,7 @@
     G.lastSwap = null;
     G.stage = 'after-move';
     var myGen = gen;
-    await wait(140);
+    await wait(100);
     if (myGen !== gen) return;
     updateGoals();
     topUpMission();
@@ -2127,12 +2256,12 @@
     G.stage = 'recovered:' + reason;
     drag = null;
     stopHint();
+    clearMotions();
     for (var r = 0; r < ROWS; r++) {
       for (var c = 0; c < COLS; c++) {
         var g = grid[r] && grid[r][c];
         if (!g || !g.el) continue;
-        g.el.style.transition = 'none';
-        g.el.style.transform = posOf(r, c);
+        writeT(g.el, c, r, 1, 1);
         g.el.classList.remove('is-clearing', 'is-swapping');
         g.el.classList.remove('is-selected');
       }
@@ -2388,7 +2517,7 @@
     if (window.Sfx) Sfx.tap();
   }
 
-  /** 특수 블록 단독 탭 — 스왑 없이 그 자리에서 곀 바로 터뜨린다 (이동 1회) */
+  /** 특수 블록 단독 탭 — 스왑 없이 그 자리에서 바로 터뜨린다 (이동 1회) */
   async function tapSpecial(r, c) {
     if (G.busy || G.phase !== 'playing') return;
     var g = grid[r] && grid[r][c];
@@ -2400,10 +2529,27 @@
     G.lastSwap = null;
     stopHint();
     deselect();
-    G.stage = 'tap-' + sp;
     G.movesLeft--;
     updateHud();
 
+    await dischargeSpecial(r, c, { bonus: 160 });
+    if (myGen !== gen) return;
+    await afterMove();
+  }
+
+  /**
+   * (r,c) 칸에 있는 특수 블록을 그 자리에서 발동한다.
+   * 탭 발동과 '스와이프로 옮긴 뒤 도착한 칸 발동'이 같은 경로를 쓰므로
+   * 폭발 무대 좌표가 출발 칸으로 되돌아가는 일이 없다.
+   */
+  async function dischargeSpecial(r, c, opts) {
+    opts = opts || {};
+    var myGen = gen;
+    var g = grid[r] && grid[r][c];
+    var sp = specOf(g);
+    if (!sp) return;
+
+    G.stage = 'tap-' + sp;
     var set = {};
     var trig = {};
     set[keyOf(r, c)] = { r: r, c: c };
@@ -2435,16 +2581,14 @@
 
     G.stage = 'tap-clear';
     expandSpecials(set, trig);
-    await clearCells(set, { mult: 1, bonus: 160 });
+    await clearCells(set, { mult: 1, bonus: opts.bonus == null ? 160 : opts.bonus });
     if (myGen !== gen) return;
-    await wait(70);
+    await wait(60);
     await refill();
     await settleEggs();
     if (myGen !== gen) return;
     G.stage = 'tap-cascade';
     await resolveCascades(2);
-    if (myGen !== gen) return;
-    await afterMove();
   }
 
   /* ============================================================
