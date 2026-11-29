@@ -87,11 +87,10 @@ function headMarkup(t){
     front += `<path d="M -44 2 Q 0 -22 44 2 Q 20 -2 0 4 Q -20 -2 -44 2 Z" fill="#FFFFFF" opacity=".9"/>`;
   }
   if (s.stripes){
-    front += `<g stroke="${shade(s.fur,-52)}" stroke-width="5.5" stroke-linecap="round" fill="none" opacity=".9">
-      <path d="M -40 -8 q 9 5 5 15"/><path d="M -36 6 q 8 4 5 12"/>
-      <path d="M 40 -8 q -9 5 -5 15"/><path d="M 36 6 q -8 4 -5 12"/>
-      <path d="M -26 -24 q 6 7 2 12"/><path d="M 26 -24 q -6 7 -2 12"/>
-      <path d="M -21 10 q 7 4 5 11"/><path d="M 21 10 q -7 4 -5 11"/></g>`;
+    front += `<g stroke="${shade(s.fur,-52)}" stroke-width="4.6" stroke-linecap="round" fill="none" opacity=".92">
+      <path d="M -45 -6 q 10 2 16 4"/><path d="M -45 3 q 10 2 16 4"/><path d="M -45 12 q 10 2 16 4"/>
+      <path d="M 45 -6 q -10 2 -16 4"/><path d="M 45 3 q -10 2 -16 4"/><path d="M 45 12 q -10 2 -16 4"/>
+      <path d="M -12 -22 q 6 6 3 12"/><path d="M 12 -22 q -6 6 -3 12"/></g>`;
   }
   if (s.owlEyes){
     front += `<circle cx="-19" cy="${eyeY}" r="18" fill="#FFF8EC" stroke="${shade(fur,-14)}" stroke-width="2"/>
@@ -205,7 +204,7 @@ function charSVG(team, opts = {}){
         <circle cx="0" cy="14" r="2" fill="#FFF" opacity=".7"/>
         <circle cx="0" cy="25" r="2" fill="#FFF" opacity=".7"/>
         <text x="0" y="40" text-anchor="middle" font-size="19" font-weight="800" fill="#FFFFFF"
-              font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">${t.short === 'LG' ? '7' : t.short === 'SSG' ? '11' : t.short === 'KIA' ? '9' : t.short === 'HAN' ? '22' : t.short === 'NC' ? '5' : t.short === 'KT' ? '4' : t.short === 'SAM' ? '8' : t.short === 'DOO' ? '25' : t.short === 'LOT' ? '3' : '10'}</text>
+              font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">${(PLAYERS[t.id] && PLAYERS[t.id].batters[0] ? PLAYERS[t.id].batters[0].num : 10)}</text>
         <rect x="-33" y="45" width="66" height="6" rx="3" fill="#1B2330" opacity=".9"/>
       </g>
       <g class="ch-arm-l" transform="translate(66,158)">

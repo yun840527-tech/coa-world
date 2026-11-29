@@ -364,6 +364,7 @@ let danceT0 = performance.now();
 let lastBeat = -1;
 
 function stageHTML(t){
+  const rep = PLAYERS[t.id].batters[0];
   return `<div class="stage" id="danceStage">
     <div class="stage-beams"></div>
     <div class="stage-crowd"></div>
@@ -371,6 +372,7 @@ function stageHTML(t){
     <span class="stage-tag"><i></i>LIVE 응원</span>
     <span class="stage-call">${esc(t.short)}! ${esc(t.short)}!</span>
     <div class="stage-ch" id="stageCh">${charSVG(t)}</div>
+    <span class="stage-player">#${rep.num} · ${esc(rep.pos)}</span>
     <div class="stage-foot">${[0, 1, 2, 3].map(i => `<span class="beat-dot" data-b="${i}"></span>`).join('')}</div>
   </div>`;
 }
