@@ -26,7 +26,7 @@
   function emptyDay() {
     return {
       ry: { plays: 0, best: 0, levels: 0, gems: 0, specials: 0 },
-      quiz: { en: { ask: 0, ok: 0 }, ma: { ask: 0, ok: 0 }, bonus: 0 }
+      quiz: { en: { ask: 0, ok: 0 }, ma: { ask: 0, ok: 0 }, bonus: 0, langs: {} }
     };
   }
   function normalizeDay(raw) {
@@ -41,6 +41,13 @@
         if (Number.isFinite(+raw.quiz[k].ok)) d.quiz[k].ok = +raw.quiz[k].ok;
       }
     });
+    if (raw.quiz && raw.quiz.langs && typeof raw.quiz.langs === 'object') {
+      Object.keys(raw.quiz.langs).forEach(function (code) {
+        var v = raw.quiz.langs[code];
+        if (!v || typeof v !== 'object') return;
+        d.quiz.langs[code] = { ask: +v.ask || 0, ok: +v.ok || 0 };
+      });
+    }
     if (raw.quiz && Number.isFinite(+raw.quiz.bonus)) d.quiz.bonus = +raw.quiz.bonus;
     return d;
   }
@@ -119,15 +126,19 @@
       return mutate(null, function (d) { d.ry.specials += Math.max(0, Math.round(count || 1)); });
     },
 
-    /** kind: 'en' | 'ma' */
+    /** kind: 'en' | 'ma' | 'ja' | 'zh' | 'de' | 'ko' */
     recordQuizAsk: function (kind) {
       return mutate(null, function (d) {
         if (d.quiz[kind]) d.quiz[kind].ask += 1;
+        if (!d.quiz.langs[kind]) d.quiz.langs[kind] = { ask: 0, ok: 0 };
+        d.quiz.langs[kind].ask += 1;
       });
     },
     recordQuizCorrect: function (kind) {
       return mutate(null, function (d) {
         if (d.quiz[kind]) d.quiz[kind].ok += 1;
+        if (!d.quiz.langs[kind]) d.quiz.langs[kind] = { ask: 0, ok: 0 };
+        d.quiz.langs[kind].ok += 1;
       });
     },
     recordQuizBonus: function () {
@@ -139,14 +150,29 @@
       return {
         date: key || dateKey(),
         royal: { plays: d.ry.plays, bestScore: d.ry.best, levels: d.ry.levels, gems: d.ry.gems, specials: d.ry.specials },
-        quiz: {
-          english: { asked: d.quiz.en.ask, correct: d.quiz.en.ok, accuracy: rate(d.quiz.en.ok, d.quiz.en.ask) },
-          math: { asked: d.quiz.ma.ask, correct: d.quiz.ma.ok, accuracy: rate(d.quiz.ma.ok, d.quiz.ma.ask) },
-          asked: d.quiz.en.ask + d.quiz.ma.ask,
-          correct: d.quiz.en.ok + d.quiz.ma.ok,
-          accuracy: rate(d.quiz.en.ok + d.quiz.ma.ok, d.quiz.en.ask + d.quiz.ma.ask),
-          bonuses: d.quiz.bonus
-        }
+        quiz: (function () {
+          var L = d.quiz.langs || {};
+          var coreAsk = (L.en ? L.en.ask : d.quiz.en.ask) + (L.ma ? L.ma.ask : d.quiz.ma.ask);
+          var coreOk = (L.en ? L.en.ok : d.quiz.en.ok) + (L.ma ? L.ma.ok : d.quiz.ma.ok);
+          var otherAsk = 0, otherOk = 0;
+          ['ja', 'zh', 'de', 'ko'].forEach(function (k) {
+            if (!L[k]) return;
+            otherAsk += L[k].ask; otherOk += L[k].ok;
+          });
+          var langs = {};
+          Object.keys(L).forEach(function (k) {
+            langs[k] = { asked: L[k].ask, correct: L[k].ok, accuracy: rate(L[k].ok, L[k].ask) };
+          });
+          return {
+            english: { asked: d.quiz.en.ask, correct: d.quiz.en.ok, accuracy: rate(d.quiz.en.ok, d.quiz.en.ask) },
+            math: { asked: d.quiz.ma.ask, correct: d.quiz.ma.ok, accuracy: rate(d.quiz.ma.ok, d.quiz.ma.ask) },
+            langs: langs,
+            asked: coreAsk + otherAsk,
+            correct: coreOk + otherOk,
+            accuracy: rate(coreOk + otherOk, coreAsk + otherAsk),
+            bonuses: d.quiz.bonus
+          };
+        })()
       };
     },
 

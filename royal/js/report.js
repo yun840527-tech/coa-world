@@ -64,6 +64,7 @@
           '<div class="rep-sub">영어 <b>' + today.quiz.english.correct + '/' + today.quiz.english.asked + '</b>' +
             ' · 수학 <b>' + today.quiz.math.correct + '/' + today.quiz.math.asked + '</b>' +
             ' · 충전 <b>' + today.quiz.bonuses + '회</b></div>' +
+          langNote(today.quiz) +
         '</div>';
     }
 
@@ -110,6 +111,19 @@
     }
     if (elList) elList.classList.toggle('is-collapsed', collapsed);
     if (elToggle) elToggle.textContent = collapsed ? '자세히' : '접기';
+  }
+
+  /** 오늘 푼 외국어(일·중·독·한) — 없으면 아무것도 그리지 않는다 */
+  function langNote(quiz) {
+    var langs = (quiz && quiz.langs) || {};
+    var names = { ja: '🇯🇵 일본어', zh: '🇨🇳 중국어', de: '🇩🇪 독일어', ko: '🇰🇷 한국어' };
+    var parts = [];
+    Object.keys(names).forEach(function (code) {
+      var v = langs[code];
+      if (v && v.asked) parts.push(names[code] + ' <b>' + v.correct + '/' + v.asked + '</b>');
+    });
+    if (!parts.length) return '';
+    return '<div class="rep-sub">오늘 푼 외국어 · ' + parts.join(' · ') + '</div>';
   }
 
   function card(title, main, sub) {

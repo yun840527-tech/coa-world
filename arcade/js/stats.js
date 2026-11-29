@@ -103,6 +103,20 @@
     return ask > 0 ? Math.round((ok / ask) * 1000) / 10 : 0;
   }
 
+  /** 퀴즈 전체 합계 — 영어·수학 + 일본어·중국어·독일어·한국어 (중복 없이) */
+  function quizTotals(d) {
+    var L = (d.quiz && d.quiz.langs) || {};
+    var coreAsk = (L.en ? L.en.ask : d.quiz.en.ask) + (L.ma ? L.ma.ask : d.quiz.ma.ask);
+    var coreOk = (L.en ? L.en.ok : d.quiz.en.ok) + (L.ma ? L.ma.ok : d.quiz.ma.ok);
+    var otherAsk = 0, otherOk = 0;
+    ['ja', 'zh', 'de', 'ko'].forEach(function (k) {
+      if (!L[k]) return;
+      otherAsk += L[k].ask;
+      otherOk += L[k].ok;
+    });
+    return { ask: coreAsk + otherAsk, ok: coreOk + otherOk };
+  }
+
   var api = {
     KEY: KEY,
     VERSION: VERSION,
@@ -181,9 +195,9 @@
             });
             return out;
           })(),
-          asked: d.quiz.en.ask + d.quiz.ma.ask,
-          correct: d.quiz.en.ok + d.quiz.ma.ok,
-          accuracy: rate(d.quiz.en.ok + d.quiz.ma.ok, d.quiz.en.ask + d.quiz.ma.ask),
+          asked: quizTotals(d).ask,
+          correct: quizTotals(d).ok,
+          accuracy: rate(quizTotals(d).ok, quizTotals(d).ask),
           bonuses: d.quiz.bonus
         }
       };
