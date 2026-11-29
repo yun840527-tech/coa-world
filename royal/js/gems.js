@@ -1,7 +1,8 @@
 /* ============================================================
    💎 보석 그림 — 인라인 SVG 스프라이트
    6종(빨강 하트 · 파랑 물방울 · 노랑 별 · 초록 클로버 · 보라 포도 · 주황 오렌지)
-   + 특수 블록(가로/세로 로켓 · TNT 폭탄 · 무지개 구슬)
+   + 특수 블록(가로/세로 로켓 · TNT 폭탄 · 무지개 구슬 · 🚁 프로펠러)
+   + 보물(🥚 황금알)
    ============================================================ */
 (function () {
   'use strict';
@@ -148,6 +149,64 @@
       '<path d="M42 72 Q52 79 62 72" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>' +
       '</symbol>';
 
+    // 🚁 프로펠러 — 보석 위에 얹히는 회전 날개
+    syms += '<symbol id="ovPropeller" viewBox="0 0 100 100">' +
+      '<ellipse cx="50" cy="26" rx="35" ry="16" fill="#fff6cf" opacity=".26"/>' +
+      '<rect x="46.5" y="26" width="7" height="12" rx="3.5" fill="#9a7448"/>' +
+      '<g>' +
+        '<animateTransform attributeName="transform" type="rotate" from="0 50 25" to="360 50 25" dur="0.55s" repeatCount="indefinite"/>' +
+        '<rect x="12" y="20.5" width="76" height="9" rx="4.5" fill="#fffdf2" stroke="#e8b45a" stroke-width="1.6"/>' +
+        '<rect x="45.5" y="-13" width="9" height="76" rx="4.5" fill="#fffdf2" stroke="#e8b45a" stroke-width="1.6"/>' +
+        '<circle cx="50" cy="25" r="7.5" fill="#ffd166" stroke="#d99a25" stroke-width="1.8"/>' +
+        '<circle cx="50" cy="25" r="2.8" fill="#d99a25"/>' +
+      '</g>' +
+      '<path d="M10 10 Q4 18 6 28" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>' +
+      '<path d="M90 10 Q96 18 94 28" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>' +
+      '</symbol>';
+
+    // 🚁 날아가는 프로펠러 (발동 연출용 — 몸통이 큰 헬리콥터)
+    syms += '<symbol id="ovPropellerFly" viewBox="0 0 100 100">' +
+      '<rect x="47" y="24" width="6" height="18" rx="3" fill="#b98d55"/>' +
+      '<g>' +
+        '<animateTransform attributeName="transform" type="rotate" from="0 50 22" to="360 50 22" dur="0.26s" repeatCount="indefinite"/>' +
+        '<rect x="6" y="18" width="88" height="8" rx="4" fill="#fff6d9" stroke="#e8b45a" stroke-width="1.4"/>' +
+        '<rect x="46" y="-22" width="8" height="88" rx="4" fill="#fff6d9" stroke="#e8b45a" stroke-width="1.4"/>' +
+        '<circle cx="50" cy="22" r="7" fill="#ffd166" stroke="#d99a25" stroke-width="1.6"/>' +
+      '</g>' +
+      '<ellipse cx="50" cy="58" rx="21" ry="17" fill="#ffc46b" stroke="#c9781c" stroke-width="3"/>' +
+      '<path d="M66 62 L86 70 L86 62 L70 52 Z" fill="#ffb457" stroke="#c9781c" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<g>' +
+        '<animateTransform attributeName="transform" type="rotate" from="0 88 66" to="360 88 66" dur="0.2s" repeatCount="indefinite"/>' +
+        '<ellipse cx="88" cy="66" rx="2.4" ry="9" fill="#fff6d9"/>' +
+      '</g>' +
+      '<circle cx="43" cy="55" r="4.2" fill="#432a2f"/>' +
+      '<circle cx="57" cy="55" r="4.2" fill="#432a2f"/>' +
+      '<circle cx="41.8" cy="53.6" r="1.4" fill="#fff"/><circle cx="55.8" cy="53.6" r="1.4" fill="#fff"/>' +
+      '<path d="M44 64 Q50 69 56 64" fill="none" stroke="#432a2f" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M30 50 Q24 56 26 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".4"/>' +
+      '</symbol>';
+
+    // 🥚 황금알 보물 — 크림빛 알에 보석 왕관
+    syms += '<symbol id="gemEgg" viewBox="0 0 100 100">' +
+      '<ellipse cx="50" cy="60" rx="28" ry="32" fill="url(#rgEgg)" stroke="#c9a13c" stroke-width="2.6"/>' +
+      '<path d="M24 54 Q50 62 76 54" fill="none" stroke="#f0c95f" stroke-width="3" opacity=".7"/>' +
+      '<path d="M22 70 Q50 78 78 70" fill="none" stroke="#f0c95f" stroke-width="3" opacity=".55"/>' +
+      '<circle cx="32" cy="62" r="2.6" fill="#7fc7f5"/>' +
+      '<circle cx="68" cy="62" r="2.6" fill="#f79ec2"/>' +
+      '<circle cx="50" cy="57" r="3.2" fill="#fff"/>' +
+      '<path d="M27 29 L33 15 L43 25 L50 10 L57 25 L67 15 L73 29 Z" fill="#ffd166" stroke="#c98f1c" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="20" r="3.4" fill="#ff7d9c"/>' +
+      '<circle cx="36" cy="26" r="2.2" fill="#8ecbff"/><circle cx="64" cy="26" r="2.2" fill="#8ecbff"/>' +
+      '<ellipse cx="40" cy="59" rx="3.4" ry="4.4" fill="#5a3a12"/>' +
+      '<ellipse cx="60" cy="59" rx="3.4" ry="4.4" fill="#5a3a12"/>' +
+      '<circle cx="38.9" cy="57.5" r="1.3" fill="#fff"/><circle cx="58.9" cy="57.5" r="1.3" fill="#fff"/>' +
+      '<path d="M44 68 Q50 74 56 68" fill="none" stroke="#5a3a12" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<ellipse cx="30" cy="66" rx="4.2" ry="2.6" fill="#ff9db0" opacity=".5"/>' +
+      '<ellipse cx="70" cy="66" rx="4.2" ry="2.6" fill="#ff9db0" opacity=".5"/>' +
+      '<path d="M34 44 Q30 52 32 60" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" opacity=".75"/>' +
+      '<path d="M74 30 L76.5 35 L82 37 L76.5 39 L74 44 L71.5 39 L66 37 L71.5 35 Z" fill="#fff" opacity=".95"/>' +
+      '</symbol>';
+
     // 반짝임
     syms += '<symbol id="spark" viewBox="0 0 100 100">' +
       '<path d="M50 4 L57 40 L92 50 L57 60 L50 96 L43 60 L8 50 L43 40 Z" fill="#fff8c9"/>' +
@@ -164,12 +223,18 @@
         '<stop offset="0" stop-color="#ffffff" stop-opacity=".75"/>' +
         '<stop offset="0.6" stop-color="#ffffff" stop-opacity="0"/>' +
       '</radialGradient>' +
+      '<linearGradient id="rgEgg" x1="0.2" y1="0" x2="0.8" y2="1">' +
+        '<stop offset="0" stop-color="#fffdf2"/>' +
+        '<stop offset="0.42" stop-color="#fff3c9"/>' +
+        '<stop offset="0.8" stop-color="#ffd977"/>' +
+        '<stop offset="1" stop-color="#e2ab3a"/>' +
+      '</linearGradient>' +
       '</defs>' + syms + '</svg>';
   }
 
   /** 보석 하나의 SVG 마크업 */
   function art(type, special) {
-    var ref = (type === 'rainbow') ? 'gemRainbow' : ('gem' + type);
+    var ref = (type === 'rainbow') ? 'gemRainbow' : (type === 'egg' ? 'gemEgg' : ('gem' + type));
     var svg = '<svg class="gem-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
       '<use href="#' + ref + '"></use>';
     if (special === 'rocketH') {
@@ -178,8 +243,23 @@
       svg += '<use href="#ovRocket" transform="translate(50 50) rotate(90) scale(1.06) translate(-50 -50)"></use>';
     } else if (special === 'bomb') {
       svg += '<use href="#ovBomb" transform="translate(50 52) scale(1.14) translate(-50 -52)"></use>';
+    } else if (special === 'propeller') {
+      svg += '<use href="#ovPropeller" transform="translate(50 50) scale(1.02) translate(-50 -50)"></use>';
     }
     return svg + '</svg>';
+  }
+
+  /** 프로펠러가 날아갈 때 쓰는 몸체 (필요하면 로켓·폭탄을 안고 간다) */
+  function flyer(carry) {
+    var s = '<svg class="fly-svg" viewBox="0 0 100 100" aria-hidden="true"><use href="#ovPropellerFly"></use>';
+    if (carry === 'bomb') {
+      s += '<use href="#ovBomb" transform="translate(50 78) scale(.52) translate(-50 -78)"></use>';
+    } else if (carry === 'rocketH') {
+      s += '<use href="#ovRocket" transform="translate(50 78) scale(.52) translate(-50 -78)"></use>';
+    } else if (carry === 'rocketV') {
+      s += '<use href="#ovRocket" transform="translate(50 78) rotate(90) scale(.52) translate(-50 -78)"></use>';
+    }
+    return s + '</svg>';
   }
 
   function install() {
@@ -192,13 +272,16 @@
   window.Gems = {
     COLORS: COLORS,
     art: art,
+    flyer: flyer,
     install: install,
     /** 목표 칩 등에 쓰는 작은 아이콘 */
     icon: function (type) {
       return '<span class="gem-ico">' + art(type) + '</span>';
     },
     name: function (type) {
-      return (type === 'rainbow') ? '무지개' : (COLORS[type] ? COLORS[type].name : '보석');
+      if (type === 'rainbow') return '무지개';
+      if (type === 'egg') return '황금알';
+      return COLORS[type] ? COLORS[type].name : '보석';
     }
   };
 })();

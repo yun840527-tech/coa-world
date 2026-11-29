@@ -69,6 +69,8 @@
     <div class="board-wrap">
       <div class="ry-board" id="ryBoard" role="application" aria-label="코아 킹덤 8×8 보드">
         <div class="ry-cells" id="ryCells" aria-hidden="true"></div>
+        <div class="ry-ice" id="ryIce" aria-hidden="true"></div>
+        <div class="ry-blocks" id="ryBlocks" aria-hidden="true"></div>
         <div class="ry-gems" id="ryGems"></div>
         <div class="ry-fx" id="ryFx" aria-hidden="true"></div>
         <div class="combo-badge" id="ryCombo" hidden aria-hidden="true">x2</div>
@@ -77,8 +79,10 @@
       <div class="tip-strip" aria-hidden="true">
         <span class="tip"><i>🚀</i>4개 일렬</span>
         <span class="tip"><i>💣</i>L·T 모양</span>
+        <span class="tip"><i>🚁</i>2×2 네모</span>
         <span class="tip"><i>🌈</i>5개 일렬</span>
         <span class="tip"><i>✨</i>특수+특수</span>
+        <span class="tip"><i>📦</i>상자·❄️얼음</span>
       </div>
 
       <!-- ======== 시작 화면 ======== -->
@@ -86,12 +90,12 @@
         <div class="ov-card">
           <div class="ov-emoji" aria-hidden="true">👑</div>
           <h2>코아 킹덤</h2>
-          <p class="ov-desc">같은 보석 3개를 나란히!<br />네 개·다섯 개를 모으면 특수 블록이 생겨요.</p>
+          <p class="ov-desc">같은 보석 3개를 나란히!<br />2×2 네모는 🚁 프로펠러가 돼요.<br />미션: ❄️얼음 · 📦상자 · 🥚황금알</p>
           <ul class="legend">
-            <li><span class="lg-ico" aria-hidden="true">🚀</span><b>4개</b> 일렬 → 로켓</li>
-            <li><span class="lg-ico" aria-hidden="true">💣</span><b>L·T</b> 모양 → 폭탄</li>
-            <li><span class="lg-ico" aria-hidden="true">🌈</span><b>5개</b> 일렬 → 무지개</li>
-            <li><span class="lg-ico" aria-hidden="true">✨</span><b>특수+특수</b> → 콤보</li>
+            <li><span class="lg-ico" aria-hidden="true">🚀</span><b>4개</b> → 로켓</li>
+            <li><span class="lg-ico" aria-hidden="true">💣</span><b>L·T</b> → 폭탄</li>
+            <li><span class="lg-ico" aria-hidden="true">🚁</span><b>2×2</b> → 프로펠러</li>
+            <li><span class="lg-ico" aria-hidden="true">🌈</span><b>5개</b> → 무지개</li>
           </ul>
           <div class="player-pick">
             <span class="player-pick-label">누가 놀까요?</span>

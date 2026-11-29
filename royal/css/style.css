@@ -206,6 +206,7 @@ b { font-family: var(--font-cute); font-weight: 400; }
 .goal-chip b span { font-size: 10.5px; color: var(--ink-faint); }
 .goal-chip .gem-ico { width: 21px; height: 21px; display: block; position: relative; }
 .goal-chip .gem-ico .gem-svg { left: 0; top: 0; width: 100%; height: 100%; }
+.goal-chip .m-ico { font-size: 16px; line-height: 1; display: block; width: 20px; text-align: center; }
 .goal-chip .star-ico { font-size: 14px; line-height: 1; padding-left: 3px; }
 .goal-chip.is-done {
   background: #e9faf0;
@@ -264,10 +265,10 @@ b { font-family: var(--font-cute); font-weight: 400; }
   flex: none;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 4px 6px;
   width: 100%;
-  max-width: 330px;
-  padding: 11px 12px;
+  max-width: 340px;
+  padding: 9px 12px;
   border-radius: 18px;
   background: rgba(255, 255, 255, .66);
   box-shadow: inset 0 0 0 1px rgba(238, 214, 200, .85);
@@ -275,12 +276,15 @@ b { font-family: var(--font-cute); font-weight: 400; }
 .tip-strip .tip {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
+  gap: 5px;
+  font-size: 11px;
   color: var(--ink-soft);
   white-space: nowrap;
 }
-.tip-strip .tip i { font-style: normal; font-size: 16px; line-height: 1; }
+.tip-strip .tip i { font-style: normal; font-size: 14px; line-height: 1; }
+@media (max-height: 720px) {
+  .tip-strip { display: none; }
+}
 
 .ry-board {
   position: relative;
@@ -322,6 +326,83 @@ b { font-family: var(--font-cute); font-weight: 400; }
 }
 .ry-cells .cell.alt { background: rgba(255, 246, 236, .72); }
 
+/* ---------- 장애물 층 (얼음 · 나무 상자) ---------- */
+.ry-ice, .ry-blocks {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  pointer-events: none;
+}
+.ry-ice { z-index: 1; }
+.ry-blocks { z-index: 2; }
+.ry-gems { z-index: 3; }
+.ry-fx { z-index: 5; }
+.ry-ice i, .ry-blocks i { display: block; border-radius: 9px; opacity: 0; }
+.ry-ice i.is-on {
+  opacity: 1;
+  position: relative;
+  background:
+    linear-gradient(150deg, rgba(255,255,255,.95), rgba(214,240,255,.88) 42%, rgba(166,216,255,.8)),
+    linear-gradient(180deg, #eaf8ff, #cfeaff);
+  box-shadow: inset 0 0 0 2.5px rgba(255,255,255,.95), inset 0 -5px 9px rgba(110,175,235,.5), 0 1px 4px rgba(110,175,235,.35);
+  animation: iceIn .32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ry-ice i.is-on::before {
+  content: '❄';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: rgba(58, 140, 214, .62);
+  text-shadow: 0 1px 0 #fff, 0 0 6px rgba(255,255,255,.9);
+}
+.ry-ice i.is-on::after {
+  content: '';
+  position: absolute;
+  left: 18%; top: 14%;
+  width: 34%; height: 16%;
+  border-radius: 999px;
+  background: rgba(255,255,255,.95);
+  transform: rotate(-18deg);
+}
+.ry-ice i.is-breaking { animation: iceBreak .32s ease-out forwards; }
+@keyframes iceIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes iceBreak {
+  0% { opacity: 1; transform: none; filter: brightness(1.6); }
+  40% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0; transform: scale(.72); }
+}
+.ry-blocks i.is-on {
+  opacity: 1;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #e8b878, #cf9560 55%, #b87c47);
+  box-shadow: inset 0 0 0 2.5px #a56a36, inset 0 3px 0 rgba(255,255,255,.42), inset 0 -4px 0 rgba(120,70,20,.28), 0 2px 5px rgba(150, 100, 50, .3);
+  animation: crateIn .32s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+.ry-blocks i.is-on::before, .ry-blocks i.is-on::after {
+  content: '';
+  position: absolute;
+  left: 8%; right: 8%;
+  height: 2px;
+  border-radius: 2px;
+  background: #9c6330;
+  opacity: .75;
+}
+.ry-blocks i.is-on::before { top: 34%; }
+.ry-blocks i.is-on::after { bottom: 34%; }
+.ry-blocks i.is-breaking { animation: crateBreak .36s ease-out forwards; }
+@keyframes crateIn { from { opacity: 0; transform: scale(.55) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes crateBreak {
+  0% { opacity: 1; transform: none; }
+  35% { opacity: 1; transform: scale(1.14) rotate(4deg); filter: brightness(1.5); }
+  100% { opacity: 0; transform: scale(.5) rotate(-14deg) translateY(10px); }
+}
+
 .ry-gems { position: absolute; inset: 3px; }
 .ry-fx { position: absolute; inset: 3px; pointer-events: none; overflow: hidden; }
 
@@ -332,6 +413,7 @@ b { font-family: var(--font-cute); font-weight: 400; }
   height: 12.5%;
   will-change: transform;
   transform: translate3d(0, 0, 0);
+  z-index: 3;
 }
 .gem-svg {
   position: absolute;
@@ -340,7 +422,14 @@ b { font-family: var(--font-cute); font-weight: 400; }
   width: 90%;
   height: 90%;
   overflow: visible;
-  transition: transform .14s ease, filter .18s ease;
+  transition: transform .16s cubic-bezier(0.22, 1, 0.36, 1), filter .2s ease;
+  transform-origin: 50% 50%;
+}
+.gem[data-type="egg"] { z-index: 4; }
+.gem[data-type="egg"]:not(.is-clearing):not(.is-wrong) .gem-svg { animation: eggBob 2.2s ease-in-out infinite; }
+@keyframes eggBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-4%) rotate(2deg); }
 }
 .gem.is-special .gem-svg { filter: drop-shadow(0 0 6px rgba(255, 214, 120, .95)); }
 .gem.is-selected .gem-svg {
@@ -352,27 +441,27 @@ b { font-family: var(--font-cute); font-weight: 400; }
   0%, 100% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 3px rgba(255, 240, 150, .8)); }
   50% { transform: scale(1.12) rotate(3deg); filter: drop-shadow(0 0 12px rgba(255, 230, 120, 1)); }
 }
-.gem.is-clearing .gem-svg { animation: gemPop .19s ease-out forwards; }
+.gem.is-clearing .gem-svg { animation: gemPop .22s cubic-bezier(0.3, 0, 0.4, 1) forwards; }
 @keyframes gemPop {
   0% { transform: scale(1); opacity: 1; }
-  40% { transform: scale(1.22); opacity: 1; filter: brightness(1.6); }
-  100% { transform: scale(.2) rotate(12deg); opacity: 0; }
+  38% { transform: scale(1.26); opacity: 1; filter: brightness(1.7); }
+  100% { transform: scale(.16) rotate(14deg); opacity: 0; }
 }
-.gem.is-wrong .gem-svg { animation: gemWrong .36s ease; }
+.gem.is-wrong .gem-svg { animation: gemWrong .4s cubic-bezier(.36,.07,.19,.97); }
 @keyframes gemWrong {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px) rotate(-6deg); } 75% { transform: translateX(4px) rotate(6deg); }
+  0%, 100% { transform: translateX(0) rotate(0); }
+  22% { transform: translateX(-4px) rotate(-5deg); } 55% { transform: translateX(4px) rotate(5deg); } 80% { transform: translateX(-1px) rotate(-1deg); }
 }
-.gem.is-born .gem-svg { animation: gemBorn .42s cubic-bezier(.2,1.4,.4,1); }
+.gem.is-born .gem-svg { animation: gemBorn .46s cubic-bezier(.2,1.45,.4,1); }
 @keyframes gemBorn {
   0% { transform: scale(.3) rotate(-30deg); opacity: .2; }
-  60% { transform: scale(1.25) rotate(8deg); opacity: 1; }
+  60% { transform: scale(1.24) rotate(8deg); opacity: 1; }
   100% { transform: scale(1) rotate(0); }
 }
-.gem.is-spin .gem-svg { animation: gemSpin .45s ease; }
+.gem.is-spin .gem-svg { animation: gemSpin .5s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes gemSpin {
   0% { transform: rotate(0) scale(1); }
-  50% { transform: rotate(180deg) scale(.7); }
+  50% { transform: rotate(180deg) scale(.72); }
   100% { transform: rotate(360deg) scale(1); }
 }
 
@@ -422,11 +511,79 @@ b { font-family: var(--font-cute); font-weight: 400; }
   filter: drop-shadow(0 4px 8px rgba(200, 120, 60, .4));
 }
 .ry-rocket svg { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; }
-.ry-rocket.is-h { animation: rocketH .32s linear forwards; }
-.ry-rocket.is-v { animation: rocketV .32s linear forwards; }
+.ry-rocket.is-h { animation: rocketH .38s cubic-bezier(.4,0,.8,.4) forwards; }
+.ry-rocket.is-v { animation: rocketV .38s cubic-bezier(.4,0,.8,.4) forwards; }
 .ry-rocket.is-v svg { transform: rotate(90deg); }
 @keyframes rocketH { from { transform: translateX(0); } to { transform: translateX(860%); } }
 @keyframes rocketV { from { transform: translateY(0); } to { transform: translateY(860%); } }
+
+/* 🚁 날아가는 프로펠러 */
+.ry-flyer {
+  position: absolute;
+  left: 0; top: 0;
+  width: 12.5%;
+  height: 12.5%;
+  z-index: 7;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 10px rgba(180, 120, 60, .38));
+  will-change: transform;
+}
+.ry-flyer .fly-svg { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; }
+
+/* 프로펠러 꼬리 */
+.ry-trail {
+  position: absolute;
+  width: 7px; height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: rgba(255, 224, 140, .9);
+  pointer-events: none;
+  animation: ryTrail .42s ease-out forwards;
+}
+@keyframes ryTrail {
+  from { opacity: .85; transform: scale(1); }
+  to { opacity: 0; transform: scale(.3); }
+}
+
+/* 🚀 로켓 빔 */
+.ry-beam {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #fff3b8 18%, #ffb347 58%, transparent);
+  box-shadow: 0 0 18px 8px rgba(255, 190, 100, .45);
+  z-index: 6;
+}
+.ry-beam.is-row { height: 14%; margin-top: -7%; width: 100%; transform-origin: left center; animation: beamRow .42s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+.ry-beam.is-col { width: 14%; margin-left: -7%; height: 100%; transform-origin: top center; background: linear-gradient(180deg, transparent, #fff3b8 18%, #ffb347 58%, transparent); animation: beamCol .42s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+@keyframes beamRow { 0% { transform: scaleX(.05); opacity: .9; } 55% { transform: scaleX(1); opacity: .85; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes beamCol { 0% { transform: scaleY(.05); opacity: .9; } 55% { transform: scaleY(1); opacity: .85; } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* 💣 폭탄 · 착지 충격파 */
+.ry-ring {
+  position: absolute;
+  width: 20%;
+  height: 20%;
+  margin: -10% 0 0 -10%;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 214, 120, .95);
+  pointer-events: none;
+  z-index: 6;
+  animation: ryRing .46s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+.ry-ring.is-shock {
+  width: 44%; height: 44%; margin: -22% 0 0 -22%;
+  border-width: 5px;
+  border-color: rgba(255, 160, 90, .9);
+  background: radial-gradient(circle, rgba(255,220,150,.5), transparent 65%);
+  animation-duration: .5s;
+}
+.ry-ring.is-fly { border-color: rgba(255, 230, 150, .95); border-width: 2px; }
+@keyframes ryRing {
+  0% { transform: scale(.35); opacity: .95; }
+  70% { opacity: .55; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
 
 /* 콤보 배지 */
 .combo-badge {

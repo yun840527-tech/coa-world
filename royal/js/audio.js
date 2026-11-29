@@ -165,6 +165,38 @@
       noise(0.18, { gain: 0.05, freq: 2600 });
     },
 
+    /** 🚁 프로펠러 — 윙윙 거리며 날아가는 소리 */
+    propeller: function () {
+      noise(0.36, { gain: 0.05, freq: 2400, sweep: 700, type: 'bandpass' });
+      tone(620, 0.3, { type: 'sawtooth', gain: 0.03, to: 900 });
+      tone(930, 0.18, { type: 'triangle', gain: 0.045, when: 0.14, to: 460 });
+    },
+    /** 🚁 착지 펑 */
+    propellerHit: function () {
+      tone(520, 0.18, { type: 'triangle', gain: 0.075, to: 190 });
+      noise(0.16, { gain: 0.05, freq: 1800, sweep: 500 });
+    },
+    /** ❄️ 얼음 깨짐 — 유리 깨지는 소리 */
+    ice: function () {
+      [1568, 2093, 2637].forEach(function (n, i) {
+        tone(n, 0.13, { type: 'sine', gain: 0.05, when: i * 0.03, to: n * 0.7 });
+      });
+      noise(0.14, { gain: 0.045, freq: 5200, sweep: 2600, type: 'highpass' });
+    },
+    /** 📦 나무 상자 부서짐 — 둔탁한 퍽 */
+    crate: function () {
+      tone(180, 0.16, { type: 'square', gain: 0.07, to: 90 });
+      noise(0.16, { gain: 0.06, freq: 520, type: 'lowpass' });
+      tone(320, 0.1, { type: 'triangle', gain: 0.04, to: 160, when: 0.03 });
+    },
+    /** 🥚 보물 획득 — 반짝 팡파르 */
+    egg: function () {
+      [784, 988, 1319].forEach(function (n, i) {
+        tone(n, 0.18, { type: 'triangle', gain: 0.08, when: i * 0.06 });
+      });
+      tone(1568, 0.26, { type: 'sine', gain: 0.05, when: 0.18 });
+    },
+
     /** 🚀 로켓 — 슈우웅 + 펑 */
     rocket: function () {
       noise(0.34, { gain: 0.075, freq: 900, sweep: 5200, type: 'bandpass' });
