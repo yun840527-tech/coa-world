@@ -507,18 +507,22 @@ kbd{
 .m-actions button.good{background:#e9f7ef;border-color:#a9d9c1;color:#3f8a6b;}
 
 /* 퀴즈 */
-.quiz-card{max-width:350px;}
-.quiz-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 2px;}
+/* 7개 언어 칩 한 줄 — 카드를 폭에 맞춰 넓히고 칩을 컴팩트하게, 넘치면 가로 스크롤 */
+.quiz-card{max-width:100%;}
+#modal-quiz .m-card{padding-left:11px;padding-right:11px;}
+.quiz-pick{display:flex;flex-wrap:nowrap;justify-content:safe center;align-items:center;gap:1.5px;margin:6px 0 2px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;}
+.quiz-pick::-webkit-scrollbar{display:none;}
 .quiz-pick button{
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  padding:9px 3px;border-radius:13px;cursor:pointer;
-  border:1.5px solid #edd8b8;background:linear-gradient(180deg,#fffdf8,#fbf0dd);
-  font-family:'Jua',sans-serif;font-size:14px;color:#7a5f49;
-  box-shadow:0 3px 0 #edd8b8;
+  flex:0 0 auto;
+  display:inline-flex;flex-direction:row;align-items:center;gap:1px;
+  padding:3.5px 4px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  border:1px solid #edd8b8;background:linear-gradient(180deg,#fffdf8,#fbf0dd);
+  font-family:'Jua',sans-serif;font-size:clamp(8.6px,2.4vw,10.4px);letter-spacing:-.4px;color:#7a5f49;
+  box-shadow:0 1.5px 0 #edd8b8;
   transition:transform .08s ease;
 }
-.quiz-pick button:active{transform:translateY(2px);box-shadow:0 1px 0 #edd8b8;}
-.quiz-pick button span{font-size:17px;}
+.quiz-pick button:active{transform:translateY(1px);box-shadow:0 0 0 #edd8b8;}
+.quiz-pick button span{font-size:1.06em;line-height:1;}
 .quiz-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
 .quiz-prog{font-family:'Jua',sans-serif;font-size:12px;color:#a58a6c;}
 .dots{display:flex;gap:4px;margin-left:auto;}

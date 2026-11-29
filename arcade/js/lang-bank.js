@@ -713,6 +713,8 @@
       return {
         kind: code, lang: code, band: band, type: type,
         promptHTML: '<span class="q-emoji">' + w.emoji + '</span>' +
+          '<span class="q-en">' + esc(w.text) + '</span>' +
+          (w.reading ? '<span class="q-read">' + esc(w.reading) + '</span>' : '') +
           '<span class="q-small">' + meta.name + ' 낱말의 뜻은?</span>',
         speakText: w.text, speakLang: meta.speech,
         choices: buildChoices(w.ko, othersKo),

@@ -1271,23 +1271,31 @@ b { font-family: var(--font-cute); font-weight: 400; }
 /* ============================================================
    학습 언어 칩 · 다국어 문제 표기 (2026-11-29)
    ============================================================ */
+/* 7개 칩이 360px 폭에서도 한 줄 — 넘치면 줄바꿈 대신 가로 스크롤(스크롤바 숨김) */
 .cat-bar {
   flex: none;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3px;
-  padding: 1px;
-}
-.cat-chip {
-  display: inline-flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 2px;
-  padding: 4px 7px;
+  padding: 1px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cat-bar::-webkit-scrollbar { display: none; }
+.cat-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 5px;
   border-radius: 999px;
   font-family: var(--font-cute);
-  font-size: clamp(10px, 2.5vw, 11.5px);
-  letter-spacing: -.3px;
+  font-size: clamp(9px, 2.45vw, 11.5px);
+  letter-spacing: -.4px;
   color: var(--ink-soft);
   background: rgba(255, 255, 255, .85);
   box-shadow: inset 0 0 0 1.2px rgba(216, 190, 155, .75), var(--shadow-sm);
@@ -1301,7 +1309,7 @@ b { font-family: var(--font-cute); font-weight: 400; }
   background: linear-gradient(180deg, #6ecf9b, #46b37c);
   box-shadow: inset 0 0 0 1.2px #3d9c6b, 0 2px 6px rgba(60, 150, 100, .28);
 }
-.cat-bar-quiz { justify-content: center; margin: 6px 0 0; }
+.cat-bar-quiz { justify-content: center; justify-content: safe center; margin: 6px 0 0; }
 
 .quiz-prompt .q-ko { color: #7a4a2c; }
 .quiz-prompt .q-read { display: block; font-family: var(--font-body); font-size: 15px; color: var(--ink-soft); margin-top: 2px; }
