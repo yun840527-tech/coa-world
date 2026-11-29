@@ -41,6 +41,17 @@
     return ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
   }
 
+  /** 영어 문제 은행 규모 — 부모가 '문제가 반복되지 않는지' 바로 확인할 수 있게 */
+  function bankNote() {
+    if (!window.QuizData || !window.Store) return '';
+    var band = Store.ageBand(Store.settings().age);
+    var info = QuizData.bank(band);
+    var q = QuizData.queue(band);
+    return '<div class="rep-sub" style="margin-top:4px">영어 문제 은행 <b>' + num(QuizData.total()) + '개</b>' +
+      ' · 이번 나이대 ' + num(info.total) + '개' +
+      ' · 한 바퀴 남은 문제 <b>' + num(q.left) + '개</b></div>';
+  }
+
   function render() {
     if (!window.GameStats) return;
     var sum = GameStats.summary(7);
@@ -66,6 +77,7 @@
           '<div class="rep-sub">영어 <b>' + today.quiz.english.correct + '/' + today.quiz.english.asked + '</b>' +
             ' · 수학 <b>' + today.quiz.math.correct + '/' + today.quiz.math.asked + '</b>' +
             ' · 충전 <b>' + today.quiz.bonuses + '회</b></div>' +
+          bankNote() +
         '</div>';
     }
 

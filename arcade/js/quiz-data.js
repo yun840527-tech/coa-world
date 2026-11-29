@@ -1,5 +1,7 @@
 /* ============================================================
    문제 출제 — 나이대(4단계)에 맞춘 영어·수학
+   · 영어 문제 은행: 낱말(그림/뜻/철자) + 반대말 + 생활 표현 + 불규칙형
+   · localStorage 중복 방지 큐: 한 바퀴 다 돌기 전에는 같은 문제가 나오지 않음
    ============================================================ */
 (function () {
   'use strict';
@@ -14,6 +16,7 @@
     }
     return a;
   }
+  function clampBand(band) { return Math.max(0, Math.min(3, Number(band) || 0)); }
 
   function numChoices(answer, spread) {
     var set = new Set([answer]);
@@ -34,13 +37,278 @@
     });
   }
 
-  /* ---------- 영어 ---------- */
+  /* ============================================================
+     영어 문제 은행 — 반대말 / 생활 표현 / 불규칙형
+     ============================================================ */
+
+  /* 반대말: [앞 낱말, 앞 뜻, 뒤 낱말, 뒤 뜻] — 양방향으로 문제가 나온다 */
+  var OPPOSITES = [
+    /* 0 : 5~7세 */
+    [
+      ['big', '큰', 'small', '작은'],
+      ['hot', '더운', 'cold', '추운'],
+      ['up', '위', 'down', '아래'],
+      ['open', '열다', 'close', '닫다'],
+      ['day', '낮', 'night', '밤'],
+      ['happy', '행복한', 'sad', '슬픈'],
+      ['fast', '빠른', 'slow', '느린'],
+      ['wet', '젖은', 'dry', '마른'],
+      ['in', '안', 'out', '밖'],
+      ['many', '많은', 'few', '적은']
+    ],
+    /* 1 : 8~9세 */
+    [
+      ['long', '긴', 'short', '짧은'],
+      ['high', '높은', 'low', '낮은'],
+      ['young', '어린', 'old', '나이 든'],
+      ['clean', '깨끗한', 'dirty', '더러운'],
+      ['easy', '쉬운', 'hard', '어려운'],
+      ['early', '이른', 'late', '늦은'],
+      ['strong', '힘센', 'weak', '약한'],
+      ['light', '가벼운', 'heavy', '무거운'],
+      ['full', '가득한', 'empty', '빈'],
+      ['quiet', '조용한', 'noisy', '시끄러운'],
+      ['near', '가까운', 'far', '먼'],
+      ['first', '첫 번째', 'last', '마지막']
+    ],
+    /* 2 : 10~11세 */
+    [
+      ['brave', '용감한', 'afraid', '무서워하는'],
+      ['careful', '조심하는', 'careless', '부주의한'],
+      ['difficult', '어려운', 'simple', '간단한'],
+      ['expensive', '비싼', 'cheap', '싼'],
+      ['dangerous', '위험한', 'safe', '안전한'],
+      ['different', '다른', 'same', '같은'],
+      ['borrow', '빌리다', 'lend', '빌려주다'],
+      ['push', '밀다', 'pull', '당기다'],
+      ['win', '이기다', 'lose', '지다'],
+      ['arrive', '도착하다', 'leave', '떠나다'],
+      ['remember', '기억하다', 'forget', '잊다'],
+      ['inside', '안쪽', 'outside', '바깥쪽']
+    ],
+    /* 3 : 12~13세 */
+    [
+      ['increase', '늘다', 'decrease', '줄다'],
+      ['accept', '받아들이다', 'refuse', '거절하다'],
+      ['ancient', '고대의', 'modern', '현대의'],
+      ['include', '포함하다', 'exclude', '제외하다'],
+      ['public', '공공의', 'private', '개인의'],
+      ['success', '성공', 'failure', '실패'],
+      ['positive', '긍정적인', 'negative', '부정적인'],
+      ['generous', '너그러운', 'selfish', '이기적인'],
+      ['temporary', '임시의', 'permanent', '영구의'],
+      ['expand', '확장하다', 'contract', '수축하다'],
+      ['praise', '칭찬하다', 'blame', '비난하다'],
+      ['voluntary', '자발적인', 'forced', '강제적인'],
+      ['complex', '복잡한', 'simple', '단순한']
+    ]
+  ];
+
+  /* 생활 표현: [영어, 한국어, 이모지] — 뜻 고르기 / 영어로 말하기 양방향 */
+  var PHRASES = [
+    /* 0 */
+    [
+      ['Hello!', '안녕하세요', '👋'],
+      ['Thank you.', '고마워요', '🙏'],
+      ['I\'m sorry.', '미안해요', '🙇'],
+      ['Good night.', '잘 자요', '🌜'],
+      ['Good morning.', '좋은 아침이에요', '🌅'],
+      ['Goodbye!', '안녕히 가세요', '✋'],
+      ['Yes, please.', '네, 좋아요', '👍'],
+      ['No, thank you.', '괜찮아요', '🙅'],
+      ['I love you.', '사랑해요', '❤️'],
+      ['How are you?', '어떻게 지내요?', '🙂'],
+      ['What\'s your name?', '이름이 뭐예요?', '❓'],
+      ['Let\'s go!', '가자!', '🚀']
+    ],
+    /* 1 */
+    [
+      ['Nice to meet you.', '반가워요', '🤝'],
+      ['Excuse me.', '실례합니다', '🖐️'],
+      ['Can I help you?', '도와드릴까요?', '🙋'],
+      ['I\'m hungry.', '배고파요', '🥢'],
+      ['It\'s delicious.', '맛있어요', '😋'],
+      ['Be careful.', '조심해요', '⚠️'],
+      ['Hurry up.', '서둘러요', '⏰'],
+      ['I don\'t know.', '몰라요', '🤷'],
+      ['What time is it?', '몇 시예요?', '⌚'],
+      ['Let\'s play together.', '같이 놀자', '🎈'],
+      ['Have a nice day.', '좋은 하루 보내세요', '🌞'],
+      ['I\'m fine.', '난 괜찮아', '🙂'],
+      ['Where are you?', '어디에 있어요?', '📍'],
+      ['Wait a minute.', '잠깐만 기다려요', '✋']
+    ],
+    /* 2 */
+    [
+      ['How\'s it going?', '어떻게 지내?', '😃'],
+      ['I\'m looking forward to it.', '기대돼요', '🤩'],
+      ['Never mind.', '신경 쓰지 마세요', '🙌'],
+      ['I agree.', '동의해요', '👌'],
+      ['That sounds great.', '좋은 생각이에요', '💡'],
+      ['I\'m on my way.', '가는 중이에요', '🚶'],
+      ['Take your time.', '천천히 하세요', '⏳'],
+      ['Congratulations!', '축하해요', '🎊'],
+      ['It\'s up to you.', '네가 정해', '🤔'],
+      ['Long time no see.', '오랜만이야', '🫂'],
+      ['What do you think?', '어떻게 생각해?', '👀'],
+      ['I\'ll try my best.', '최선을 다할게', '💪'],
+      ['Don\'t worry.', '걱정하지 마', '😌'],
+      ['See you later.', '나중에 봐', '👋']
+    ],
+    /* 3 */
+    [
+      ['In my opinion,', '내 생각에는', '💬'],
+      ['I can\'t wait to try it.', '빨리 해 보고 싶어', '😆'],
+      ['It doesn\'t matter.', '상관없어', '😌'],
+      ['I\'m used to it.', '익숙해요', '🧘'],
+      ['Make up your mind.', '마음을 정해', '🎯'],
+      ['That makes sense.', '말이 되네요', '💯'],
+      ['I\'d rather not.', '안 하는 게 좋겠어', '🚫'],
+      ['Let me think about it.', '생각해 볼게요', '💭'],
+      ['As far as I know,', '내가 알기로는', '📖'],
+      ['It turned out well.', '결과가 좋았어', '🌟'],
+      ['Are you kidding?', '농담이지?', '😲'],
+      ['I\'m proud of you.', '자랑스러워', '🥰'],
+      ['Let\'s keep in touch.', '연락하고 지내자', '📱'],
+      ['No worries.', '걱정 마', '🙆']
+    ]
+  ];
+
+  /* 불규칙형: [기본형, 뜻, 정답, 오답 3개, 물음] — 12~13세 */
+  var FORMS = [
+    [],
+    [],
+    [],
+    [
+      ['go', '가다', 'went', ['goed', 'goes', 'going'], '과거형은?'],
+      ['eat', '먹다', 'ate', ['eated', 'eats', 'eating'], '과거형은?'],
+      ['see', '보다', 'saw', ['seed', 'sees', 'seeing'], '과거형은?'],
+      ['come', '오다', 'came', ['comed', 'comes', 'coming'], '과거형은?'],
+      ['buy', '사다', 'bought', ['buyed', 'buys', 'buying'], '과거형은?'],
+      ['make', '만들다', 'made', ['maked', 'makes', 'making'], '과거형은?'],
+      ['take', '가져가다', 'took', ['taked', 'takes', 'taking'], '과거형은?'],
+      ['write', '쓰다', 'wrote', ['writed', 'writes', 'writing'], '과거형은?'],
+      ['run', '달리다', 'ran', ['runned', 'runs', 'running'], '과거형은?'],
+      ['swim', '수영하다', 'swam', ['swimmed', 'swims', 'swimming'], '과거형은?'],
+      ['child', '아이', 'children', ['childs', 'childes', 'childrens'], '복수형은?'],
+      ['mouse', '쥐', 'mice', ['mouses', 'mices', 'mouse'], '복수형은?']
+    ]
+  ];
+
+  /* ============================================================
+     중복 방지 큐 (localStorage)
+     ============================================================ */
+  var QUEUE_KEY = 'coa-arcade-quiz-queue-v1';
+  var qmem = null;
+
+  function qstore() {
+    if (qmem) return qmem;
+    var data = null;
+    try {
+      var raw = window.localStorage.getItem(QUEUE_KEY);
+      if (raw) data = JSON.parse(raw);
+    } catch (e) { data = null; }
+    if (!data || typeof data !== 'object' || !data.bands || typeof data.bands !== 'object') {
+      data = { v: 1, bands: {} };
+    }
+    qmem = data;
+    return qmem;
+  }
+
+  function qsave() {
+    try { window.localStorage.setItem(QUEUE_KEY, JSON.stringify(qstore())); } catch (e) { /* 저장 실패는 조용히 무시 */ }
+  }
+
+  function bandRec(band) {
+    var d = qstore();
+    var rec = d.bands[band];
+    if (!rec || typeof rec !== 'object') {
+      rec = { used: [], cycle: 0 };
+      d.bands[band] = rec;
+    }
+    if (!Array.isArray(rec.used)) rec.used = [];
+    if (!Number.isFinite(+rec.cycle)) rec.cycle = 0;
+    rec.used = rec.used.filter(function (k) { return typeof k === 'string'; });
+    return rec;
+  }
+
+  /* ============================================================
+     문제 목록 만들기 (낱말 + 반대말 + 표현 + 불규칙형)
+     ============================================================ */
+  var itemCache = {};
+
+  function items(band) {
+    band = clampBand(band);
+    if (itemCache[band]) return itemCache[band];
+    var list = [];
+
+    window.Words.band(band).forEach(function (w) {
+      list.push({ k: 'w:' + w.en, t: 'w', w: w });
+    });
+    (OPPOSITES[band] || []).forEach(function (p) {
+      list.push({ k: 'o:' + p[0], t: 'o', p: p, side: 0 });
+      list.push({ k: 'o:' + p[2], t: 'o', p: p, side: 1 });
+    });
+    (PHRASES[band] || []).forEach(function (p) {
+      list.push({ k: 'p:' + p[0] + '|ko2en', t: 'p', p: p, dir: 'ko2en' });
+      list.push({ k: 'p:' + p[0] + '|en2ko', t: 'p', p: p, dir: 'en2ko' });
+    });
+    (FORMS[band] || []).forEach(function (f) {
+      list.push({ k: 'f:' + f[0], t: 'f', f: f });
+    });
+
+    itemCache[band] = list;
+    return list;
+  }
+
+  /** 아직 안 물어본 문제 중 하나 고르기 (다 돌면 큐를 비우고 새 바퀴) */
+  function pickItem(band, skip) {
+    var all = items(band);
+    var rec = bandRec(band);
+    skip = skip || {};
+    var usedSet = {};
+    rec.used.forEach(function (k) { usedSet[k] = true; });
+
+    function unseenList() {
+      return all.filter(function (it) { return !usedSet[it.k] && !skip[it.k]; });
+    }
+
+    var unseen = unseenList();
+    if (!unseen.length) {
+      rec.used = [];
+      rec.cycle += 1;
+      usedSet = {};
+      unseen = unseenList();
+      if (!unseen.length) unseen = all; // 문제 수보다 세트가 큰 경우(안전장치)
+    }
+
+    var item = unseen[rnd(0, unseen.length - 1)];
+    rec.used.push(item.k);
+    qsave();
+    return item;
+  }
+
+  /* ---------- 보기 만들기 ---------- */
+  function choiceSet(correct, wrongs) {
+    var seen = {};
+    seen[correct] = true;
+    var out = [{ text: correct, correct: true }];
+    wrongs.forEach(function (t) {
+      if (out.length >= 4) return;
+      if (!t || seen[t]) return;
+      seen[t] = true;
+      out.push({ text: t, correct: false });
+    });
+    return shuffle(out);
+  }
+
+  /* ---------- 영어: 낱말 ---------- */
   var VOWELS = ['a', 'e', 'i', 'o', 'u'];
 
   function misspell(word) {
     var out = new Set();
     var tries = 0;
-    while (out.size < 3 && tries++ < 60) {
+    while (out.size < 3 && tries++ < 80) {
       var w = word.split('');
       var kind = rnd(0, 3);
       if (kind === 0 && w.length > 2) {
@@ -66,71 +334,162 @@
     return Array.from(out).slice(0, 3);
   }
 
-  function englishQuestion(band) {
-    var pool = window.Words.band(band);
-    var answer = pick(pool);
-    var type;
-    if (band >= 2) type = pick(['pic2en', 'en2ko', 'spell', 'pic2en']);
-    else type = pick(['pic2en', 'en2ko']);
+  function wordQuestion(band, w) {
+    var types = ['en2ko'];
+    if (w.emoji) types.push('pic2en');
+    if (band >= 1 && /^[A-Za-z]{3,12}$/.test(w.en)) types.push('spell');
+    var type = pick(types);
 
     if (type === 'pic2en') {
-      var othersEn = window.Words.distractors(band, answer, 3, 'en');
-      var choicesEn = shuffle([{ text: answer.en, correct: true }].concat(
-        othersEn.map(function (w) { return { text: w.en, correct: false }; })
-      ));
+      var othersEn = window.Words.distractors(band, w, 3, 'en');
       return {
         kind: 'en',
         band: band,
         type: type,
-        promptHTML: '<span class="q-emoji">' + answer.emoji + '</span>' + answer.ko +
+        promptHTML: '<span class="q-emoji">' + w.emoji + '</span>' + w.ko +
           '<span class="q-small">이것은 영어로 무엇일까요?</span>',
-        speakText: answer.en,
+        speakText: w.en,
         speakLabel: '영어로 듣기',
-        choices: choicesEn,
-        answerText: answer.en,
-        explain: answer.ko + ' = ' + answer.en
+        choices: choiceSet(w.en, othersEn.map(function (x) { return x.en; })),
+        answerText: w.en,
+        explain: w.ko + ' = ' + w.en
       };
     }
 
-    if (type === 'en2ko') {
-      var othersKo = window.Words.distractors(band, answer, 3, 'ko');
-      var choicesKo = shuffle([{ text: answer.ko, correct: true }].concat(
-        othersKo.map(function (w) { return { text: w.ko, correct: false }; })
-      ));
+    if (type === 'spell') {
+      var wrong = misspell(w.en);
+      if (wrong.length < 3) return wordQuestion(band, w);
       return {
         kind: 'en',
         band: band,
-        type: type,
-        promptHTML: '<span class="q-en">' + answer.en + '</span>' +
-          '<span class="q-small">이 단어의 뜻은 무엇일까요?</span>',
-        speakText: answer.en,
-        speakLabel: '발음 듣기',
-        choices: choicesKo,
-        answerText: answer.ko,
-        explain: answer.en + ' = ' + answer.ko
+        type: 'spell',
+        promptHTML: '<span class="q-emoji">' + (w.emoji || '🔤') + '</span>' + w.ko +
+          '<span class="q-small">영어 철자로 알맞은 것은?</span>',
+        speakText: null,
+        choices: choiceSet(w.en, wrong),
+        answerText: w.en,
+        explain: w.ko + ' = ' + w.en
       };
     }
 
-    // 철자 고르기
-    var wrong = misspell(answer.en);
-    var choicesSp = shuffle([{ text: answer.en, correct: true }].concat(
-      wrong.map(function (s) { return { text: s, correct: false }; })
-    ));
+    var othersKo = window.Words.distractors(band, w, 3, 'ko');
     return {
       kind: 'en',
       band: band,
-      type: 'spell',
-      promptHTML: '<span class="q-emoji">' + answer.emoji + '</span>' + answer.ko +
-        '<span class="q-small">영어 철자로 알맞은 것은?</span>',
-      speakText: null,
-      choices: choicesSp,
-      answerText: answer.en,
-      explain: answer.ko + ' = ' + answer.en
+      type: 'en2ko',
+      promptHTML: '<span class="q-en">' + w.en + '</span>' +
+        '<span class="q-small">이 단어의 뜻은 무엇일까요?</span>',
+      speakText: w.en,
+      speakLabel: '발음 듣기',
+      choices: choiceSet(w.ko, othersKo.map(function (x) { return x.ko; })),
+      answerText: w.ko,
+      explain: w.en + ' = ' + w.ko
     };
   }
 
-  /* ---------- 수학 ---------- */
+  /* ---------- 영어: 반대말 ---------- */
+  function oppQuestion(band, pair, side) {
+    var prompt = side === 0 ? { en: pair[0], ko: pair[1] } : { en: pair[2], ko: pair[3] };
+    var ans = side === 0 ? { en: pair[2], ko: pair[3] } : { en: pair[0], ko: pair[1] };
+
+    var poolWords = [];
+    (OPPOSITES[band] || []).forEach(function (p) {
+      poolWords.push(p[0], p[2]);
+    });
+    var others = [];
+    var seen = {};
+    seen[prompt.en] = true;
+    seen[ans.en] = true;
+    shuffle(poolWords).forEach(function (en) {
+      if (others.length >= 3) return;
+      if (seen[en]) return;
+      seen[en] = true;
+      others.push(en);
+    });
+
+    return {
+      kind: 'en',
+      band: band,
+      type: 'opposite',
+      promptHTML: '<span class="q-en">' + prompt.en + '</span>' +
+        '<span class="q-small">' + prompt.ko + ' · 반대말은 무엇일까요?</span>',
+      speakText: prompt.en,
+      speakLabel: '발음 듣기',
+      choices: choiceSet(ans.en, others),
+      answerText: ans.en,
+      explain: prompt.en + ' ↔ ' + ans.en + ' (' + ans.ko + ')'
+    };
+  }
+
+  /* ---------- 영어: 생활 표현 ---------- */
+  function phraseQuestion(band, ph, dir) {
+    var others = (PHRASES[band] || []).filter(function (x) { return x[0] !== ph[0]; });
+    var picked = shuffle(others).slice(0, 3);
+
+    if (dir === 'ko2en') {
+      return {
+        kind: 'en',
+        band: band,
+        type: 'phrase',
+        promptHTML: '<span class="q-emoji">' + ph[2] + '</span>' + ph[1] +
+          '<span class="q-small">이 말은 영어로 어떻게 할까요?</span>',
+        speakText: null,
+        choices: choiceSet(ph[0], picked.map(function (x) { return x[0]; })),
+        answerText: ph[0],
+        explain: ph[1] + ' = ' + ph[0]
+      };
+    }
+
+    return {
+      kind: 'en',
+      band: band,
+      type: 'phrase',
+      promptHTML: '<span class="q-en">' + ph[0] + '</span>' +
+        '<span class="q-small">이 말의 뜻은 무엇일까요?</span>',
+      speakText: ph[0],
+      speakLabel: '발음 듣기',
+      choices: choiceSet(ph[1], picked.map(function (x) { return x[1]; })),
+      answerText: ph[1],
+      explain: ph[0] + ' = ' + ph[1]
+    };
+  }
+
+  /* ---------- 영어: 불규칙형 ---------- */
+  function formQuestion(band, f) {
+    return {
+      kind: 'en',
+      band: band,
+      type: 'form',
+      promptHTML: '<span class="q-en">' + f[0] + '</span>' +
+        '<span class="q-small">' + f[1] + ' · ' + f[4] + '</span>',
+      speakText: null,
+      choices: choiceSet(f[2], f[3]),
+      answerText: f[2],
+      explain: f[0] + ' → ' + f[2]
+    };
+  }
+
+  function buildQuestion(band, item) {
+    var q;
+    if (item.t === 'o') q = oppQuestion(band, item.p, item.side);
+    else if (item.t === 'p') q = phraseQuestion(band, item.p, item.dir);
+    else if (item.t === 'f') q = formQuestion(band, item.f);
+    else q = wordQuestion(band, item.w);
+    q.key = item.k;
+    return q;
+  }
+
+  /** 영어 문제 하나 (중복 방지 큐 적용) */
+  function englishQuestion(band, skip) {
+    band = clampBand(band);
+    return buildQuestion(band, pickItem(band, skip));
+  }
+
+  /* ============================================================
+     수학
+     ============================================================ */
   function mathQuestion(band) {
+    band = clampBand(band);
     var q;
 
     if (band === 0) {
@@ -200,24 +559,78 @@
     return { kind: 'ma', band: band, type: 'math', promptHTML: q.text, choices: numChoices(q.answer, Math.max(5, Math.round(q.answer * 0.15))), answerText: String(q.answer), speakText: null, explain: '정답은 ' + q.answer + '이에요' };
   }
 
+  /* ============================================================
+     내보내기
+     ============================================================ */
   window.QuizData = {
-    /** kind 를 번갈아 섞어 5문제 만들기 */
+    /** kind 를 번갈아 섞어 count문제 만들기 (영어 2~3 + 수학 2~3) */
     makeSet: function (band, count) {
-      band = Math.max(0, Math.min(3, Number(band) || 0));
+      band = clampBand(band);
       count = count || 5;
-      var out = [];
-      for (var i = 0; i < count; i++) {
-        var kind = (i % 2 === 0) ? 'en' : 'ma';
-        if (Math.random() < 0.25) kind = kind === 'en' ? 'ma' : 'en';
-        out.push(kind === 'en' ? englishQuestion(band) : mathQuestion(band));
-      }
-      // 최소 2개는 영어, 2개는 수학이 되도록 보정
-      var en = out.filter(function (q) { return q.kind === 'en'; }).length;
-      if (en < 2) return this.makeSet(band, count);
-      if (en > count - 2) return this.makeSet(band, count);
-      return out;
+      var enCount = Math.random() < 0.5 ? Math.ceil(count / 2) : Math.floor(count / 2);
+      enCount = Math.max(1, Math.min(count - 1, enCount));
+      if (count >= 4) enCount = Math.max(2, Math.min(count - 2, enCount));
+
+      var kinds = [];
+      for (var i = 0; i < count; i++) kinds.push(i < enCount ? 'en' : 'ma');
+      kinds = shuffle(kinds);
+
+      var skip = {};
+      return kinds.map(function (kind) {
+        if (kind === 'ma') return mathQuestion(band);
+        var q = englishQuestion(band, skip);
+        skip[q.key] = true;
+        return q;
+      });
     },
     english: englishQuestion,
-    math: mathQuestion
+    math: mathQuestion,
+
+    /** 문제 은행 현황 — {words, opposites, phrases, forms, total} */
+    bank: function (band) {
+      band = clampBand(band);
+      return {
+        words: window.Words.count(band),
+        opposites: (OPPOSITES[band] || []).length * 2,
+        phrases: (PHRASES[band] || []).length * 2,
+        forms: (FORMS[band] || []).length,
+        total: items(band).length
+      };
+    },
+    total: function () {
+      var sum = 0;
+      for (var b = 0; b < 4; b++) sum += items(b).length;
+      return sum;
+    },
+
+    /** 이번 바퀴 진행 상황 — {total, used, left, cycle} */
+    queue: function (band) {
+      band = clampBand(band);
+      var all = items(band);
+      var rec = bandRec(band);
+      var keys = {};
+      all.forEach(function (it) { keys[it.k] = true; });
+      var used = rec.used.filter(function (k) { return keys[k]; }).length;
+      return { total: all.length, used: used, left: Math.max(0, all.length - used), cycle: +rec.cycle || 0 };
+    },
+
+    /** 전체 문제 키 목록 (검사·디버그용, 큐는 건드리지 않음) */
+    keys: function (band) {
+      return items(clampBand(band)).map(function (it) { return it.k; });
+    },
+
+    /** 큐 비우기 (검사·디버그용) */
+    resetQueue: function (band) {
+      if (band === undefined || band === null) {
+        qstore().bands = {};
+      } else {
+        var rec = bandRec(clampBand(band));
+        rec.used = [];
+        rec.cycle = 0;
+      }
+      qsave();
+    },
+
+    QUEUE_KEY: QUEUE_KEY
   };
 })();

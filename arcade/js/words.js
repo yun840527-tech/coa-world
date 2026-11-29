@@ -1,118 +1,451 @@
 /* ============================================================
    나이대별 영단어 놀이감 (5~7 / 8~9 / 10~11 / 12~13)
+   - 형식: [영어, 한국어, 이모지]  (이모지가 없으면 '' — 그림 문제에는 쓰지 않음)
+   - 같은 단계 안에서 영어·한국어가 겹치지 않게 유지할 것
    ============================================================ */
 (function () {
   'use strict';
 
-  var WORDS = [
-    /* -------- 0 : 5~7세 -------- */
+  var BANK = [
+    /* ================= 0 : 5~7세 ================= */
     [
-      { en: 'apple', ko: '사과', emoji: '🍎' },
-      { en: 'banana', ko: '바나나', emoji: '🍌' },
-      { en: 'cat', ko: '고양이', emoji: '🐱' },
-      { en: 'dog', ko: '강아지', emoji: '🐶' },
-      { en: 'fish', ko: '물고기', emoji: '🐟' },
-      { en: 'bird', ko: '새', emoji: '🐦' },
-      { en: 'sun', ko: '해', emoji: '☀️' },
-      { en: 'moon', ko: '달', emoji: '🌙' },
-      { en: 'star', ko: '별', emoji: '⭐' },
-      { en: 'car', ko: '자동차', emoji: '🚗' },
-      { en: 'bus', ko: '버스', emoji: '🚌' },
-      { en: 'milk', ko: '우유', emoji: '🥛' },
-      { en: 'egg', ko: '달걀', emoji: '🥚' },
-      { en: 'hat', ko: '모자', emoji: '🧢' },
-      { en: 'cake', ko: '케이크', emoji: '🍰' },
-      { en: 'tree', ko: '나무', emoji: '🌳' },
-      { en: 'book', ko: '책', emoji: '📚' },
-      { en: 'rain', ko: '비', emoji: '🌧️' },
-      { en: 'flower', ko: '꽃', emoji: '🌸' },
-      { en: 'house', ko: '집', emoji: '🏠' },
-      { en: 'ball', ko: '공', emoji: '⚽' },
-      { en: 'bear', ko: '곰', emoji: '🐻' }
+      /* 동물 */
+      ['cat', '고양이', '🐱'],
+      ['dog', '강아지', '🐶'],
+      ['fish', '물고기', '🐟'],
+      ['bird', '새', '🐦'],
+      ['bear', '곰', '🐻'],
+      ['duck', '오리', '🦆'],
+      ['pig', '돼지', '🐷'],
+      ['cow', '소', '🐮'],
+      ['rabbit', '토끼', '🐰'],
+      ['lion', '사자', '🦁'],
+      ['tiger', '호랑이', '🐯'],
+      ['monkey', '원숭이', '🐵'],
+      ['frog', '개구리', '🐸'],
+      ['bee', '꿀벌', '🐝'],
+      ['ant', '개미', '🐜'],
+      ['fox', '여우', '🦊'],
+      ['hen', '암탉', '🐔'],
+      ['goat', '염소', '🐐'],
+      /* 음식 */
+      ['apple', '사과', '🍎'],
+      ['banana', '바나나', '🍌'],
+      ['milk', '우유', '🥛'],
+      ['egg', '달걀', '🥚'],
+      ['cake', '케이크', '🍰'],
+      ['bread', '빵', '🍞'],
+      ['rice', '밥', '🍚'],
+      ['water', '물', '💧'],
+      ['juice', '주스', '🧃'],
+      ['candy', '사탕', '🍬'],
+      ['grape', '포도', '🍇'],
+      ['peach', '복숭아', '🍑'],
+      ['lemon', '레몬', '🍋'],
+      ['cheese', '치즈', '🧀'],
+      ['carrot', '당근', '🥕'],
+      ['potato', '감자', '🥔'],
+      ['tomato', '토마토', '🍅'],
+      ['soup', '수프', '🍲'],
+      /* 색 */
+      ['red', '빨간색', '🟥'],
+      ['blue', '파란색', '🟦'],
+      ['yellow', '노란색', '🟨'],
+      ['green', '초록색', '🟩'],
+      ['black', '검은색', '⬛'],
+      ['white', '흰색', '⬜'],
+      ['pink', '분홍색', '💗'],
+      ['purple', '보라색', '💜'],
+      ['orange', '주황색', '🧡'],
+      ['brown', '갈색', '🟫'],
+      /* 자연 */
+      ['sun', '해', '☀️'],
+      ['moon', '달', '🌙'],
+      ['star', '별', '⭐'],
+      ['rain', '비', '🌧️'],
+      ['snow', '눈', '❄️'],
+      ['tree', '나무', '🌳'],
+      ['flower', '꽃', '🌸'],
+      ['sky', '하늘', '🌤️'],
+      ['cloud', '구름', '☁️'],
+      ['sea', '바다', '🌊'],
+      ['mountain', '산', '⛰️'],
+      ['grass', '잔디', '🌿'],
+      /* 집·물건 */
+      ['book', '책', '📚'],
+      ['pencil', '연필', '✏️'],
+      ['bag', '가방', '🎒'],
+      ['hat', '모자', '🧢'],
+      ['shoe', '신발', '👟'],
+      ['ball', '공', '⚽'],
+      ['car', '자동차', '🚗'],
+      ['bus', '버스', '🚌'],
+      ['house', '집', '🏠'],
+      ['bed', '침대', '🛏️'],
+      ['door', '문', '🚪'],
+      ['chair', '의자', '🪑'],
+      ['spoon', '숟가락', '🥄'],
+      ['cup', '컵', '🥤'],
+      ['clock', '시계', '🕐'],
+      ['key', '열쇠', '🔑'],
+      /* 움직임 */
+      ['run', '달리다', '🏃'],
+      ['jump', '점프하다', '🦘'],
+      ['eat', '먹다', '🍽️'],
+      ['sleep', '자다', '😴'],
+      ['swim', '수영하다', '🏊'],
+      ['sing', '노래하다', '🎤'],
+      ['dance', '춤추다', '💃'],
+      ['cry', '울다', '😭'],
+      ['laugh', '웃다', '😂'],
+      ['read', '읽다', '📖'],
+      ['write', '쓰다', '✍️'],
+      ['walk', '걷다', '🚶'],
+      ['sit', '앉다', '🛋️'],
+      ['stand', '서다', '🧍'],
+      ['open', '열다', '🔓'],
+      ['close', '닫다', '🔒'],
+      /* 모양·느낌 */
+      ['big', '큰', '🐘'],
+      ['small', '작은', '🔹'],
+      ['hot', '더운', '🔥'],
+      ['cold', '추운', '🧊'],
+      ['happy', '행복한', '😄'],
+      ['sad', '슬픈', '😢'],
+      ['fast', '빠른', '⚡'],
+      ['slow', '느린', '🐢']
     ],
-    /* -------- 1 : 8~9세 -------- */
+
+    /* ================= 1 : 8~9세 ================= */
     [
-      { en: 'rabbit', ko: '토끼', emoji: '🐰' },
-      { en: 'tiger', ko: '호랑이', emoji: '🐯' },
-      { en: 'monkey', ko: '원숭이', emoji: '🐵' },
-      { en: 'pencil', ko: '연필', emoji: '✏️' },
-      { en: 'school', ko: '학교', emoji: '🏫' },
-      { en: 'friend', ko: '친구', emoji: '👫' },
-      { en: 'river', ko: '강', emoji: '🏞️' },
-      { en: 'mountain', ko: '산', emoji: '⛰️' },
-      { en: 'ocean', ko: '바다', emoji: '🌊' },
-      { en: 'cloud', ko: '구름', emoji: '☁️' },
-      { en: 'winter', ko: '겨울', emoji: '❄️' },
-      { en: 'summer', ko: '여름', emoji: '🌞' },
-      { en: 'doctor', ko: '의사', emoji: '🩺' },
-      { en: 'guitar', ko: '기타', emoji: '🎸' },
-      { en: 'robot', ko: '로봇', emoji: '🤖' },
-      { en: 'picnic', ko: '소풍', emoji: '🧺' },
-      { en: 'airplane', ko: '비행기', emoji: '✈️' },
-      { en: 'train', ko: '기차', emoji: '🚆' },
-      { en: 'bridge', ko: '다리', emoji: '🌉' },
-      { en: 'forest', ko: '숲', emoji: '🌲' },
-      { en: 'kitchen', ko: '부엌', emoji: '🍳' },
-      { en: 'camera', ko: '카메라', emoji: '📷' },
-      { en: 'birthday', ko: '생일', emoji: '🎂' },
-      { en: 'treasure', ko: '보물', emoji: '💎' }
+      /* 동물 */
+      ['elephant', '코끼리', '🐘'],
+      ['horse', '말', '🐴'],
+      ['sheep', '양', '🐑'],
+      ['mouse', '쥐', '🐭'],
+      ['snake', '뱀', '🐍'],
+      ['turtle', '거북이', '🐢'],
+      ['spider', '거미', '🕷️'],
+      ['dolphin', '돌고래', '🐬'],
+      ['penguin', '펭귄', '🐧'],
+      ['squirrel', '다람쥐', '🐿️'],
+      ['giraffe', '기린', '🦒'],
+      ['kangaroo', '캥거루', '🦘'],
+      ['zebra', '얼룩말', '🦓'],
+      ['hippo', '하마', '🦛'],
+      ['whale', '고래', '🐳'],
+      ['crab', '게', '🦀'],
+      /* 음식 */
+      ['pizza', '피자', '🍕'],
+      ['hamburger', '햄버거', '🍔'],
+      ['sandwich', '샌드위치', '🥪'],
+      ['noodle', '국수', '🍜'],
+      ['salad', '샐러드', '🥗'],
+      ['cookie', '쿠키', '🍪'],
+      ['ice cream', '아이스크림', '🍦'],
+      ['watermelon', '수박', '🍉'],
+      ['strawberry', '딸기', '🍓'],
+      ['pear', '배', '🍐'],
+      ['blueberry', '블루베리', '🫐'],
+      ['corn', '옥수수', '🌽'],
+      ['mushroom', '버섯', '🍄'],
+      ['onion', '양파', '🧅'],
+      ['pepper', '고추', '🌶️'],
+      ['honey', '꿀', '🍯'],
+      /* 학교·동네 */
+      ['teacher', '선생님', '🧑‍🏫'],
+      ['student', '학생', '🧑‍🎓'],
+      ['school', '학교', '🏫'],
+      ['ruler', '자', '📏'],
+      ['crayon', '크레용', '🖍️'],
+      ['notebook', '공책', '📓'],
+      ['scissors', '가위', '✂️'],
+      ['backpack', '책가방', '🎒'],
+      ['computer', '컴퓨터', '💻'],
+      ['desk', '책상', '🗄️'],
+      ['eraser', '지우개', '🧽'],
+      ['hospital', '병원', '🏥'],
+      ['airport', '공항', '🛫'],
+      ['station', '기차역', '🚉'],
+      ['market', '시장', '🛒'],
+      ['park', '공원', '🌳'],
+      /* 자연 */
+      ['river', '강', '🏞️'],
+      ['forest', '숲', '🌲'],
+      ['island', '섬', '🏝️'],
+      ['beach', '해변', '🏖️'],
+      ['rainbow', '무지개', '🌈'],
+      ['wind', '바람', '🌬️'],
+      ['snowman', '눈사람', '⛄'],
+      ['cave', '동굴', '🕳️'],
+      ['desert', '사막', '🏜️'],
+      ['lake', '호수', '🛶'],
+      ['field', '들판', '🌾'],
+      ['stone', '돌', '🪨'],
+      /* 몸 */
+      ['head', '머리', '👤'],
+      ['hair', '머리카락', '💇'],
+      ['eye', '눈(기관)', '👁️'],
+      ['ear', '귀', '👂'],
+      ['nose', '코', '👃'],
+      ['mouth', '입', '👄'],
+      ['hand', '손', '✋'],
+      ['foot', '발', '🦶'],
+      /* 움직임 */
+      ['draw', '그리다', '🎨'],
+      ['cook', '요리하다', '🍳'],
+      ['drive', '운전하다', '🚙'],
+      ['fly', '날다', '🕊️'],
+      ['watch', '보다', '👀'],
+      ['listen', '듣다', '🎧'],
+      ['speak', '말하다', '🗣️'],
+      ['think', '생각하다', '💭'],
+      ['buy', '사다', '🛍️'],
+      ['sell', '팔다', '🏷️'],
+      ['help', '돕다', '🤝'],
+      ['play', '놀다', '🧸'],
+      ['wash', '씻다', '🧼'],
+      ['climb', '오르다', '🧗'],
+      /* 모양·느낌 */
+      ['long', '긴', '📐'],
+      ['short', '짧은', '🔻'],
+      ['tall', '키가 큰', '🏢'],
+      ['young', '어린', '🧒'],
+      ['old', '나이 든', '👴'],
+      ['clean', '깨끗한', '✨'],
+      ['dirty', '더러운', '🧹'],
+      ['quiet', '조용한', '🤫'],
+      ['noisy', '시끄러운', '📢'],
+      /* 요일 */
+      ['Monday', '월요일', ''],
+      ['Tuesday', '화요일', ''],
+      ['Wednesday', '수요일', ''],
+      ['Thursday', '목요일', ''],
+      ['Friday', '금요일', ''],
+      ['Saturday', '토요일', ''],
+      ['Sunday', '일요일', '']
     ],
-    /* -------- 2 : 10~11세 -------- */
+
+    /* ================= 2 : 10~11세 ================= */
     [
-      { en: 'giraffe', ko: '기린', emoji: '🦒' },
-      { en: 'penguin', ko: '펭귄', emoji: '🐧' },
-      { en: 'dinosaur', ko: '공룡', emoji: '🦕' },
-      { en: 'butterfly', ko: '나비', emoji: '🦋' },
-      { en: 'volcano', ko: '화산', emoji: '🌋' },
-      { en: 'planet', ko: '행성', emoji: '🪐' },
-      { en: 'telescope', ko: '망원경', emoji: '🔭' },
-      { en: 'library', ko: '도서관', emoji: '📚' },
-      { en: 'hospital', ko: '병원', emoji: '🏥' },
-      { en: 'airport', ko: '공항', emoji: '🛫' },
-      { en: 'festival', ko: '축제', emoji: '🎉' },
-      { en: 'orchestra', ko: '오케스트라', emoji: '🎻' },
-      { en: 'umbrella', ko: '우산', emoji: '☂️' },
-      { en: 'scissors', ko: '가위', emoji: '✂️' },
-      { en: 'stadium', ko: '경기장', emoji: '🏟️' },
-      { en: 'desert', ko: '사막', emoji: '🏜️' },
-      { en: 'island', ko: '섬', emoji: '🏝️' },
-      { en: 'magnet', ko: '자석', emoji: '🧲' },
-      { en: 'microscope', ko: '현미경', emoji: '🔬' },
-      { en: 'calendar', ko: '달력', emoji: '📅' },
-      { en: 'backpack', ko: '배낭', emoji: '🎒' },
-      { en: 'dolphin', ko: '돌고래', emoji: '🐬' },
-      { en: 'squirrel', ko: '다람쥐', emoji: '🐿️' },
-      { en: 'sunflower', ko: '해바라기', emoji: '🌻' },
-      { en: 'adventure', ko: '모험', emoji: '🗺️' }
+      /* 동물·자연 */
+      ['butterfly', '나비', '🦋'],
+      ['dinosaur', '공룡', '🦕'],
+      ['octopus', '문어', '🐙'],
+      ['peacock', '공작새', '🦚'],
+      ['flamingo', '홍학', '🦩'],
+      ['hedgehog', '고슴도치', '🦔'],
+      ['lizard', '도마뱀', '🦎'],
+      ['camel', '낙타', '🐪'],
+      ['owl', '부엉이', '🦉'],
+      ['eagle', '독수리', '🦅'],
+      ['volcano', '화산', '🌋'],
+      ['planet', '행성', '🪐'],
+      ['telescope', '망원경', '🔭'],
+      ['microscope', '현미경', '🔬'],
+      ['magnet', '자석', '🧲'],
+      ['waterfall', '폭포', '💦'],
+      ['glacier', '빙하', '🧊'],
+      ['galaxy', '은하', '🌌'],
+      /* 장소·문화 */
+      ['museum', '박물관', '🏛️'],
+      ['stadium', '경기장', '🏟️'],
+      ['orchestra', '오케스트라', '🎻'],
+      ['festival', '축제', '🎉'],
+      ['hotel', '호텔', '🏨'],
+      ['restaurant', '식당', '🍽️'],
+      ['factory', '공장', '🏭'],
+      ['theater', '극장', '🎭'],
+      ['temple', '사찰', '🛕'],
+      ['castle', '성', '🏰'],
+      ['tower', '탑', '🗼'],
+      ['bridge', '다리', '🌉'],
+      ['tunnel', '터널', '🚇'],
+      ['gym', '체육관', '🏋️'],
+      ['pharmacy', '약국', '💊'],
+      ['bakery', '빵집', '🥐'],
+      /* 공부 */
+      ['dictionary', '사전', '📔'],
+      ['subject', '과목', '📘'],
+      ['homework', '숙제', '📝'],
+      ['exam', '시험', '📄'],
+      ['science', '과학', '⚗️'],
+      ['history', '역사', '🏺'],
+      ['geography', '지리', '🗺️'],
+      ['grammar', '문법', '🔤'],
+      ['sentence', '문장', '💬'],
+      ['question', '질문', '❓'],
+      ['answer', '대답', '✅'],
+      ['project', '프로젝트', '📋'],
+      ['presentation', '발표', '📽️'],
+      ['uniform', '교복', '👔'],
+      /* 움직임 */
+      ['borrow', '빌리다', '🤲'],
+      ['collect', '모으다', '📦'],
+      ['invite', '초대하다', '💌'],
+      ['protect', '보호하다', '🛡️'],
+      ['explain', '설명하다', '🗯️'],
+      ['invent', '발명하다', '💡'],
+      ['explore', '탐험하다', '🧭'],
+      ['measure', '재다', '📏'],
+      ['compare', '비교하다', '⚖️'],
+      ['choose', '고르다', '☑️'],
+      ['follow', '따라가다', '👣'],
+      ['return', '돌려주다', '↩️'],
+      ['share', '나누다', '🎁'],
+      ['decide', '결정하다', '🎯'],
+      ['describe', '묘사하다', '🖼️'],
+      ['guess', '추측하다', '🔮'],
+      /* 느낌·성격 */
+      ['brave', '용감한', '🦸'],
+      ['careful', '조심하는', '🧐'],
+      ['difficult', '어려운', '🧩'],
+      ['expensive', '비싼', '💰'],
+      ['cheap', '싼', '🪙'],
+      ['dangerous', '위험한', '⚠️'],
+      ['safe', '안전한', '🦺'],
+      ['different', '다른', '🔀'],
+      ['special', '특별한', '🌟'],
+      ['famous', '유명한', '🏅'],
+      ['terrible', '끔찍한', '😱'],
+      ['wonderful', '멋진', '🥳'],
+      /* 요리·식사 */
+      ['recipe', '요리법', '📜'],
+      ['ingredient', '재료', '🥣'],
+      ['oven', '오븐', '🔥'],
+      ['fridge', '냉장고', '❄️'],
+      ['snack', '간식', '🍿'],
+      ['breakfast', '아침 식사', '🥞'],
+      ['dinner', '저녁 식사', '🍛'],
+      ['dessert', '디저트', '🍮'],
+      /* 날씨·계절 */
+      ['thunder', '천둥', '⛈️'],
+      ['lightning', '번개', '⚡'],
+      ['fog', '안개', '🌫️'],
+      ['storm', '폭풍', '🌪️'],
+      ['temperature', '온도', '🌡️'],
+      ['season', '계절', '🍂'],
+      ['autumn', '가을', '🍁'],
+      ['spring', '봄', '🌷'],
+      /* 달 */
+      ['January', '1월', ''],
+      ['February', '2월', ''],
+      ['March', '3월', ''],
+      ['April', '4월', ''],
+      ['May', '5월', ''],
+      ['June', '6월', ''],
+      ['July', '7월', ''],
+      ['August', '8월', ''],
+      ['September', '9월', ''],
+      ['October', '10월', ''],
+      ['November', '11월', ''],
+      ['December', '12월', '']
     ],
-    /* -------- 3 : 12~13세 -------- */
+
+    /* ================= 3 : 12~13세 ================= */
     [
-      { en: 'curious', ko: '궁금한', emoji: '🤔' },
-      { en: 'delicious', ko: '맛있는', emoji: '😋' },
-      { en: 'dangerous', ko: '위험한', emoji: '⚠️' },
-      { en: 'generous', ko: '다정한', emoji: '🎁' },
-      { en: 'patient', ko: '참을성 있는', emoji: '⏳' },
-      { en: 'mysterious', ko: '신비로운', emoji: '🔮' },
-      { en: 'hilarious', ko: '아주 웃긴', emoji: '😂' },
-      { en: 'exhausted', ko: '지친', emoji: '😵' },
-      { en: 'environment', ko: '환경', emoji: '🌍' },
-      { en: 'experiment', ko: '실험', emoji: '🧪' },
-      { en: 'imagination', ko: '상상력', emoji: '💭' },
-      { en: 'responsibility', ko: '책임', emoji: '🤝' },
-      { en: 'competition', ko: '경쟁', emoji: '🏆' },
-      { en: 'vocabulary', ko: '어휘', emoji: '📖' },
-      { en: 'celebrate', ko: '축하하다', emoji: '🎊' },
-      { en: 'discover', ko: '발견하다', emoji: '🔍' },
-      { en: 'promise', ko: '약속', emoji: '🤞' },
-      { en: 'schedule', ko: '일정', emoji: '📆' },
-      { en: 'temperature', ko: '온도', emoji: '🌡️' },
-      { en: 'challenge', ko: '도전', emoji: '🧗' },
-      { en: 'evidence', ko: '증거', emoji: '🔎' },
-      { en: 'improve', ko: '향상시키다', emoji: '📈' },
-      { en: 'confidence', ko: '자신감', emoji: '💪' },
-      { en: 'opinion', ko: '의견', emoji: '💬' }
+      /* 생각·사회 */
+      ['environment', '환경', '🌍'],
+      ['experiment', '실험', '🧪'],
+      ['imagination', '상상력', '💭'],
+      ['responsibility', '책임', '🤝'],
+      ['competition', '경쟁', '🏆'],
+      ['vocabulary', '어휘', '📖'],
+      ['knowledge', '지식', '🧠'],
+      ['courage', '용기', '🛡️'],
+      ['freedom', '자유', '🕊️'],
+      ['culture', '문화', '🎭'],
+      ['technology', '기술', '🔧'],
+      ['pollution', '오염', '🏭'],
+      ['opportunity', '기회', '🚪'],
+      ['decision', '결정', '⚖️'],
+      ['experience', '경험', '🧭'],
+      ['attitude', '태도', '🧘'],
+      ['achievement', '성취', '🏅'],
+      ['opinion', '의견', '💬'],
+      ['evidence', '증거', '🔎'],
+      ['confidence', '자신감', '💪'],
+      ['schedule', '일정', '📆'],
+      /* 성격·느낌 */
+      ['curious', '궁금한', '🤔'],
+      ['generous', '너그러운', '🎁'],
+      ['patient', '참을성 있는', '⏳'],
+      ['mysterious', '신비로운', '🔮'],
+      ['hilarious', '아주 웃긴', '😂'],
+      ['exhausted', '지친', '🥵'],
+      ['serious', '진지한', '🧐'],
+      ['polite', '예의 바른', '🙇'],
+      ['honest', '정직한', '😇'],
+      ['stubborn', '고집스러운', '🐂'],
+      ['creative', '창의적인', '🎨'],
+      ['nervous', '긴장한', '😰'],
+      ['confident', '자신 있는', '😎'],
+      ['jealous', '질투하는', '😒'],
+      ['ancient', '고대의', '🏺'],
+      ['modern', '현대의', '🏙️'],
+      /* 움직임 */
+      ['celebrate', '축하하다', '🎊'],
+      ['discover', '발견하다', '🔍'],
+      ['improve', '향상시키다', '📈'],
+      ['promise', '약속하다', '📝'],
+      ['achieve', '달성하다', '🎯'],
+      ['persuade', '설득하다', '🗣️'],
+      ['apologize', '사과하다', '🙏'],
+      ['argue', '논쟁하다', '⚔️'],
+      ['analyze', '분석하다', '🔬'],
+      ['predict', '예측하다', '📊'],
+      ['contribute', '기여하다', '🤲'],
+      ['participate', '참여하다', '🙋'],
+      ['overcome', '극복하다', '🧗'],
+      ['admire', '존경하다', '🌟'],
+      ['complain', '불평하다', '😤'],
+      ['hesitate', '망설이다', '🚦'],
+      ['concentrate', '집중하다', '🧎'],
+      ['observe', '관찰하다', '👁️'],
+      /* 과학·사회 */
+      ['gravity', '중력', '🍎'],
+      ['energy', '에너지', '⚡'],
+      ['climate', '기후', '🌡️'],
+      ['universe', '우주', '🌌'],
+      ['satellite', '위성', '🛰️'],
+      ['chemical', '화학 물질', '⚗️'],
+      ['theory', '이론', '📚'],
+      ['research', '연구', '🗂️'],
+      ['society', '사회', '🏘️'],
+      ['government', '정부', '🏛️'],
+      ['citizen', '시민', '🧑'],
+      ['economy', '경제', '💹'],
+      ['industry', '산업', '🏗️'],
+      ['resource', '자원', '🪙'],
+      ['population', '인구', '👥'],
+      ['orbit', '궤도', '🪐'],
+      /* 자연 현상 */
+      ['earthquake', '지진', '🌋'],
+      ['hurricane', '허리케인', '🌀'],
+      ['drought', '가뭄', '🏜️'],
+      ['fossil', '화석', '🦴'],
+      ['mineral', '광물', '💎'],
+      ['erosion', '침식', '🏞️'],
+      ['avalanche', '눈사태', '🏔️'],
+      ['tide', '조수', '🌊'],
+      /* 일상 */
+      ['talent', '재능', '🎸'],
+      ['habit', '습관', '🔁'],
+      ['memory', '기억', '🗃️'],
+      ['dream', '꿈', '💤'],
+      ['friendship', '우정', '🫂'],
+      ['mistake', '실수', '❌'],
+      ['secret', '비밀', '🤫'],
+      ['adventure', '모험', '🗺️'],
+      ['journey', '여정', '🧳']
     ]
   ];
+
+  var WORDS = BANK.map(function (rows) {
+    return rows.map(function (r) {
+      return { en: r[0], ko: r[1], emoji: r[2] || '' };
+    });
+  });
 
   function shuffle(arr) {
     var a = arr.slice();
@@ -123,30 +456,44 @@
     return a;
   }
 
+  function pool(band) {
+    return WORDS[Math.max(0, Math.min(WORDS.length - 1, band))] || WORDS[0];
+  }
+
   window.Words = {
     all: WORDS,
-    band: function (i) { return WORDS[Math.max(0, Math.min(WORDS.length - 1, i))] || WORDS[0]; },
-    /** 나이대 단어에서 n쌍 뽑기 */
+    band: pool,
+    count: function (band) { return pool(band).length; },
+    /** 나이대 단어에서 n쌍 뽑기 (짝 맞추기 — 그림 카드가 있는 단어 우선) */
     pickPairs: function (band, n) {
-      var pool = shuffle(WORDS[Math.max(0, Math.min(WORDS.length - 1, band))] || WORDS[0]);
-      if (pool.length >= n) return pool.slice(0, n);
+      var all = pool(band);
+      var withPic = all.filter(function (w) { return !!w.emoji; });
+      var first = shuffle(withPic.length >= n ? withPic : all);
+      if (first.length >= n) return first.slice(0, n);
       // 부족하면 위/아래 단계에서 보충
       var extra = [];
       [band - 1, band + 1, 0, 1, 2, 3].forEach(function (b) {
-        if (b >= 0 && b < WORDS.length && b !== band) extra = extra.concat(WORDS[b]);
+        if (b >= 0 && b < WORDS.length && b !== band) {
+          extra = extra.concat(WORDS[b].filter(function (w) { return !!w.emoji; }));
+        }
       });
-      return pool.concat(shuffle(extra)).slice(0, n);
+      return first.concat(shuffle(extra)).slice(0, n);
     },
     /** 보기용 다른 단어들 */
     distractors: function (band, answer, count, key) {
-      var pool = shuffle(WORDS[Math.max(0, Math.min(WORDS.length - 1, band))] || WORDS[0])
-        .concat(shuffle(WORDS[0] || []));
+      var all = pool(band);
+      var others = [];
+      for (var b = 0; b < WORDS.length; b++) {
+        if (b !== band) others = others.concat(WORDS[b]);
+      }
+      var list = shuffle(all).concat(shuffle(others));
       var out = [];
       var seen = {};
       seen[answer[key]] = true;
-      pool.forEach(function (w) {
+      list.forEach(function (w) {
         if (out.length >= count) return;
-        if (!seen[w[key]] && w.emoji !== answer.emoji) {
+        var samePic = answer.emoji && w.emoji && w.emoji === answer.emoji;
+        if (!seen[w[key]] && !samePic && w[key]) {
           seen[w[key]] = true;
           out.push(w);
         }
