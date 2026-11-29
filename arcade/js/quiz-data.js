@@ -350,6 +350,7 @@
           '<span class="q-small">이것은 영어로 무엇일까요?</span>',
         speakText: w.en,
         speakLabel: '영어로 듣기',
+        answerSpeak: w.en,
         choices: choiceSet(w.en, othersEn.map(function (x) { return x.en; })),
         answerText: w.en,
         explain: w.ko + ' = ' + w.en
@@ -365,7 +366,9 @@
         type: 'spell',
         promptHTML: '<span class="q-emoji">' + (w.emoji || '🔤') + '</span>' + w.ko +
           '<span class="q-small">영어 철자로 알맞은 것은?</span>',
-        speakText: null,
+        speakText: w.en,
+        speakLabel: '발음 듣기',
+        answerSpeak: w.en,
         choices: choiceSet(w.en, wrong),
         answerText: w.en,
         explain: w.ko + ' = ' + w.en
@@ -415,6 +418,7 @@
         '<span class="q-small">' + prompt.ko + ' · 반대말은 무엇일까요?</span>',
       speakText: prompt.en,
       speakLabel: '발음 듣기',
+      answerSpeak: ans.en,
       choices: choiceSet(ans.en, others),
       answerText: ans.en,
       explain: prompt.en + ' ↔ ' + ans.en + ' (' + ans.ko + ')'
@@ -434,6 +438,7 @@
         promptHTML: '<span class="q-emoji">' + ph[2] + '</span>' + ph[1] +
           '<span class="q-small">이 말은 영어로 어떻게 할까요?</span>',
         speakText: null,
+        answerSpeak: ph[0],
         choices: choiceSet(ph[0], picked.map(function (x) { return x[0]; })),
         answerText: ph[0],
         explain: ph[1] + ' = ' + ph[0]
@@ -462,7 +467,9 @@
       type: 'form',
       promptHTML: '<span class="q-en">' + f[0] + '</span>' +
         '<span class="q-small">' + f[1] + ' · ' + f[4] + '</span>',
-      speakText: null,
+      speakText: f[0],
+      speakLabel: '발음 듣기',
+      answerSpeak: f[2],
       choices: choiceSet(f[2], f[3]),
       answerText: f[2],
       explain: f[0] + ' → ' + f[2]

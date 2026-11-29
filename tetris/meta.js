@@ -711,30 +711,157 @@
     return out;
   }
 
-  /* ───────────── 영어 발음 (Web Speech API) ───────────── */
+  /* ───────────── 영어 발음 (Web Speech API) ─────────────
+     안드로이드 크롬 · 삼성 인터넷 · 인앱 웹뷰 대응
+     - voiceschanged + en-US/en 음성 안전 선택 (없으면 lang='en-US' 만)
+     - cancel() 직후 speak() 하면 씹히는 버그 → 40ms 뒤 재생
+     - utterance 참조 유지 (GC 로 발음이 끊기지 않게) · paused 면 resume()
+     - speechSynthesis 자체가 없는 웹뷰: 콘솔 에러 없이 false 반환 + 안내 토스트  ───────────── */
   const Speech = {
-    supported: typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function',
+    supported: (() => {
+      try { return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'); } catch (e) { return false; }
+    })(),
+    voices: [],
+    preferred: null,
+    timer: null,
+    seq: 0,
+    current: null,
+    keepAlive: [],
+    lastText: '',
+    spoken: 0,
+    oneshot: false,          // voiceschanged 를 한 번만 걸기
+
     muted() {
       try { return localStorage.getItem(KEY_MUTE) === '1'; } catch (e) { return false; }
     },
+
+    rank(v) {
+      const name = String(v.name || '').toLowerCase();
+      const lang = String(v.lang || '').toLowerCase();
+      let score = 0;
+      if (lang === 'en-us') score += 10;
+      else if (lang.indexOf('en') === 0) score += 5;
+      else score -= 20;
+      if (name.indexOf('google us english') >= 0) score += 6;
+      if (name.indexOf('samantha') >= 0) score += 6;
+      if (name.indexOf('aria') >= 0 || name.indexOf('jenny') >= 0) score += 4;
+      if (name.indexOf('natural') >= 0 || name.indexOf('neural') >= 0) score += 3;
+      if (v.localService) score += 1;
+      return score;
+    },
+
+    loadVoices() {
+      if (!this.supported) return;
+      try { this.voices = window.speechSynthesis.getVoices() || []; } catch (e) { this.voices = []; }
+      if (!this.voices.length) return;
+      const en = this.voices.filter((v) => String(v.lang || '').toLowerCase().indexOf('en') === 0);
+      const pool = (en.length ? en : this.voices).slice().sort((a, b) => this.rank(b) - this.rank(a));
+      this.preferred = pool[0] || null;
+    },
+
+    /** 첫 터치에서 음성 목록을 깨우고 멈춰 있으면 풀어 준다 */
+    warm() {
+      if (!this.supported) return;
+      const sy = window.speechSynthesis;
+      this.loadVoices();
+      try { if (sy.paused) sy.resume(); } catch (e) { /* noop */ }
+    },
+
     speak(text) {
-      if (!this.supported || !text) return false;
+      if (!text) return false;
+      if (!this.supported) return false;         // 콘솔 에러 없이 조용히 실패 (화면에서 안내)
+      const sy = window.speechSynthesis;
+      this.lastText = String(text);
+      this.spoken += 1;
+      const token = ++this.seq;
+
+      // 이전 발음 정리 — cancel() 직후 바로 speak() 하면 일부 안드로이드에서 씹힌다
+      try { sy.cancel(); } catch (e) { /* noop */ }
+      if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+      this.timer = setTimeout(() => {
+        this.timer = null;
+        if (token !== this.seq) return;
+        this.play(String(text), token);
+      }, 40);
+      return true;
+    },
+
+    play(text, token) {
+      if (!this.supported) return false;
+      const sy = window.speechSynthesis;
+      if (!this.voices.length) this.loadVoices();
+      let u;
       try {
-        const u = new SpeechSynthesisUtterance(String(text));
+        u = new SpeechSynthesisUtterance(text);
         u.lang = 'en-US';
         u.rate = 0.88;
         u.pitch = 1.05;
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const en = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
-        if (en) u.voice = en;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-        return true;
+        u.volume = 1;
+        if (this.preferred) u.voice = this.preferred;
       } catch (e) {
         return false;
       }
+      this.current = u;
+      this.keepAlive.push(u);
+      if (this.keepAlive.length > 12) this.keepAlive.splice(0, this.keepAlive.length - 12);
+      u.onend = () => { if (this.current === u) this.current = null; };
+      u.onerror = () => { if (this.current === u) this.current = null; };
+      try {
+        if (sy.paused) sy.resume();
+        sy.speak(u);
+      } catch (e) {
+        return false;
+      }
+      // 첫 speak 이 씹히면 한 번만 다시 시도 (음성 목록이 있을 때만)
+      setTimeout(() => {
+        if (token !== this.seq || this.current !== u) return;
+        let speaking = false, pending = false, paused = false;
+        try { speaking = !!sy.speaking; pending = !!sy.pending; paused = !!sy.paused; } catch (e) { /* noop */ }
+        if (paused) { try { sy.resume(); } catch (e) { /* noop */ } return; }
+        if (!speaking && !pending && this.voices.length) {
+          try { sy.speak(u); } catch (e) { /* noop */ }
+        }
+      }, 900);
+      return true;
+    },
+
+    cancel() {
+      this.seq += 1;
+      if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+      this.current = null;
+      if (!this.supported) return;
+      try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+    },
+
+    _debug() {
+      return {
+        supported: this.supported,
+        voices: this.voices.length,
+        voice: this.preferred ? this.preferred.name + ' / ' + this.preferred.lang : null,
+        spoken: this.spoken,
+        last: this.lastText,
+      };
     },
   };
+
+  if (Speech.supported) {
+    Speech.loadVoices();
+    try {
+      if (typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', () => Speech.loadVoices());
+      } else {
+        window.speechSynthesis.onvoiceschanged = () => Speech.loadVoices();
+      }
+    } catch (e) { /* noop */ }
+    [60, 250, 700, 1500].forEach((ms) => setTimeout(() => Speech.loadVoices(), ms));
+    const warmOnce = () => {
+      Speech.warm();
+      ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => window.removeEventListener(ev, warmOnce));
+    };
+    ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
+      window.addEventListener(ev, warmOnce, { passive: true });
+    });
+  }
 
   /* ───────────── 모달 ───────────── */
   let autoPaused = false;
@@ -758,7 +885,7 @@
         if (window.CoaGame && window.CoaGame.status() === 'paused') window.CoaGame.resume();
       }
     }
-    if (id === 'modal-quiz') { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+    if (id === 'modal-quiz') Speech.cancel();
   }
   function closeAllModals() {
     $$('.modal').forEach((m) => { m.hidden = true; });
@@ -767,7 +894,7 @@
       autoPaused = false;
       if (window.CoaGame && window.CoaGame.status() === 'paused') window.CoaGame.resume();
     }
-    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+    try { Speech.cancel(); } catch (e) { /* noop */ }
   }
 
   let toastTimer = null;
@@ -1087,7 +1214,8 @@
     $('#quiz-speak').addEventListener('click', () => {
       const q = Quiz.qs[Quiz.idx];
       if (!q || !q.speak) return;
-      if (!Speech.supported) { toast('이 브라우저는 발음 듣기를 지원하지 않아요'); return; }
+      if (!Speech.supported) { toast('이 브라우저에서는 음성 합성이 지원되지 않아요'); return; }
+      Speech.warm();
       const played = Speech.speak(q.speak);
       if (!played) toast('발음을 재생할 수 없어요');
     });
@@ -1177,6 +1305,8 @@
     speech: {
       supported: Speech.supported,
       speak: (t) => Speech.speak(t),
+      cancel: () => Speech.cancel(),
+      debug: () => Speech._debug(),
     },
   };
 

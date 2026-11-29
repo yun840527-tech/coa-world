@@ -156,6 +156,8 @@
         elFeedback.textContent = '정답이에요! 👏 ' + (q.explain || '');
         elFeedback.className = 'quiz-feedback';
       }
+      // 정답이 영어 표현이면 한 번 더 또렷하게 들려준다
+      if (q.answerSpeak && window.Speech) Speech.say(q.answerSpeak);
       if (q._firstTry !== false && window.GameStats) GameStats.recordQuizCorrect(q.kind);
       correctCount += 1;
       renderDots();
@@ -169,7 +171,10 @@
       q._firstTry = false;
       btn.classList.add('is-wrong');
       if (window.Sfx) Sfx.wrong();
-      if (window.Speech && q.speakText) Speech.say(q.speakText);
+      if (window.Speech) {
+        var sayIt = q.answerSpeak || q.speakText;
+        if (sayIt) Speech.say(sayIt);
+      }
       if (elFeedback) {
         elFeedback.textContent = '아쉬워요! 정답은 “' + q.answerText + '”예요. 한 번 더!';
         elFeedback.className = 'quiz-feedback bad';
