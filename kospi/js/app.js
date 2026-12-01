@@ -128,8 +128,9 @@
     $('#watchlist').innerHTML = KP.DATA.symbols.map(s => {
       const q = KP.quote(s.sym);
       if (!q) return '';
+      const hasCo = !!COMPANIES()[s.sym];
       return `<li data-sym="${s.sym}" class="${s.sym === S.sym ? 'sel' : ''}">
-        <span class="nm" data-intro="${s.sym}" title="기업 소개 보기"><b>${esc(q.name)}${pos.has(s.sym) ? " <span class='badge sm neutral'>보유</span>" : ''} <span class="nm-i">🏢</span></b>
+        <span class="nm"${hasCo ? ` data-intro="${s.sym}" title="기업 소개 보기"` : ''}><b>${esc(q.name)}${pos.has(s.sym) ? " <span class='badge sm neutral'>보유</span>" : ''}${hasCo ? ' <span class="nm-i">🏢</span>' : ''}</b>
           <small>${esc(s.kind === 'index' ? '지수' : s.kind === 'fx' ? '환율' : s.code)}${q.live ? ' · 실시간' : ''}</small></span>
         ${sparkline(s.sym)}
         <span class="pv">${F.price(q.price, s.sym)}</span>
@@ -1711,7 +1712,10 @@
     const firstPos = KP.state.positions[0];
     if (firstPos && KP.info(firstPos.symbol)) { S.sym = firstPos.symbol; renderAll(); }
 
-    if (window.innerWidth < 720) setTab('market');
+    // ?tab=chart 처럼 바로 열 탭을 지정할 수 있다 (공유·미리보기용)
+    const tabParam = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
+    if (['market', 'chart', 'order', 'record', 'learn'].includes(tabParam)) setTab(tabParam);
+    else if (window.innerWidth < 720) setTab('market');
 
     setInterval(loop, 4000);
     renderPrices();
