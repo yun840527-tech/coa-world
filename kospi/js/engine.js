@@ -236,7 +236,8 @@ const KP = (() => {
       account: { cash: SEED, initial: SEED, createdAt: Date.now() },
       positions: [], orders: [], trades: [], journal: [], alerts: [],
       seq: 1,
-      settings: { autoRefresh: 'manual', simOn: true, showMA60: true },
+      /* simOn(연습 시세 흐름)은 실제 종가 그대로 보이도록 기본 OFF. freeMode(야간·주말 자유 연습)도 기본 OFF. */
+      settings: { autoRefresh: 'manual', simOn: false, showMA60: true, freeMode: false, realDefault: true },
       tm: null,
     };
   }
@@ -300,6 +301,13 @@ const KP = (() => {
     s.v = 2;
     s.owner = id;
     s.settings = Object.assign(blank(id).settings, raw.settings || {});
+    /* 2026-12-01 업데이트: '연습 흐름' 기본값이 OFF로 바뀌었다.
+       예전 저장소에 켜진 채로 남아 있으면 한 번만 꺼서, 실제 종가·실제 차트와 똑같이 보이게 한다.
+       (이후 사용자가 설정에서 다시 켜면 realDefault 표시가 있으므로 그 선택은 유지된다.) */
+    if (!raw.settings || raw.settings.realDefault !== true) {
+      s.settings.simOn = false;
+      s.settings.realDefault = true;
+    }
     for (const k of ['positions', 'orders', 'trades', 'journal', 'alerts']) {
       if (!Array.isArray(s[k])) s[k] = [];
     }
@@ -360,6 +368,73 @@ const KP = (() => {
   }
 
   const nextId = () => state.seq++;
+
+  /* ───────────── 실제 장 시간 (Asia/Seoul) ─────────────
+     - 정규장: 평일 09:00 ~ 15:30 (15:30 은 마감으로 본다)
+     - 그 외(장전·장마감·주말·공휴일)는 '장마감' → 시장가 즉시 체결 대신 예약 주문으로 접수
+     - 연습용 예외: 기록 → 설정의 '야간·주말 자유 연습 모드'를 켜야만 장 시간을 무시한다(기본 OFF)
+     - 설날·추석 등 음력 연휴는 아직 반영하지 않았다(고정 공휴일만). */
+  const MARKET = { tz: 'Asia/Seoul', openMin: 9 * 60, closeMin: 15 * 60 + 30, caption: '정규장 평일 09:00~15:30' };
+
+  /* KRX가 쉬는 고정 날짜 공휴일 (월-일) */
+  const KR_HOLIDAYS = new Set(['01-01', '03-01', '05-05', '06-06', '08-15', '10-03', '10-09', '12-25']);
+  const WD_KO = { Sun: '일', Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토' };
+
+  function kstParts(ts) {
+    const d = ts instanceof Date ? ts : new Date(ts);
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: MARKET.tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false,
+    }).formatToParts(d);
+    const g = t => (parts.find(p => p.type === t) || {}).value;
+    const hh = Number(g('hour')) % 24;
+    const mm = Number(g('minute'));
+    const y = Number(g('year')), mo = Number(g('month')), da = Number(g('day'));
+    return {
+      y, m: mo, d: da, hh, mm, mins: hh * 60 + mm, wd: g('weekday'),
+      key: `${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}`,
+    };
+  }
+
+  const isTradingDay = p => !['Sat', 'Sun'].includes(p.wd) && !KR_HOLIDAYS.has(p.key);
+
+  /* 다음 정규장 개장 시각 (오늘 이미 개장했으면 다음 거래일 09:00) */
+  function nextOpenAt(now = new Date()) {
+    const base = now instanceof Date ? now : new Date(now);
+    for (let i = 0; i < 40; i++) {
+      const p = kstParts(new Date(base.getTime() + i * 86400000));
+      if (!isTradingDay(p)) continue;
+      if (i === 0 && p.mins >= MARKET.openMin) continue;
+      const at = new Date(Date.UTC(p.y, p.m - 1, p.d, Math.floor(MARKET.openMin / 60), MARKET.openMin % 60) - 9 * 3600000);
+      return { at, iso: at.toISOString(), label: `${p.m}/${p.d}(${WD_KO[p.wd]}) 09:00` };
+    }
+    return null;
+  }
+
+  function marketStatus(now = new Date()) {
+    const p = kstParts(now);
+    const weekend = ['Sat', 'Sun'].includes(p.wd);
+    const holiday = KR_HOLIDAYS.has(p.key);
+    const inHours = p.mins >= MARKET.openMin && p.mins < MARKET.closeMin;
+    const open = !weekend && !holiday && inHours;
+    let reason = '';
+    if (!open) {
+      if (weekend) reason = '주말 휴장';
+      else if (holiday) reason = '공휴일 휴장';
+      else if (p.mins < MARKET.openMin) reason = '개장 전 (09:00 이전)';
+      else reason = '정규장 마감 (15:30 이후)';
+    }
+    return {
+      open, label: open ? '장중' : '장마감', caption: MARKET.caption, reason,
+      kst: p, next: open ? null : nextOpenAt(now),
+    };
+  }
+
+  /* 실제로 지금 체결이 가능한가 — 장중이거나, 사용자가 자유 연습 모드를 켠 경우 */
+  function tradeable(now = new Date()) {
+    if (marketStatus(now).open) return true;
+    return !!(state && state.settings && state.settings.freeMode);
+  }
 
   function alert(level, sym, message) {
     state.alerts.unshift({ id: nextId(), level, symbol: sym || null, message, at: Date.now() });
@@ -581,6 +656,43 @@ const KP = (() => {
     return { ok: true, order };
   }
 
+  /* 시장가 주문 — 장중이면 바로 체결, 장마감이면 예약 주문으로 미체결 목록에 접수 */
+  function placeMarket(sym, side, qty, opts = {}) {
+    const q = quote(sym);
+    if (!q) return { ok: false, msg: '종목 정보를 찾을 수 없습니다.' };
+    if (isIndex(sym) || isFx(sym)) return { ok: false, msg: '지수·환율은 주문할 수 없습니다.' };
+    qty = Math.floor(qty);
+    if (!qty || qty < 1) return { ok: false, msg: '수량을 1주 이상 입력하세요.' };
+
+    if (tradeable()) {
+      return side === 'BUY'
+        ? buy(sym, qty, q.price, { sl: opts.sl || null, tp: opts.tp || null, tags: opts.tags || [] })
+        : sell(sym, qty, q.price, { tags: opts.tags || [] });
+    }
+
+    /* ── 장마감 → 다음 장 시작 때 체결될 예약 주문 ── */
+    if (side === 'BUY') {
+      const need = q.price * qty * (1 + FEE.commission);
+      if (need > state.account.cash + 0.5) {
+        return { ok: false, msg: '현금이 부족합니다. 필요 ' + fmt.won(need) + ' / 보유 ' + fmt.won(state.account.cash) };
+      }
+    } else {
+      const pos = position(sym);
+      if (!pos || pos.qty < qty) return { ok: false, msg: '보유 수량이 부족합니다.' };
+    }
+    const ms = marketStatus();
+    const order = {
+      id: nextId(), symbol: sym, name: q.name, side, qty, type: 'MARKET', limit: q.price, refPrice: q.price,
+      status: 'OPEN', reserved: true, reservedAt: Date.now(), fillAt: ms.next ? ms.next.iso : null,
+      createdAt: Date.now(), sl: opts.sl || null, tp: opts.tp || null,
+      tags: opts.tags || [], hadSL: !!opts.sl,
+    };
+    state.orders.unshift(order);
+    alert('order', sym, `${q.name} ${fmt.num(qty)}주 ${side === 'BUY' ? '매수' : '매도'} 예약 주문 접수 (${ms.next ? ms.next.label + ' 장 시작 시 체결 대기' : '다음 장 시작 시 체결 대기'})`);
+    save();
+    return { ok: true, order, reserved: true, market: ms };
+  }
+
   function cancelOrder(id) {
     const o = state.orders.find(x => x.id === id && x.status === 'OPEN');
     if (!o) return { ok: false, msg: '이미 처리된 주문입니다.' };
@@ -591,12 +703,28 @@ const KP = (() => {
     return { ok: true };
   }
 
-  function evaluateOrdersAndStops() {
+  function evaluateOrdersAndStops(now = new Date()) {
     const filled = [];
+    /* 장마감(자유 연습 모드 아님)에는 아무 주문도 체결되지 않는다.
+       예약 주문·지정가·손절/익절 모두 다음 정규장이 열린 뒤에 처리된다. */
+    if (!tradeable(now)) return filled;
     for (const o of state.orders) {
       if (o.status !== 'OPEN') continue;
       const q = quote(o.symbol);
       if (!q) continue;
+      if (o.type === 'MARKET' || o.reserved) {
+        const r = o.side === 'BUY'
+          ? buy(o.symbol, o.qty, q.price, { sl: o.sl, tp: o.tp, reason: '예약 주문 체결(장 시작)', tags: o.tags })
+          : sell(o.symbol, o.qty, q.price, { reason: '예약 주문 체결(장 시작)', tags: o.tags });
+        if (r.ok) {
+          o.status = 'FILLED'; o.filledAt = Date.now(); o.filledPrice = q.price;
+          filled.push(o);
+        } else {
+          o.status = 'REJECTED'; o.rejectedAt = Date.now(); o.rejectMsg = r.msg;
+          alert('order', o.symbol, `${o.name} ${fmt.num(o.qty)}주 예약 주문이 체결되지 않았습니다 — ${r.msg}`);
+        }
+        continue;
+      }
       if (o.side === 'BUY' && q.price <= o.limit) {
         const r = buy(o.symbol, o.qty, o.limit, { sl: o.sl, tp: o.tp, reason: '지정가 매수 체결', tags: o.tags });
         if (r.ok) { o.status = 'FILLED'; o.filledAt = Date.now(); o.filledPrice = o.limit; filled.push(o); }
@@ -618,6 +746,11 @@ const KP = (() => {
     }
     if (filled.length) save();
     return filled;
+  }
+
+  /* 미체결·예약 주문을 사람이 읽기 쉽게 */
+  function openOrders() {
+    return (state.orders || []).filter(o => o.status === 'OPEN');
   }
 
   function setRisk(sym, sl, tp) {
@@ -885,9 +1018,10 @@ const KP = (() => {
     get family() { return family; },
     activeAccount, setAccount, hasPin, checkPin, setPin, clearPin,
     fmt, sma, rsi, series, guide, info, isIndex, isFx, stocks, digits, lastNonNull,
+    MARKET, marketStatus, nextOpenAt, tradeable, kstParts,
     quote, allQuotes, simTick, setLive, liveMap: live, drift, realizedVol,
     position, positionView, totalEquity, equityOf, stats, statsOf, familySummary, feeOf,
-    buy, sell, placeLimit, cancelOrder, evaluateOrdersAndStops, setRisk, alert,
+    buy, sell, placeMarket, placeLimit, cancelOrder, evaluateOrdersAndStops, openOrders, setRisk, alert,
     addJournal, removeJournal, stopVsAverage,
     tm: { start: tmStart, advance: tmAdvance, order: tmOrder, view: tmView, reset: tmReset, available: tmAvailable, log: tmLog },
     save, resetAccount, load: initStorage,

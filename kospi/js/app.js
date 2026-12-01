@@ -45,18 +45,31 @@
 
   /* ───────────── 모드 표시 ───────────── */
   function marketState() {
-    const now = new Date();
-    const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false,
-    }).formatToParts(now);
-    const get = t => (parts.find(p => p.type === t) || {}).value;
-    const hh = +get('hour'), mm = +get('minute'), wd = get('weekday');
-    const mins = hh * 60 + mm;
-    const weekday = !['Sat', 'Sun'].includes(wd);
-    if (!weekday) return { label: '휴장', open: false };
-    if (mins >= 9 * 60 && mins <= 15 * 60 + 30) return { label: '정규장', open: true };
-    if (mins > 15 * 60 + 30) return { label: '장마감', open: false };
-    return { label: '장전', open: false };
+    return KP.marketStatus(new Date());
+  }
+
+  /* `장마감 (정규장 평일 09:00~15:30)` 처럼 한 줄로 */
+  function marketLine() {
+    const ms = marketState();
+    return `${ms.label} (${ms.caption})`;
+  }
+
+  function renderMarketBar() {
+    const ms = marketState();
+    const free = !!KP.state.settings.freeMode;
+    const bar = $('#marketBar');
+    if (!bar) return;
+    bar.classList.toggle('is-open', ms.open);
+    bar.classList.toggle('is-closed', !ms.open);
+    $('#mktLabel').textContent = ms.label;
+    $('#mktCap').textContent = `(${ms.caption})`;
+    $('#mktNote').textContent = ms.open
+      ? '지금 주문하면 현재가로 바로 체결돼요'
+      : (free
+        ? '자유 연습 모드 — 장 시간과 상관없이 즉시 체결 (연습용)'
+        : `시장가 주문은 예약 주문으로 접수 · 다음 장 ${ms.next ? ms.next.label : '시작 시'}`);
+    const chip = $('#mktFreeChip');
+    if (chip) chip.classList.toggle('hidden', !free);
   }
 
   function renderClock() {
@@ -98,7 +111,7 @@
     const rows = ['^KS11', '^KQ11', 'KRW=X'].map(sym => {
       const q = KP.quote(sym);
       if (!q) return '';
-      return `<div class="idxcard"><div class="n">${esc(q.name)}${q.live ? ' · 실시간' : ' · 연습'}</div>
+      return `<div class="idxcard"><div class="n">${esc(q.name)}${q.live ? ' · 실시간' : ' · 종가'}</div>
         <div class="v">${F.price(q.price, sym)}</div>
         <div class="c ${F.cls(q.changePct)}">${F.pct(q.changePct)}</div></div>`;
     });
@@ -275,7 +288,7 @@
     if (!q) return;
     $('#symName').textContent = q.name;
     $('#symCode').textContent = q.code;
-    $('#priceMode').textContent = q.live ? '실시간(지연)' : '기준 종가';
+    $('#priceMode').textContent = q.live ? '실시간(지연)' : (q.simulated ? '연습 흐름' : '기준 종가');
     $('#priceMode').className = 'badge sm' + (q.live ? ' live' : '');
     $('#symPrice').textContent = F.price(q.price, S.sym);
     $('#symPrice').className = F.cls(q.changePct);
@@ -348,14 +361,41 @@
     $$('#typeSeg button').forEach(b => b.classList.toggle('active', b.dataset.type === S.type));
     $('#limitWrap').classList.toggle('hidden', S.type !== 'LIMIT');
     $('#riskWrap').classList.toggle('hidden', S.side !== 'BUY');
-    $('#btnOrder').textContent = S.side === 'BUY' ? '매수 주문' : '매도 주문';
-    $('#btnOrder').className = 'btn big ' + (S.side === 'BUY' ? 'primary' : 'danger');
+    renderOrderMode();
     if (!$('#limitPrice').value) $('#limitPrice').value = Math.round((KP.quote(S.sym) || {}).price || 0);
 
     renderQuickButtons();
     updateOrderDynamics();
     renderOpenOrders();
     renderRiskList();
+  }
+
+  /* 주문 화면 상단의 장 시간 안내 + 주문 버튼 문구 */
+  function renderOrderMode() {
+    const ms = marketState();
+    const free = !!KP.state.settings.freeMode;
+    const buy = S.side === 'BUY';
+    const label = buy ? '매수' : '매도';
+    const blockImmediate = S.type === 'MARKET' && !ms.open && !free;
+
+    const box = $('#mktNotice');
+    if (box) {
+      box.classList.toggle('is-open', ms.open);
+      box.classList.toggle('is-free', free && !ms.open);
+      $('#mnTitle').textContent = `${ms.open ? '장중' : '장마감'} (${ms.caption})`;
+      $('#mnBody').innerHTML = ms.open
+        ? '지금은 정규장 시간입니다. <b>시장가 주문은 현재가로 바로 체결</b>됩니다.'
+        : free
+          ? '야간·주말 자유 연습 모드가 켜져 있어 장 시간과 상관없이 <b>즉시 체결</b>됩니다. (실제 장과 다름)'
+          : `지금은 ${esc(ms.reason)}입니다. 시장가로 주문하면 <b>${ms.next ? ms.next.label : '다음 장 시작'}에 체결되는 예약 주문</b>으로 미체결 목록에 접수됩니다.`;
+      $('#freeModeToggle').checked = free;
+    }
+
+    const btn = $('#btnOrder');
+    btn.textContent = blockImmediate
+      ? `예약 ${label} 주문 접수 (다음 장 시작 체결)`
+      : (S.type === 'LIMIT' ? `지정가 ${label} 주문` : `${label} 주문`);
+    btn.className = 'btn big ' + (buy ? 'primary' : 'danger') + (blockImmediate ? ' reserved' : '');
   }
 
   function renderQuickButtons() {
@@ -422,12 +462,20 @@
   function renderOpenOrders() {
     const open = KP.state.orders.filter(o => o.status === 'OPEN');
     $('#openOrderCount').textContent = open.length ? `${open.length}건` : '';
-    $('#openOrders').innerHTML = open.map(o => `
+    $('#openOrders').innerHTML = open.map(o => {
+      const reserved = o.type === 'MARKET' || o.reserved;
+      const when = reserved && o.fillAt ? new Date(o.fillAt) : null;
+      const whenLabel = when
+        ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(when)
+        : '';
+      return `
       <li><div class="row-between"><b>${esc(o.name)} ${o.side === 'BUY' ? '매수' : '매도'} ${F.num(o.qty)}주</b>
-        <span class="${o.side === 'BUY' ? 'up' : 'down'}">${F.price(o.limit, o.symbol)}</span></div>
-        <div class="row-sub"><span>지정가 · ${F.ago(o.createdAt)}</span><span>미체결</span></div>
-        <div class="mini-actions"><button class="btn tiny ghost" data-action="cancel-order" data-id="${o.id}">주문 취소</button></div></li>`).join('')
-      || '<li class="empty">미체결 주문이 없습니다.</li>';
+        <span class="${o.side === 'BUY' ? 'up' : 'down'}">${F.price(reserved ? (o.refPrice || o.limit) : o.limit, o.symbol)}</span></div>
+        <div class="row-sub"><span>${reserved ? `예약 시장가${whenLabel ? ' · ' + esc(whenLabel) + ' 장 시작 대기' : ''}` : '지정가'} · ${F.ago(o.createdAt)}</span>
+          <span class="${reserved ? 'warn' : ''}">${reserved ? '예약 (미체결)' : '미체결'}</span></div>
+        <div class="mini-actions"><button class="btn tiny ghost" data-action="cancel-order" data-id="${o.id}">주문 취소</button></div></li>`;
+    }).join('')
+      || '<li class="empty">미체결·예약 주문이 없습니다.</li>';
   }
 
   function renderRiskList() {
@@ -535,6 +583,7 @@
 
     $('#simToggle').checked = !!KP.state.settings.simOn;
     $('#ma60Toggle').checked = !!KP.state.settings.showMA60;
+    if ($('#freeModeToggle2')) $('#freeModeToggle2').checked = !!KP.state.settings.freeMode;
     const pinOn = KP.hasPin(who.id);
     $('#pinState').textContent = pinOn ? '걸려 있음' : '없음';
     $('#btnPin').textContent = pinOn ? 'PIN 바꾸기' : '잠금 설정';
@@ -605,9 +654,11 @@
     renderRecord();
     renderLearn();
     renderCompanyBook();
+    renderMarketBar();
   }
 
   function renderPrices() {
+    renderMarketBar();
     renderIndexStrip();
     renderWatchlist();
     renderSymbolHead();
@@ -1030,14 +1081,18 @@
     const amount = price * qty;
     const fee = KP.feeOf(amount, S.side);
     const p = KP.position(S.sym);
+    const ms = marketState();
+    const free = !!KP.state.settings.freeMode;
+    const reserved = S.type === 'MARKET' && !ms.open && !free;
 
     const rows = `
       <div class="r"><span>종목</span><span>${esc(q.name)} (${esc(q.code)})</span></div>
-      <div class="r"><span>구분</span><span>${S.side === 'BUY' ? '매수' : '매도'} · ${S.type === 'LIMIT' ? '지정가' : '시장가'}</span></div>
+      <div class="r"><span>구분</span><span>${S.side === 'BUY' ? '매수' : '매도'} · ${S.type === 'LIMIT' ? '지정가' : (reserved ? '시장가 → 예약' : '시장가')}</span></div>
       <div class="r"><span>가격 × 수량</span><span>${F.price(price, S.sym)} × ${F.num(qty)}</span></div>
       <div class="r"><span>수수료</span><span>${F.num(Math.round(fee.commission + fee.tax))}원</span></div>
       <div class="r"><span>${S.side === 'BUY' ? '필요 금액' : '받는 금액'}</span><span>${F.num(Math.round(S.side === 'BUY' ? amount + fee.commission : amount - fee.commission - fee.tax))}원</span></div>
       <div class="r"><span>손절 / 익절</span><span>${sl ? F.price(sl, S.sym) : '미설정'} / ${tp ? F.price(tp, S.sym) : '미설정'}</span></div>
+      ${reserved ? `<div class="r"><span>체결</span><span class="warn">장마감 → 예약 주문 (${ms.next ? ms.next.label : '다음 장'} 시작 시 체결 대기)</span></div>` : ''}
       ${p ? `<div class="r"><span>현재 보유</span><span>${F.num(p.qty)}주 · 평단 ${F.price(p.avg, S.sym)}</span></div>` : ''}`;
 
     if (S.side === 'BUY') {
@@ -1048,7 +1103,7 @@
       ];
       let ok = await openConfirm({
         title: '매수 전 3초 원칙 체크',
-        rows, checks, okLabel: '매수 주문', countdown: 3,
+        rows, checks, okLabel: reserved ? '예약 매수 접수' : '매수 주문', countdown: 3,
       });
       if (!ok) return;
       if (!sl) {
@@ -1064,7 +1119,7 @@
     } else {
       const ok = await openConfirm({
         title: '매도 확인',
-        rows, checks: null, okLabel: '매도 주문',
+        rows, checks: null, okLabel: reserved ? '예약 매도 접수' : '매도 주문',
       });
       if (!ok) return;
     }
@@ -1072,15 +1127,17 @@
     let r;
     if (S.type === 'LIMIT') {
       r = KP.placeLimit(S.sym, S.side, qty, price, { sl, tp, tags: [] });
-    } else if (S.side === 'BUY') {
-      r = KP.buy(S.sym, qty, q.price, { sl: sl || null, tp: tp || null });
     } else {
-      r = KP.sell(S.sym, qty, q.price, {});
+      r = KP.placeMarket(S.sym, S.side, qty, { sl: sl || null, tp: tp || null, tags: [] });
     }
     if (!r.ok) { toast('주문 실패', r.msg, 'err'); return; }
-    toast(S.type === 'LIMIT' ? '지정가 접수' : '체결 완료',
-      S.type === 'LIMIT' ? `${q.name} ${F.num(qty)}주 ${F.price(price, S.sym)} 접수` :
-        `${q.name} ${F.num(qty)}주 ${S.side === 'BUY' ? '매수' : '매도'} · ${F.price(price, S.sym)}`);
+    if (r.reserved) {
+      toast('예약 주문 접수', `${q.name} ${F.num(qty)}주 · ${ms.next ? ms.next.label : '다음 장'} 시작 시 체결 대기 (미체결 목록)`, 'warn');
+    } else if (S.type === 'LIMIT') {
+      toast('지정가 접수', `${q.name} ${F.num(qty)}주 ${F.price(price, S.sym)} 접수` + (ms.open || free ? '' : ' · 다음 장 시작 후 체결 여부 확인'));
+    } else {
+      toast('체결 완료', `${q.name} ${F.num(qty)}주 ${S.side === 'BUY' ? '매수' : '매도'} · ${F.price(price, S.sym)}`);
+    }
     $('#qty').value = 1;
     $('#slPrice').value = '';
     $('#tpPrice').value = '';
@@ -1622,6 +1679,22 @@
       renderPrices();
       toast(e.target.checked ? '연습 흐름 켜짐' : '가격 고정', e.target.checked ? '기준 종가에서 가상으로 움직입니다. 실제 시세가 아닙니다.' : '기준 종가로 고정했습니다.', 'warn');
     });
+
+    /* 야간·주말 자유 연습 모드 (기본 OFF — 실제 장마감을 따른다) */
+    const setFreeMode = (on) => {
+      KP.state.settings.freeMode = !!on;
+      KP.save();
+      renderOrderMode();
+      renderMarketBar();
+      renderOpenOrders();
+      toast(on ? '자유 연습 모드 켜짐' : '실제 장 시간 적용', on
+        ? '이제 장 시간과 상관없이 주문이 바로 체결됩니다. 실제 장과 다른 연습용 설정이에요.'
+        : '장마감에는 주문이 예약 주문으로 접수됩니다.', 'warn');
+    };
+    ['#freeModeToggle', '#freeModeToggle2'].forEach(sel => {
+      const el = $(sel);
+      if (el) el.addEventListener('change', (e) => setFreeMode(e.target.checked));
+    });
     $('#ma60Toggle').addEventListener('change', (e) => {
       KP.state.settings.showMA60 = e.target.checked;
       KP.save();
@@ -1674,6 +1747,8 @@
     KP.simTick();
     const filled = KP.evaluateOrdersAndStops();
     renderPrices();
+    renderMarketBar();
+    if (document.body.dataset.tab === 'order') { renderOrderMode(); renderOpenOrders(); }
     if (filled.length) {
       const sl = filled.filter(f => f.auto === 'SL').length;
       const tp = filled.filter(f => f.auto === 'TP').length;
@@ -1695,7 +1770,8 @@
         <li><b>수집 시각</b> — ${esc(meta.generated || '')}</li>
       </ul>
       <p><b>실시간 시도</b> 버튼을 누르면 네이버 금융을 직접 호출해 보고, 막히면 읽기 프록시(r.jina.ai)를 한 번 거쳐 봅니다. 성공하면 그 종목만 '실시간(지연)'으로 표시하고, 실패하면 이 기준 데이터로 계속 연습합니다. <b>어떤 경우에도 기준 데이터를 실시간인 것처럼 표시하지 않습니다.</b></p>
-      <p>가격이 실제로 움직이지 않으면 손절·익절 연습이 안 되므로, 설정에서 <b>연습 시세 흐름</b>을 켜면 실제 변동성(최근 20일)만큼 가상으로 움직입니다. 이때는 화면에 '연습 흐름'이라고 표시됩니다.</p>
+      <p>차트·현재가는 기본 설정에서 <b>실제 종가 그대로</b>입니다. 가상으로 움직이는 '연습 흐름'은 <b>기본값이 꺼져</b> 있고, 손절·익절을 움직이며 연습하고 싶을 때만 기록 → 설정에서 켜면 됩니다(켜면 화면에 '연습 흐름'으로 표시).</p>
+      <p><b>장 시간</b>은 한국 시간(<b>Asia/Seoul</b>) 기준 <b>평일 09:00~15:30</b>만 '장중'입니다. 그 외(15:30 이후·09:00 이전·토/일·공휴일)는 <b>장마감</b>으로 처리해서, 시장가 주문을 넣으면 바로 체결되지 않고 <b>예약 주문</b>으로 미체결 목록에 쌓였다가 다음 장이 열릴 때 체결됩니다. 밤에 아이들과 바로 체결을 해보고 싶으면 주문 화면이나 설정의 <b>야간·주말 자유 연습 모드</b>를 켜세요(기본 꺼짐).</p>
       <p>모든 잔고·체결·일지는 이 브라우저의 localStorage에만 저장되고 서버로 보내지 않습니다. 실제 주문·결제 기능은 없습니다.</p>
     </div>`;
 

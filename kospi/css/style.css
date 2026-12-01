@@ -817,3 +817,40 @@ input[type="range"]::-webkit-slider-thumb {
   .acct-grid { grid-template-columns: 1fr 1fr; }
   .chart-readout .ro-grid { grid-template-columns: repeat(8, minmax(0,1fr)); }
 }
+
+/* ── 장 시간 띠 (상단) ─────────────────────────────────── */
+.mktbar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 7px 13px; font-size: 11.5px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(246, 70, 93, .10), rgba(246, 70, 93, .03));
+}
+.mktbar.is-open { background: linear-gradient(180deg, rgba(52, 211, 153, .10), rgba(52, 211, 153, .03)); }
+.mkt-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--down); box-shadow: 0 0 0 3px rgba(246, 70, 93, .15); flex: 0 0 auto; }
+.mktbar.is-open .mkt-dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(52, 211, 153, .18); }
+.mkt-label { font-size: 12px; font-weight: 800; color: var(--up); }
+.mktbar.is-open .mkt-label { color: var(--accent); }
+.mkt-cap { font-size: 10.5px; color: var(--dim2); }
+.mkt-note { flex: 1 1 110px; min-width: 0; color: var(--dim); font-size: 11px; line-height: 1.35; }
+.warn { color: var(--warn); }
+
+/* ── 주문 화면 장 시간 안내 ───────────────────────────── */
+.mkt-notice {
+  margin: 10px 0 12px; padding: 10px 11px; border-radius: 12px;
+  border: 1px solid rgba(246, 70, 93, .28); background: rgba(246, 70, 93, .07);
+}
+.mkt-notice.is-open { border-color: rgba(52, 211, 153, .3); background: rgba(52, 211, 153, .06); }
+.mkt-notice.is-free { border-color: rgba(247, 201, 72, .34); background: rgba(247, 201, 72, .08); }
+.mn-head { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.mn-head .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--down); flex: 0 0 auto; }
+.mkt-notice.is-open .mn-head .dot { background: var(--accent); }
+.mkt-notice.is-free .mn-head .dot { background: var(--warn); }
+.mn-body { margin: 6px 0 9px; font-size: 11.5px; line-height: 1.55; color: var(--dim); }
+.mkt-notice .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+.mkt-notice .row em { font-style: normal; font-size: 10.5px; }
+.btn.reserved { background: linear-gradient(180deg, #b8801f, #8a5a12); border-color: #cf952f; color: #fff8e6; }
+
+@media (max-width: 430px) {
+  .mktbar { padding: 6px 10px; gap: 5px; }
+  .mkt-note { flex: 1 1 100%; font-size: 10.5px; }
+}

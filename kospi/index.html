@@ -7,7 +7,7 @@
 <meta name="description" content="코스피 가상 모의투자 학습 터미널 — 가족 4개 계정(엄마·아빠·솜이·쭈니), 1천만 원 가상 시드, 손절·익절 연습, 가족 랭킹, 기업 소개. 실제 주문·결제 없음.">
 <title>코스피 가상 모의투자 · 우리 가족 학습 터미널</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23070d0b'/><path d='M12 44l12-14 8 8 10-16 8 6' stroke='%2334d399' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='50' cy='28' r='4' fill='%23f6465d'/></svg>">
-<link rel="stylesheet" href="css/style.css?v=20261201c">
+<link rel="stylesheet" href="css/style.css?v=20261201d">
 <script>window.__kpErrors = [];window.addEventListener('error', function (e) { try { window.__kpErrors.push(String(e.message) + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno); } catch (x) {} });</script>
 </head>
 <body data-tab="market">
@@ -30,6 +30,14 @@
     <button class="btn icon" id="btnRefresh" aria-label="새로고침" title="새로고침">⟳</button>
   </div>
 </header>
+
+<div class="mktbar is-closed" id="marketBar" aria-live="polite">
+  <span class="mkt-dot" aria-hidden="true"></span>
+  <b class="mkt-label" id="mktLabel">장마감</b>
+  <span class="mkt-cap" id="mktCap">(정규장 평일 09:00~15:30)</span>
+  <span class="mkt-note" id="mktNote">시장가 주문은 예약 주문으로 접수</span>
+  <span class="badge warn hidden" id="mktFreeChip">자유 연습</span>
+</div>
 
 <div class="modebar" id="modebar">
   <span class="badge" id="modeBadge">연습 데이터</span>
@@ -158,6 +166,15 @@
         <button data-side="SELL">매도</button>
       </div>
 
+      <div class="mkt-notice" id="mktNotice">
+        <div class="mn-head"><span class="dot" aria-hidden="true"></span><b id="mnTitle">장마감 (정규장 평일 09:00~15:30)</b></div>
+        <p class="mn-body" id="mnBody">지금은 정규장이 끝났습니다. 시장가로 주문하면 예약 주문으로 접수됩니다.</p>
+        <label class="row"><span>야간·주말 자유 연습 모드 <em class="muted">기본 꺼짐</em></span>
+          <input type="checkbox" id="freeModeToggle">
+        </label>
+        <p class="fine">켜면 장 시간과 상관없이 바로 체결됩니다. 밤에 아이들과 연습할 때만 쓰고, 평소엔 꺼두세요.</p>
+      </div>
+
       <label class="field">
         <span>종목</span>
         <select id="orderSymbol"></select>
@@ -211,7 +228,7 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>미체결 지정가</h2><span class="muted" id="openOrderCount"></span></div>
+      <div class="card-head"><h2>미체결 · 예약 주문</h2><span class="muted" id="openOrderCount"></span></div>
       <ul class="list" id="openOrders"></ul>
     </div>
 
@@ -269,10 +286,14 @@
     <div class="card">
       <div class="card-head"><h2>설정</h2></div>
       <div class="settings">
-        <label class="row"><span>연습 시세 흐름 (가상 변동)</span>
-          <input type="checkbox" id="simToggle" checked>
+        <label class="row"><span>연습 시세 흐름 (가상 변동) <em class="muted">기본 꺼짐</em></span>
+          <input type="checkbox" id="simToggle">
         </label>
-        <p class="fine">켜면 기준 종가에서 실제 변동성만큼 가상으로 움직여 손절·익절을 연습할 수 있습니다. 실제 시세가 아닙니다.</p>
+        <p class="fine">기본값은 <b>꺼짐</b>입니다. 꺼져 있으면 차트·현재가가 실제 네이버 금융 일봉 종가 그대로 보입니다. 켜면 기준 종가에서 실제 변동성만큼 가상으로 움직여 손절·익절을 연습할 수 있습니다(실제 시세 아님).</p>
+        <label class="row"><span>야간·주말 자유 연습 모드 <em class="muted">기본 꺼짐</em></span>
+          <input type="checkbox" id="freeModeToggle2">
+        </label>
+        <p class="fine">기본값은 <b>꺼짐</b>이라 장마감(평일 15:30 이후·주말·공휴일)에는 시장가 주문이 예약 주문으로 접수됩니다. 켜면 장 시간을 무시하고 즉시 체결됩니다.</p>
         <label class="row"><span>MA60 선 표시</span><input type="checkbox" id="ma60Toggle" checked></label>
         <div class="row">
           <span>내 계정 잠금 PIN <small class="muted" id="pinState"></small></span>
@@ -436,10 +457,10 @@
 
 <div class="toasts" id="toasts"></div>
 
-<script src="js/data.js?v=20261201c"></script>
-<script src="js/companies.js?v=20261201c"></script>
-<script src="js/engine.js?v=20261201c"></script>
-<script src="js/chart.js?v=20261201c"></script>
-<script src="js/app.js?v=20261201c"></script>
+<script src="js/data.js?v=20261201d"></script>
+<script src="js/companies.js?v=20261201d"></script>
+<script src="js/engine.js?v=20261201d"></script>
+<script src="js/chart.js?v=20261201d"></script>
+<script src="js/app.js?v=20261201d"></script>
 </body>
 </html>
