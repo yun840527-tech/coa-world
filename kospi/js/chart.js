@@ -6,12 +6,58 @@
      (손가락에 툴팁이 가리지 않도록) 마우스는 기존처럼 떠 있는 툴팁을 씁니다.
    ========================================================================== */
 (function () {
-  const COL = {
-    up: '#f6465d', down: '#3b82f6',
-    grid: '#16241f', axis: '#5b7169', text: '#8faea3',
-    ma5: '#f7c948', ma20: '#5eb0f5', ma60: '#c084fc', rsi: '#34d399',
-    cross: 'rgba(148,183,171,.45)',
+  /* 테마 팔레트 — html.theme-light 가 붙으면 라이트 팔레트로 그립니다.
+     (파라미터가 없으면 아래 dark 그대로 = 기존 화면과 100% 동일) */
+  const PALETTES = {
+    dark: {
+      bg: null,                      // null = 캔버스를 비워 카드 그라데이션을 그대로 보여준다
+      up: '#f6465d', down: '#3b82f6',
+      grid: '#16241f', axis: '#5b7169', text: '#8faea3',
+      ma5: '#f7c948', ma20: '#5eb0f5', ma60: '#c084fc', rsi: '#34d399',
+      cross: 'rgba(148,183,171,.45)',
+      subLabel: '#53736a', tick: '#4e655d',
+      guideUp: 'rgba(246,70,93,.3)', guideDown: 'rgba(59,130,246,.3)',
+      volUp: 'rgba(246,70,93,.42)', volDown: 'rgba(59,130,246,.42)',
+      candleUpFill: '#0c1714',      // 상승(양봉) 몸통은 배경색으로 비워 그린다
+      hoverFill: '#0d1b17', hoverLine: '#2c4a40', hoverText: '#cfe9df',
+      priceLine: '#e7f5ef',
+    },
+    light: {
+      bg: '#ffffff',
+      up: '#e0242f', down: '#1d6ff2',
+      grid: '#e6ebf2', axis: '#64748b', text: '#475569',
+      ma5: '#d97706', ma20: '#2563eb', ma60: '#9333ea', rsi: '#059669',
+      cross: 'rgba(51,65,85,.40)',
+      subLabel: '#64748b', tick: '#64748b',
+      guideUp: 'rgba(224,36,47,.35)', guideDown: 'rgba(29,111,242,.35)',
+      volUp: 'rgba(224,36,47,.40)', volDown: 'rgba(29,111,242,.40)',
+      candleUpFill: '#ffffff',
+      hoverFill: '#ffffff', hoverLine: '#94a3b8', hoverText: '#0f172a',
+      priceLine: '#0f172a',
+    },
   };
+  const COL = {};
+  let curTheme = 'dark';
+
+  function applyTheme() {
+    const light = !!(document.documentElement && document.documentElement.classList.contains('theme-light'));
+    curTheme = light ? 'light' : 'dark';
+    Object.assign(COL, PALETTES[curTheme]);
+    return curTheme;
+  }
+  applyTheme();
+
+  /* 색 위에 얹는 글자색 — 밝은 채움엔 어두운 글씨, 어두운 채움엔 흰 글씨 */
+  function onColor(hex) {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return '#ffffff';
+    let h = m[1];
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const ch = (i) => parseInt(h.slice(i, i + 2), 16) / 255;
+    const lin = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    const L = 0.2126 * lin(ch(0)) + 0.7152 * lin(ch(2)) + 0.0722 * lin(ch(4));
+    return L > 0.5 ? '#0b1220' : '#ffffff';
+  }
 
   class PriceChart {
     constructor(canvas, tipEl) {
@@ -129,6 +175,7 @@
       this.cv.style.width = '100%';
       this.cv.style.height = h + 'px';
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      applyTheme();
       this.W = w; this.H = h; this.dpr = dpr;
       this.draw();
     }
@@ -168,7 +215,9 @@
     draw() {
       const ctx = this.ctx, W = this.W, H = this.H;
       if (!ctx || !W || !H) return;
+      applyTheme();
       ctx.clearRect(0, 0, W, H);
+      if (COL.bg) { ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H); }
       const d = this.data;
       if (!d || !d.candles || !d.candles.length) return;
       const sym = d.symbol;
@@ -241,7 +290,7 @@
         const yo = y(c[1]), yc = y(c[4]);
         const t = Math.min(yo, yc), hh = Math.max(1, Math.abs(yc - yo));
         if (up) {
-          ctx.fillStyle = '#0c1714'; ctx.fillRect(x - bw / 2, t, bw, hh);
+          ctx.fillStyle = COL.candleUpFill; ctx.fillRect(x - bw / 2, t, bw, hh);
           ctx.strokeRect(x - bw / 2 + .5, t + .5, Math.max(1, bw - 1), Math.max(1, hh));
         } else {
           ctx.fillStyle = color; ctx.fillRect(x - bw / 2, t, bw, hh);
@@ -280,7 +329,7 @@
           const label = ln.label;
           const tw = ctx.measureText(label).width + 6;
           ctx.fillRect(pl.x1 - tw, yy - 6, tw, 11);
-          ctx.fillStyle = '#06100d';
+          ctx.fillStyle = onColor(ln.color);
           ctx.fillText(label, pl.x1 - tw + 3, yy + 2.5);
         }
       }
@@ -288,17 +337,18 @@
       /* ── 7) 현재가 (연습/실시간) ── */
       if (this.opts.price) {
         const yy = Math.round(y(this.opts.price)) + .5;
-        ctx.strokeStyle = this.opts.priceColor || '#e7f5ef';
+        const pCol = this.opts.priceColor || COL.priceLine;
+        ctx.strokeStyle = pCol;
         ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(pl.x0, yy); ctx.lineTo(pl.x1, yy); ctx.stroke();
         ctx.setLineDash([]);
         const tag = KP.fmt.price(this.opts.price, sym);
-        ctx.fillStyle = this.opts.priceColor || '#e7f5ef';
+        ctx.fillStyle = pCol;
         const tw = ctx.measureText(tag).width + 8;
         const boxW = Math.min(axisR - 3, tw);
         const boxY = Math.max(priceTop, Math.min(priceBot - 13, yy - 7));
         ctx.fillRect(pl.x1 + 1, boxY, boxW, 14);
-        ctx.fillStyle = '#06100d';
+        ctx.fillStyle = onColor(pCol);
         ctx.fillText(tag.length > 12 ? tag.slice(0, 12) : tag, pl.x1 + 4, boxY + 10);
       }
 
@@ -309,13 +359,13 @@
         for (let i = 0; i < n; i++) {
           const c = d.candles[i];
           const hh = (c[5] || 0) / vmax * (volBot - volTop);
-          ctx.fillStyle = c[4] >= c[1] ? 'rgba(246,70,93,.42)' : 'rgba(59,130,246,.42)';
+          ctx.fillStyle = c[4] >= c[1] ? COL.volUp : COL.volDown;
           ctx.fillRect(pl.x0 + slot * i + (slot - bw) / 2, volBot - hh, bw, hh);
         }
       }
       ctx.strokeStyle = COL.grid;
       ctx.beginPath(); ctx.moveTo(pl.x0, volBot + .5); ctx.lineTo(pl.x1, volBot + .5); ctx.stroke();
-      ctx.fillStyle = '#53736a';
+      ctx.fillStyle = COL.subLabel;
       ctx.fillText('거래량', pl.x0 + 2, volTop + 8);
 
       /* ── 9) RSI ── */
@@ -323,11 +373,11 @@
       ctx.beginPath(); ctx.moveTo(pl.x0, rsiTop + .5); ctx.lineTo(pl.x1, rsiTop + .5); ctx.stroke();
       const ry = v => rsiBot - (v / 100) * (rsiBot - rsiTop);
       [30, 70].forEach(lv => {
-        ctx.strokeStyle = lv === 70 ? 'rgba(246,70,93,.3)' : 'rgba(59,130,246,.3)';
+        ctx.strokeStyle = lv === 70 ? COL.guideUp : COL.guideDown;
         ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(pl.x0, ry(lv)); ctx.lineTo(pl.x1, ry(lv)); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#4e655d'; ctx.fillText(String(lv), pl.x1 + 5, ry(lv) + 3);
+        ctx.fillStyle = COL.tick; ctx.fillText(String(lv), pl.x1 + 5, ry(lv) + 3);
       });
       if (d.rsi14) {
         ctx.beginPath();
@@ -340,7 +390,7 @@
         }
         ctx.strokeStyle = COL.rsi; ctx.lineWidth = 1.2; ctx.stroke();
       }
-      ctx.fillStyle = '#53736a';
+      ctx.fillStyle = COL.subLabel;
       ctx.fillText('RSI 14', pl.x0 + 2, rsiTop + 9);
 
       /* ── 10) x축 날짜: 겹치면 건너뛴다 ── */
@@ -354,7 +404,7 @@
         let x = pl.x0 + slot * i + slot / 2;
         x = Math.max(pl.x0 + tw / 2, Math.min(pl.x1 - tw / 2, x));
         if (x - tw / 2 < lastRight + 8) continue;
-        ctx.fillStyle = '#4e655d';
+        ctx.fillStyle = COL.tick;
         ctx.fillText(lbl, x, H - 4);
         lastRight = x + tw / 2;
       }
@@ -375,11 +425,11 @@
         const tag = KP.fmt.price(c[4], sym);
         const tw = Math.min(axisR - 2, ctx.measureText(tag).width + 10);
         const boxY = Math.max(priceTop, Math.min(priceBot - 13, yy - 7));
-        ctx.fillStyle = '#0d1b17';
-        ctx.strokeStyle = '#2c4a40';
+        ctx.fillStyle = COL.hoverFill;
+        ctx.strokeStyle = COL.hoverLine;
         ctx.fillRect(pl.x1 + 1, boxY, tw, 14);
         ctx.strokeRect(pl.x1 + 1.5, boxY + .5, tw - 1, 13);
-        ctx.fillStyle = '#cfe9df';
+        ctx.fillStyle = COL.hoverText;
         ctx.fillText(tag, pl.x1 + 4, boxY + 10);
       }
     }

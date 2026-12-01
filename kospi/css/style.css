@@ -907,3 +907,260 @@ body.is-embed .card-head { margin-bottom: 8px; }
 /* 하단 탭 */
 body.is-embed .tabbar button { font-size: 9.5px; gap: 0; }
 body.is-embed .tabbar button span { font-size: 15px; }
+
+/* ══════════════════════════════════════════════════════════════
+   라이트 테마 — ?theme=light  (2026-12-01 추가)
+   솜이쭈니 앱이 밝은 배경 화면 안에 iframe 으로 넣을 때 씁니다.
+   html 에 theme-light 클래스가 붙었을 때만 적용되고,
+   파라미터가 없으면 위의 다크 테마가 그대로 유지됩니다.
+   ══════════════════════════════════════════════════════════════ */
+html.theme-light {
+  color-scheme: light;              /* select 목록·숫자 입력 등 브라우저 기본 UI 까지 밝게 */
+  --bg: #f8fafc;
+  --bg2: #f1f5f9;
+  --card: #ffffff;
+  --card2: #ffffff;
+  --line: #e2e8f0;
+  --line2: #cbd5e1;
+  --text: #0f172a;
+  --dim: #334155;
+  --dim2: #64748b;
+  --accent: #0b7a57;                /* 흰 배경에서도 읽히는 진한 초록 */
+  --accent-dim: #d1fae5;
+  --up: #e0242f;                    /* 상승 빨강 — 대비 유지 */
+  --down: #1d6ff2;                  /* 하락 파랑 — 대비 유지 */
+  --warn: #b45309;
+  background: var(--bg);
+}
+html.theme-light body {
+  background:
+    radial-gradient(900px 420px at 50% -180px, rgba(16, 185, 129, .10), transparent 70%),
+    radial-gradient(600px 300px at 110% 10%, rgba(59, 130, 246, .05), transparent 70%),
+    var(--bg);
+  color: var(--text);
+}
+
+/* ── 상단 · 띠 · 탭 ─────────────────────────────────────── */
+html.theme-light .topbar {
+  background: rgba(255, 255, 255, .92);
+  border-bottom-color: var(--line);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+}
+html.theme-light .brand-txt small { color: var(--dim2); }
+html.theme-light .clock { color: var(--dim); }
+html.theme-light .who {
+  background: #ffffff; border-color: var(--line2); color: var(--text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+html.theme-light .modebar {
+  background: linear-gradient(180deg, rgba(180, 83, 9, .07), rgba(180, 83, 9, .02));
+  border-bottom-color: var(--line);
+  color: var(--dim);
+}
+html.theme-light .modebar.live {
+  background: linear-gradient(180deg, rgba(16, 185, 129, .10), rgba(16, 185, 129, .02));
+}
+html.theme-light .indexstrip {
+  background: rgba(248, 250, 252, .92);
+  border-bottom-color: var(--line);
+}
+html.theme-light .idxcard { background: #ffffff; border-color: var(--line); box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+html.theme-light .mktbar {
+  background: linear-gradient(180deg, rgba(224, 36, 47, .07), rgba(224, 36, 47, .02)), #ffffff;
+  border-bottom-color: var(--line);
+}
+html.theme-light .mktbar.is-open {
+  background: linear-gradient(180deg, rgba(16, 185, 129, .10), rgba(16, 185, 129, .02)), #ffffff;
+}
+html.theme-light .mktbar.is-closed .mkt-label { color: var(--up); }
+html.theme-light .mktbar.is-open .mkt-label { color: #0b7a57; }
+html.theme-light .mkt-note { color: var(--dim); }
+html.theme-light .mkt-cap { color: var(--dim2); }
+html.theme-light .tabbar {
+  background: rgba(255, 255, 255, .97);
+  border-top-color: var(--line);
+  box-shadow: 0 -1px 6px rgba(15, 23, 42, .06);
+}
+html.theme-light .tabbar button { color: var(--dim2); }
+html.theme-light .tabbar button.active { color: #0b7a57; }
+
+/* ── 카드 · 패널 ───────────────────────────────────────── */
+html.theme-light .card {
+  background: #ffffff;
+  border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+html.theme-light .badge {
+  background: rgba(180, 83, 9, .10); color: #b45309; border-color: rgba(180, 83, 9, .28);
+}
+html.theme-light .badge.live { background: rgba(16, 185, 129, .12); color: #0b7a57; border-color: rgba(16, 185, 129, .35); }
+html.theme-light .badge.neutral { background: rgba(100, 116, 139, .10); color: var(--dim); border-color: var(--line2); }
+html.theme-light .link { color: #0b7a57; }
+html.theme-light .muted { color: var(--dim2); }
+html.theme-light .fine { color: var(--dim2); }
+html.theme-light .body-text { color: var(--dim); }
+
+/* ── 버튼 · 세그먼트 ───────────────────────────────────── */
+html.theme-light .btn {
+  background: #ffffff; color: var(--text); border-color: var(--line2);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+html.theme-light .btn.ghost { background: transparent; color: var(--dim); box-shadow: none; }
+html.theme-light .btn.primary {
+  background: linear-gradient(180deg, #10b981, #059669);
+  border-color: #059669; color: #ffffff; box-shadow: 0 1px 3px rgba(5, 150, 105, .28);
+}
+html.theme-light .btn.primary:disabled { background: #e2e8f0; border-color: #cbd5e1; color: #94a3b8; box-shadow: none; }
+html.theme-light .btn.danger { background: rgba(224, 36, 47, .07); border-color: rgba(224, 36, 47, .35); color: #c81e2d; }
+html.theme-light .btn.reserved { background: linear-gradient(180deg, #d97706, #b45309); border-color: #b45309; color: #ffffff; }
+html.theme-light .q { background: #ffffff; border-color: var(--line2); color: #0b7a57; }
+html.theme-light .seg { background: #f1f5f9; border-color: var(--line); }
+html.theme-light .seg button { color: var(--dim); }
+html.theme-light .seg button.active {
+  background: #ffffff; color: var(--text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .12);
+}
+html.theme-light #sideSeg button[data-side="BUY"].active { background: rgba(224,36,47,.10); color: var(--up); border: 1px solid rgba(224,36,47,.35); }
+html.theme-light #sideSeg button[data-side="SELL"].active { background: rgba(29,111,242,.10); color: var(--down); border: 1px solid rgba(29,111,242,.35); }
+html.theme-light .chip { background: rgba(16, 185, 129, .10); color: #0b7a57; border-color: rgba(16, 185, 129, .28); }
+html.theme-light .chip.hot { background: rgba(224, 36, 47, .09); color: #c81e2d; border-color: rgba(224, 36, 47, .28); }
+html.theme-light .chipbtn { background: #ffffff; border-color: var(--line); color: var(--dim); }
+html.theme-light .chipbtn.active { background: rgba(16, 185, 129, .12); color: #0b7a57; border-color: rgba(16, 185, 129, .4); }
+
+/* ── 리스트 · 뉴스 · 관심종목 ──────────────────────────── */
+html.theme-light .watchlist li { border-bottom-color: var(--line); }
+html.theme-light .watchlist li.sel { background: rgba(16, 185, 129, .09); }
+html.theme-light .news li { border-bottom-color: var(--line); }
+html.theme-light .news a { color: var(--text); }
+html.theme-light .headlines li, html.theme-light .headlines a { color: var(--text); }
+html.theme-light .sent.호재 { color: #c81e2d; border-color: rgba(224,36,47,.4); background: rgba(224,36,47,.08); }
+html.theme-light .sent.악재 { color: #1d6ff2; border-color: rgba(29,111,242,.4); background: rgba(29,111,242,.08); }
+html.theme-light .sent.주의 { color: #b45309; border-color: rgba(180,83,9,.35); background: rgba(180,83,9,.08); }
+html.theme-light .sent.중립 { color: var(--dim2); border-color: var(--line2); }
+html.theme-light .list li { background: #f8fafc; border-color: var(--line); }
+html.theme-light .list li.empty { background: transparent; border: 0; }
+html.theme-light .sumrow, html.theme-light .asset, html.theme-light .sim-box { background: #f8fafc; border-color: var(--line); }
+html.theme-light .quote-strip { background: #f8fafc; border-color: var(--line); }
+html.theme-light .search-row input { background: #ffffff; border-color: var(--line2); color: var(--text); }
+html.theme-light .co-book-item, html.theme-light .term { background: #f8fafc; border-color: var(--line); }
+html.theme-light .co-book-item:active, html.theme-light .lock-acc:active { border-color: var(--accent); }
+html.theme-light .co-eg { background: rgba(15, 23, 42, .04); border-color: var(--line2); color: var(--dim); }
+html.theme-light .co-risk { background: rgba(180, 83, 9, .07); border-color: rgba(180, 83, 9, .25); }
+html.theme-light .co-risk b { color: #b45309; }
+html.theme-light .co-risk p { color: #7c2d12; }
+html.theme-light .co-concept { background: rgba(16, 185, 129, .08); border-color: rgba(16, 185, 129, .25); }
+html.theme-light .co-concept > b { color: #0b7a57; }
+html.theme-light .co-concept p { color: #065f46; }
+html.theme-light .co-sec h4 { color: #0b7a57; }
+html.theme-light .co-sec h4 span { background: rgba(16, 185, 129, .14); border-color: rgba(16, 185, 129, .32); color: #0b7a57; }
+html.theme-light .co-price { color: var(--text); }
+html.theme-light .co-life span { background: rgba(100, 116, 139, .10); border-color: var(--line2); color: var(--dim); }
+html.theme-light .sym-name-btn { color: var(--text); border-bottom-color: rgba(100, 116, 139, .45); }
+html.theme-light .quick button { background: rgba(15, 23, 42, .04); border-color: var(--line); color: var(--dim); }
+html.theme-light .quick button:hover { border-color: var(--line2); color: var(--text); }
+html.theme-light .stepper button { background: #ffffff; border-color: var(--line2); color: var(--text); }
+html.theme-light .calc { border-color: var(--line2); color: var(--dim); }
+html.theme-light .calc .r.total { color: var(--text); border-top-color: var(--line); }
+html.theme-light .risk-note { color: #b45309; }
+html.theme-light .verdict { background: rgba(180, 83, 9, .07); border-color: rgba(180, 83, 9, .22); color: #7c2d12; }
+html.theme-light .rules { color: var(--dim); }
+html.theme-light .rules b { color: var(--text); }
+html.theme-light .alerts .lv { border-color: var(--line2); color: var(--dim2); }
+html.theme-light .alerts .lv.buy { color: var(--up); border-color: rgba(224,36,47,.35); }
+html.theme-light .alerts .lv.sell { color: var(--down); border-color: rgba(29,111,242,.35); }
+html.theme-light .alerts .lv.risk { color: #b45309; border-color: rgba(180,83,9,.3); }
+html.theme-light .journals li .m { color: var(--dim); }
+html.theme-light .tagrow .bar { background: #e2e8f0; }
+html.theme-light .ring { background: conic-gradient(var(--accent) calc(var(--pct) * 1%), #e2e8f0 0); }
+html.theme-light .ring::after { background: #ffffff; }
+html.theme-light .compliance .txt { color: var(--dim); }
+
+/* ── 폼 · 설정 ─────────────────────────────────────────── */
+html.theme-light .field input[type="text"],
+html.theme-light .field input[type="number"],
+html.theme-light .field select,
+html.theme-light .journal-form input,
+html.theme-light .journal-form select,
+html.theme-light .journal-form textarea,
+html.theme-light .tm-start select {
+  background: #ffffff; color: var(--text); border-color: var(--line2);
+}
+html.theme-light .field > span { color: var(--dim); }
+html.theme-light input[type="checkbox"] { background: #e2e8f0; border-color: var(--line2); }
+html.theme-light input[type="checkbox"]::after { background: #94a3b8; }
+html.theme-light input[type="checkbox"]:checked { background: rgba(16,185,129,.25); border-color: #059669; }
+html.theme-light input[type="checkbox"]:checked::after { background: #059669; }
+html.theme-light .check-item { background: #f8fafc; border-color: var(--line); }
+html.theme-light .check-item input[type="checkbox"]:checked { background: #059669; border-color: #059669; }
+html.theme-light .check-item input[type="checkbox"]:checked::after { color: #ffffff; }
+html.theme-light input[type="range"]::-webkit-slider-runnable-track { background: #e2e8f0; }
+html.theme-light input[type="range"]::-webkit-slider-thumb { border-color: #ffffff; box-shadow: 0 1px 3px rgba(15,23,42,.25); }
+html.theme-light .mkt-notice { border-color: rgba(224, 36, 47, .25); background: rgba(224, 36, 47, .05); }
+html.theme-light .mkt-notice.is-open { border-color: rgba(16, 185, 129, .3); background: rgba(16, 185, 129, .06); }
+html.theme-light .mkt-notice.is-free { border-color: rgba(180, 83, 9, .3); background: rgba(180, 83, 9, .06); }
+html.theme-light .mn-body { color: var(--dim); }
+html.theme-light .mn-head .dot { background: var(--down); }
+html.theme-light .mkt-notice.is-open .mn-head .dot { background: #059669; }
+html.theme-light .mkt-notice.is-free .mn-head .dot { background: #b45309; }
+
+/* ── 차트 주변 (캔버스 색은 js/chart.js 가 테마를 보고 고릅니다) ── */
+html.theme-light .chart-tip {
+  background: rgba(255, 255, 255, .98); border-color: var(--line2);
+  color: var(--text); box-shadow: 0 10px 28px rgba(15, 23, 42, .16);
+}
+html.theme-light .chart-tip .r.sep { border-top-color: var(--line); }
+html.theme-light .chart-readout {
+  background: #ffffff; border-color: var(--line2);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .10);
+}
+html.theme-light .chart-readout .ro-cell { background: rgba(15, 23, 42, .05); }
+html.theme-light .chart-readout .ro-x { border-color: var(--line2); color: var(--dim); }
+html.theme-light .legend span { color: var(--dim); }
+
+/* ── 모달 · 오버레이 · 토스트 ──────────────────────────── */
+html.theme-light .modal { background: rgba(15, 23, 42, .38); }
+html.theme-light .modal-box {
+  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  border-color: var(--line2);
+  box-shadow: 0 -8px 30px rgba(15, 23, 42, .16);
+}
+html.theme-light .overlay { background: var(--bg); }
+html.theme-light .overlay-head { background: rgba(255, 255, 255, .96); border-bottom-color: var(--line); }
+html.theme-light .tm-log li { background: #f8fafc; border-color: var(--line); }
+html.theme-light .tm-log li.buy { border-color: rgba(224,36,47,.3); }
+html.theme-light .tm-log li.sell { border-color: rgba(29,111,242,.3); }
+html.theme-light .tm-log li.stop { border-color: rgba(180,83,9,.35); }
+html.theme-light .guides-read, html.theme-light .guide-read {
+  background: rgba(16, 185, 129, .09); border-color: rgba(16, 185, 129, .28); color: #065f46;
+}
+html.theme-light .guide-read b { color: #0b7a57; }
+html.theme-light .guide-tabs button { background: #ffffff; border-color: var(--line); color: var(--dim); }
+html.theme-light .guide-tabs button.active { border-color: #0b7a57; color: #0b7a57; }
+html.theme-light .guide-plain { color: var(--text); }
+html.theme-light .skip-link { color: var(--dim2); }
+html.theme-light .source-list { color: var(--dim); }
+html.theme-light .source-list b { color: var(--text); }
+html.theme-light .toast {
+  background: rgba(255, 255, 255, .99); border-color: var(--line2);
+  color: var(--text); box-shadow: 0 10px 28px rgba(15, 23, 42, .16);
+}
+html.theme-light .toast.err { border-left-color: var(--up); }
+html.theme-light .toast.warn { border-left-color: #b45309; }
+html.theme-light .confirm-rows .r span:first-child { color: var(--dim); }
+html.theme-light .timer-note { color: #b45309; }
+
+/* ── 잠금 화면 · 계정 · 랭킹 ───────────────────────────── */
+html.theme-light .lock-screen {
+  background: radial-gradient(700px 380px at 50% 0%, rgba(16, 185, 129, .10), transparent 70%), var(--bg);
+}
+html.theme-light .lock-sub { color: var(--dim); }
+html.theme-light .lock-acc { background: #ffffff; border-color: var(--line2); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+html.theme-light .acct-card { background: #f8fafc; border-color: var(--line2); color: var(--text); }
+html.theme-light .acct-card.on { border-color: #059669; background: rgba(16, 185, 129, .10); }
+html.theme-light .pin-keys button { background: #ffffff; border-color: var(--line2); color: var(--text); }
+html.theme-light .pin-keys button:active { background: rgba(16,185,129,.14); border-color: #059669; }
+html.theme-light .pin-err { color: #c81e2d; }
+html.theme-light .rank-row { background: #f8fafc; border-color: var(--line); }
+html.theme-light .rank-row.me { border-color: #059669; background: rgba(16, 185, 129, .09); }
+html.theme-light .rank-note b { color: #0b7a57; }
+html.theme-light .co-price small { color: var(--dim2); }

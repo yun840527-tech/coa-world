@@ -7,6 +7,10 @@
   const F = KP.fmt;
   const esc = F.esc;
 
+  /* 라이트 테마(html.theme-light)에서만 선명한 색을 쓰고, 다크에서는 기존 색 그대로. */
+  const isLight = () => document.documentElement.classList.contains('theme-light');
+  const tc = (dark, light) => (isLight() ? light : dark);
+
   const S = {
     sym: '005930.KS',
     range: '3M',
@@ -221,9 +225,9 @@
     const p = KP.position(S.sym);
     if (!p) return [];
     const lines = [];
-    if (p.avg) lines.push({ price: p.avg, color: '#93afa5', label: '평단' });
-    if (p.sl) lines.push({ price: p.sl, color: '#f7c948', label: '손절' });
-    if (p.tp) lines.push({ price: p.tp, color: '#34d399', label: '익절' });
+    if (p.avg) lines.push({ price: p.avg, color: tc('#93afa5', '#64748b'), label: '평단' });
+    if (p.sl) lines.push({ price: p.sl, color: tc('#f7c948', '#b45309'), label: '손절' });
+    if (p.tp) lines.push({ price: p.tp, color: tc('#34d399', '#059669'), label: '익절' });
     return lines;
   }
 
@@ -235,7 +239,7 @@
     chart.cv.dataset.h = vw < 420 ? 330 : (vw < 720 ? 340 : 380);
     chart.setData(s, {
       price: q ? q.price : null,
-      priceColor: q && q.live ? '#34d399' : '#e7f5ef',
+      priceColor: q && q.live ? tc('#34d399', '#059669') : tc('#e7f5ef', '#0f172a'),
       lines: currentPosLines(),
       showMA60: KP.state.settings.showMA60,
       onPick: renderReadout,
@@ -283,9 +287,9 @@
     };
     const r = KP.lastNonNull(s.rsi14 || []);
     $('#legend').innerHTML =
-      ma('ma5', 'MA5', '#f7c948') + ma('ma20', 'MA20', '#5eb0f5') +
-      (KP.state.settings.showMA60 ? ma('ma60', 'MA60', '#c084fc') : '') +
-      `<span><i style="background:#34d399"></i>RSI ${r == null ? '—' : r.toFixed(1)}</span>`;
+      ma('ma5', 'MA5', tc('#f7c948', '#d97706')) + ma('ma20', 'MA20', tc('#5eb0f5', '#2563eb')) +
+      (KP.state.settings.showMA60 ? ma('ma60', 'MA60', tc('#c084fc', '#9333ea')) : '') +
+      `<span><i style="background:${tc('#34d399', '#059669')}"></i>RSI ${r == null ? '—' : r.toFixed(1)}</span>`;
   }
 
   function renderSymbolHead() {
@@ -1407,9 +1411,9 @@
     S.tmChart.setData(tm.series, {
       price: tm.price,
       lines: tm.pos ? [
-        { price: tm.pos.avg, color: '#93afa5', label: '평단' },
-        tm.pos.sl ? { price: tm.pos.sl, color: '#f7c948', label: '손절' } : null,
-        tm.pos.tp ? { price: tm.pos.tp, color: '#34d399', label: '익절' } : null,
+        { price: tm.pos.avg, color: tc('#93afa5', '#64748b'), label: '평단' },
+        tm.pos.sl ? { price: tm.pos.sl, color: tc('#f7c948', '#b45309'), label: '손절' } : null,
+        tm.pos.tp ? { price: tm.pos.tp, color: tc('#34d399', '#059669'), label: '익절' } : null,
       ].filter(Boolean) : [],
       showMA60: false,
     });
@@ -1870,12 +1874,22 @@
   function boot() {
     /* 솜이쭈니 앱 iframe 연동 파라미터
        - ?member=mom|dad|somi|jjuni : 그 가족 계정으로 바로 열기 (PIN이 걸린 계정이면 아래에서 잠금 화면부터)
-       - ?embed=1 : 부모 앱 iframe 안에서 여백·띠·탭 높이를 줄인 압축 레이아웃 */
+       - ?embed=1 : 부모 앱 iframe 안에서 여백·띠·탭 높이를 줄인 압축 레이아웃
+       - ?theme=light : 흰 배경 라이트 테마 (없으면 기존 다크 테마) */
     const params = new URLSearchParams(location.search);
     const memberParam = (params.get('member') || '').trim().toLowerCase();
     const embedParam = (params.get('embed') || '').trim().toLowerCase();
+    const themeParam = (params.get('theme') || '').trim().toLowerCase();
     const isEmbed = embedParam === '1' || embedParam === 'true' || embedParam === 'yes';
     if (isEmbed) document.body.classList.add('is-embed');
+    // <head> 스크립트가 이미 붙여 두지만, 파라미터를 직접 읽어 한 번 더 확실히 맞춘다
+    const wantLight = themeParam === 'light' || themeParam === 'white' || themeParam === 'bright';
+    document.documentElement.classList.toggle('theme-light', wantLight);
+    document.documentElement.setAttribute('data-theme', wantLight ? 'light' : 'dark');
+    if (wantLight) {
+      const mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute('content', '#f8fafc');
+    }
     const memberAcc = KP.ACCOUNTS.find(a => a.id === memberParam);
     if (memberAcc && KP.activeAccount().id !== memberAcc.id) KP.setAccount(memberAcc.id);
 
