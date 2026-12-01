@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d0b">
+<meta name="description" content="코스피 가상 모의투자 학습 터미널 — 1천만 원 가상 시드, 손절·익절 연습, 매매일지. 실제 주문·결제 없음.">
+<title>코스피 가상 모의투자 · 학습 터미널</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23070d0b'/><path d='M12 44l12-14 8 8 10-16 8 6' stroke='%2334d399' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='50' cy='28' r='4' fill='%23f6465d'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tab="market">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">📈</span>
+    <div class="brand-txt">
+      <b>KOSPI PAPER</b>
+      <small>가상 모의투자 · 학습용</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="clock" id="clock">--:--</span>
+    <button class="btn icon" id="btnRefresh" aria-label="새로고침" title="새로고침">⟳</button>
+  </div>
+</header>
+
+<div class="modebar" id="modebar">
+  <span class="badge" id="modeBadge">연습 데이터</span>
+  <span class="mode-text" id="modeText">기준 데이터를 확인하는 중…</span>
+  <div class="mode-actions">
+    <button class="btn tiny" id="btnLive" title="네이버 금융 실시간 시세 확인 시도">실시간</button>
+    <button class="btn tiny ghost" id="btnDataInfo" title="데이터 출처 안내">안내</button>
+  </div>
+</div>
+
+<div class="indexstrip" id="indexStrip" aria-label="지수 요약"></div>
+
+<main class="layout">
+
+  <!-- ───────── 시장 ───────── -->
+  <section class="pane active" data-pane="market">
+    <div class="card">
+      <div class="card-head">
+        <h2>오늘의 시장 동향</h2>
+        <span class="muted" id="summaryAsOf"></span>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="chips" id="sectorChips"></div>
+      <ol class="headlines" id="summaryHeads"></ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>관심 종목</h2>
+        <span class="muted">탭하면 차트로</span>
+      </div>
+      <ul class="watchlist" id="watchlist"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>시장 뉴스</h2>
+        <a class="link" id="marketNewsLink" target="_blank" rel="noopener noreferrer">네이버 증권 ↗</a>
+      </div>
+      <div class="filter-row" id="newsFilter">
+        <button class="chipbtn active" data-sent="ALL">전체</button>
+        <button class="chipbtn" data-sent="호재">호재</button>
+        <button class="chipbtn" data-sent="악재">악재</button>
+        <button class="chipbtn" data-sent="주의">주의</button>
+      </div>
+      <ul class="news" id="marketNews"></ul>
+      <p class="fine" id="newsNote"></p>
+    </div>
+  </section>
+
+  <!-- ───────── 차트 ───────── -->
+  <section class="pane" data-pane="chart">
+    <div class="card symbol-head">
+      <div class="sh-top">
+        <div class="sh-name">
+          <h2 id="symName">종목</h2>
+          <span class="code" id="symCode"></span>
+          <span class="badge sm" id="priceMode">연습</span>
+        </div>
+        <div class="sh-actions">
+          <button class="btn tiny" id="btnNaver">네이버 증권 ↗</button>
+          <button class="btn tiny ghost" id="btnGuide">용어 해설 ?</button>
+        </div>
+      </div>
+      <div class="price-row">
+        <b id="symPrice">—</b>
+        <span class="chg" id="symChange"></span>
+      </div>
+      <div class="sub-row" id="symMeta"></div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="toolbar">
+        <div class="seg" id="rangeSeg" role="tablist" aria-label="기간">
+          <button data-range="1M">1M</button>
+          <button data-range="3M" class="active">3M</button>
+          <button data-range="6M">6M</button>
+          <button data-range="1Y">1Y</button>
+        </div>
+        <div class="seg" id="intervalSeg" aria-label="봉">
+          <button data-interval="1D" class="active">일봉</button>
+          <button data-interval="1W">주봉</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart" data-h="304"></canvas>
+        <div class="chart-tip hidden" id="chartTip"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <p class="fine">차트를 손가락으로 짚으면 그날의 시·고·저·종가와 지표를 볼 수 있어요.</p>
+    </div>
+
+    <div class="card" id="posCard"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>이 종목 뉴스</h2>
+        <span class="muted" id="symNewsNote"></span>
+      </div>
+      <ul class="news" id="symNews"></ul>
+    </div>
+  </section>
+
+  <!-- ───────── 주문 ───────── -->
+  <section class="pane" data-pane="order">
+    <div class="card">
+      <div class="seg big" id="sideSeg">
+        <button data-side="BUY" class="active">매수</button>
+        <button data-side="SELL">매도</button>
+      </div>
+
+      <label class="field">
+        <span>종목</span>
+        <select id="orderSymbol"></select>
+      </label>
+
+      <div class="quote-strip" id="orderQuote">—</div>
+
+      <label class="field">
+        <span>수량 <em id="qtyHint"></em></span>
+        <div class="stepper">
+          <button type="button" id="qtyMinus" aria-label="수량 줄이기">−</button>
+          <input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1">
+          <button type="button" id="qtyPlus" aria-label="수량 늘리기">+</button>
+        </div>
+      </label>
+      <div class="quick" id="qtyQuick"></div>
+
+      <div class="field">
+        <span>주문 유형</span>
+        <div class="seg" id="typeSeg">
+          <button data-type="MARKET" class="active">시장가</button>
+          <button data-type="LIMIT">지정가</button>
+        </div>
+      </div>
+
+      <div id="limitWrap" class="hidden">
+        <label class="field">
+          <span>지정가</span>
+          <input id="limitPrice" type="number" inputmode="numeric" step="1">
+        </label>
+        <div class="quick" id="limitQuick"></div>
+      </div>
+
+      <div id="riskWrap">
+        <label class="field">
+          <span>손절가 <button class="q" data-guide="stoploss" type="button">?</button></span>
+          <input id="slPrice" type="number" inputmode="numeric" step="1" placeholder="비워두지 말고 꼭 정해보세요">
+        </label>
+        <div class="quick" id="slQuick"></div>
+        <label class="field">
+          <span>익절가 <button class="q" data-guide="takeprofit" type="button">?</button></span>
+          <input id="tpPrice" type="number" inputmode="numeric" step="1" placeholder="선택 사항">
+        </label>
+        <div class="quick" id="tpQuick"></div>
+        <p class="risk-note" id="riskNote"></p>
+      </div>
+
+      <div class="calc" id="orderCalc"></div>
+      <button class="btn primary big" id="btnOrder">매수 주문</button>
+      <p class="fine">모의 체결입니다. 실제 돈이 오가지 않고, 모든 기록은 이 브라우저에만 저장됩니다.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>미체결 지정가</h2><span class="muted" id="openOrderCount"></span></div>
+      <ul class="list" id="openOrders"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>보유 종목 손절·익절</h2></div>
+      <ul class="list" id="riskList"></ul>
+    </div>
+  </section>
+
+  <!-- ───────── 기록 ───────── -->
+  <section class="pane" data-pane="record">
+    <div class="card" id="assetCard"></div>
+    <div class="card">
+      <div class="card-head"><h2>보유 종목</h2><span class="muted" id="posCount"></span></div>
+      <ul class="list" id="positionList"></ul>
+    </div>
+    <div class="card" id="complianceCard"></div>
+    <div class="card">
+      <div class="card-head"><h2>복기 태그 통계</h2></div>
+      <div class="tagstats" id="tagStats"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>체결 내역</h2><span class="muted" id="tradeCount"></span></div>
+      <ul class="list trades" id="tradeList"></ul>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>매매일지</h2><span class="muted">왜 샀고 왜 팔았는지 남겨보세요</span></div>
+      <div class="journal-form">
+        <select id="jSymbol"></select>
+        <select id="jKind">
+          <option value="복기">복기</option>
+          <option value="매수 이유">매수 이유</option>
+          <option value="매도 이유">매도 이유</option>
+          <option value="실수 노트">실수 노트</option>
+        </select>
+        <input id="jTitle" type="text" placeholder="한 줄 제목 (예: 뉴스 보고 추격매수했다가 손절)">
+        <textarea id="jMemo" rows="3" placeholder="그때 왜 그렇게 했는지, 다음엔 어떻게 할지 적어두세요."></textarea>
+        <div class="quick" id="jTags"></div>
+        <button class="btn primary" id="btnJournal">일지 저장</button>
+      </div>
+      <ul class="list journals" id="journalList"></ul>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>알림 로그</h2><span class="muted">자동 손절·익절·지정가 체결</span></div>
+      <ul class="list alerts" id="alertList"></ul>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>설정</h2></div>
+      <div class="settings">
+        <label class="row"><span>연습 시세 흐름 (가상 변동)</span>
+          <input type="checkbox" id="simToggle" checked>
+        </label>
+        <p class="fine">켜면 기준 종가에서 실제 변동성만큼 가상으로 움직여 손절·익절을 연습할 수 있습니다. 실제 시세가 아닙니다.</p>
+        <label class="row"><span>MA60 선 표시</span><input type="checkbox" id="ma60Toggle" checked></label>
+        <div class="row">
+          <span>계좌 초기화 (1천만 원)</span>
+          <button class="btn tiny danger" id="btnReset">초기화</button>
+        </div>
+        <p class="fine">초기화하면 보유·체결·일지가 모두 지워집니다. 되돌릴 수 없습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 학습 ───────── -->
+  <section class="pane" data-pane="learn">
+    <div class="card">
+      <div class="card-head"><h2>용어 가이드</h2><span class="muted" id="guideSym"></span></div>
+      <div class="term-list" id="termList"></div>
+    </div>
+
+    <div class="card tm-card">
+      <div class="card-head"><h2>과거 차트 타임머신</h2><span class="muted">실제 과거 일봉 리플레이</span></div>
+      <p class="body-text">과거 차트의 60일까지만 보여주고, <b>다음 날</b> 버튼으로 하루씩 넘기면서 매수·손절·익절을 연습합니다. 미래 봉은 버튼을 누르기 전에는 화면에 나오지 않아요.</p>
+      <div class="tm-start">
+        <select id="tmSymbol"></select>
+        <button class="btn primary" id="btnTmStart">타임머신 시작</button>
+        <button class="btn ghost" id="btnTmResume">이어하기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>손절 vs 물타기 계산기</h2></div>
+      <p class="body-text">손실이 난 상태에서 "본전을 만들려면 얼마나 올라야 하는지"를 직접 계산해 봅니다. 숫자가 커질수록 물타기의 위험이 커집니다.</p>
+      <div class="sim-controls">
+        <label class="field"><span>현재 손실률 <b id="simLossLabel">-20%</b></span>
+          <input type="range" id="simLoss" min="-50" max="-5" step="1" value="-20">
+        </label>
+        <label class="field"><span>물타기 배수 <b id="simAddLabel">1.0배</b></span>
+          <input type="range" id="simAdd" min="0" max="3" step="0.5" value="1">
+        </label>
+      </div>
+      <div class="sim-out" id="simOut"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>초보 3원칙</h2></div>
+      <ol class="rules">
+        <li><b>매수 전에 손절가부터 정한다.</b> 얼마 벌까보다 얼마까지 잃을까를 먼저 정하면 계좌가 살아남습니다.</li>
+        <li><b>-7%를 넘기면 미루지 않는다.</b> "조금만 더 기다리면"이 가장 큰 손실을 만듭니다.</li>
+        <li><b>손실 종목에 물타기하지 않는다.</b> 평단을 낮추는 대신 손실 규모가 커집니다.</li>
+      </ol>
+      <p class="fine">원칙을 어긴 매매도 기록에 남습니다. 지우지 말고 태그로 남겨 복기에 쓰세요.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-goto="market" class="active"><span>🏠</span>시장</button>
+  <button data-goto="chart"><span>📊</span>차트</button>
+  <button data-goto="order"><span>🧾</span>주문</button>
+  <button data-goto="record"><span>📒</span>기록</button>
+  <button data-goto="learn"><span>🎓</span>학습</button>
+</nav>
+
+<!-- 확인 모달 -->
+<div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 id="confirmTitle">주문 확인</h3>
+    <div id="confirmBody"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="confirmCancel">취소</button>
+      <button class="btn primary" id="confirmOk" disabled>확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 용어 설명 모달 -->
+<div class="modal hidden" id="guideModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 id="guideTitle">용어 설명</h3>
+    <div class="guide-tabs" id="guideTabs"></div>
+    <div id="guideBody"></div>
+    <div class="modal-actions"><button class="btn" id="guideClose">닫기</button></div>
+  </div>
+</div>
+
+<!-- 데이터 안내 모달 -->
+<div class="modal hidden" id="dataModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3>이 화면의 숫자는 어디서 왔나요?</h3>
+    <div id="dataBody"></div>
+    <div class="modal-actions"><button class="btn" id="dataClose">닫기</button></div>
+  </div>
+</div>
+
+<!-- 타임머신 오버레이 -->
+<div class="overlay hidden" id="tmOverlay" role="dialog" aria-modal="true">
+  <div class="overlay-head">
+    <b id="tmTitle">타임머신</b>
+    <button class="btn ghost tiny" id="tmClose">닫기</button>
+  </div>
+  <div class="overlay-body" id="tmBody"></div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
