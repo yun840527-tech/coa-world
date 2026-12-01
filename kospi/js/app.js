@@ -701,6 +701,8 @@
       S.type === 'LIMIT' ? `${q.name} ${F.num(qty)}주 ${F.price(price, S.sym)} 접수` :
         `${q.name} ${F.num(qty)}주 ${S.side === 'BUY' ? '매수' : '매도'} · ${F.price(price, S.sym)}`);
     $('#qty').value = 1;
+    $('#slPrice').value = '';
+    $('#tpPrice').value = '';
     renderAll();
   }
 
