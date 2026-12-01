@@ -1687,6 +1687,7 @@
     const setFreeMode = (on) => {
       KP.state.settings.freeMode = !!on;
       KP.save();
+      ['#freeModeToggle', '#freeModeToggle2'].forEach(sel => { const el = $(sel); if (el) el.checked = !!on; });
       renderOrderMode();
       renderMarketBar();
       renderOpenOrders();
