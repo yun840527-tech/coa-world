@@ -1762,6 +1762,17 @@
   }
 
   function boot() {
+    /* 솜이쭈니 앱 iframe 연동 파라미터
+       - ?member=mom|dad|somi|jjuni : 그 가족 계정으로 바로 열기 (PIN이 걸린 계정이면 아래에서 잠금 화면부터)
+       - ?embed=1 : 부모 앱 iframe 안에서 여백·띠·탭 높이를 줄인 압축 레이아웃 */
+    const params = new URLSearchParams(location.search);
+    const memberParam = (params.get('member') || '').trim().toLowerCase();
+    const embedParam = (params.get('embed') || '').trim().toLowerCase();
+    const isEmbed = embedParam === '1' || embedParam === 'true' || embedParam === 'yes';
+    if (isEmbed) document.body.classList.add('is-embed');
+    const memberAcc = KP.ACCOUNTS.find(a => a.id === memberParam);
+    if (memberAcc && KP.activeAccount().id !== memberAcc.id) KP.setAccount(memberAcc.id);
+
     // 데이터 안내 내용
     const meta = KP.DATA.meta || {};
     const src = meta.sources || {};
@@ -1793,12 +1804,21 @@
     if (firstPos && KP.info(firstPos.symbol)) { S.sym = firstPos.symbol; renderAll(); }
 
     // ?tab=chart 처럼 바로 열 탭을 지정할 수 있다 (공유·미리보기용)
-    const tabParam = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
+    const tabParam = (params.get('tab') || '').toLowerCase();
     if (['market', 'chart', 'order', 'record', 'learn'].includes(tabParam)) setTab(tabParam);
     else if (window.innerWidth < 720) setTab('market');
 
     setInterval(loop, 4000);
     renderPrices();
+
+    // 첫 렌더가 끝난 뒤 부모(솜이쭈니) 앱에 준비 완료를 알린다 → 부모가 로딩 오버레이를 정확히 끌 수 있게
+    requestAnimationFrame(() => {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'coa:kospi:ready' }, '*');
+        }
+      } catch (e) { /* 부모 창 접근이 막힌 경우는 조용히 넘어간다 */ }
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

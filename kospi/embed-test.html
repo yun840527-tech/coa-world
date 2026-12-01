@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>코스피 iframe 연동 확인 — ?member / ?embed=1 / coa:kospi:ready</title>
+<style>
+  body { margin: 0; padding: 16px 18px 60px; background: #14181a; color: #cbd6d2; font-family: -apple-system, "Malgun Gothic", sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 4px; color: #e7f2ee; }
+  .lead { font-size: 12px; color: #8ba49b; margin: 0 0 14px; line-height: 1.6; }
+  .wrap { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .col p { margin: 0 0 6px; font-size: 11.5px; color: #8ba49b; font-family: ui-monospace, monospace; }
+  iframe { border: 1px solid #2b3b36; border-radius: 14px; background: #070d0b; display: block; }
+  .a { width: 390px; height: 844px; }
+  .b { width: 360px; height: 800px; }
+  .c { width: 390px; height: 844px; }
+  h2 { font-size: 13px; margin: 22px 0 6px; color: #e7f2ee; }
+  table { border-collapse: collapse; font-size: 11.5px; font-family: ui-monospace, monospace; }
+  th, td { border: 1px solid #2b3b36; padding: 4px 8px; text-align: left; white-space: nowrap; }
+  th { background: #1b2523; color: #9fbcb2; font-weight: 600; }
+  td.ok { color: #34d399; }
+  td.ng { color: #ff8095; font-weight: 700; }
+  #log { font-family: ui-monospace, monospace; font-size: 11.5px; background: #0d1714; border: 1px solid #2b3b36; border-radius: 10px; padding: 8px 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; color: #9fbcb2; }
+</style>
+</head>
+<body>
+<h1>코스피 iframe 연동 확인</h1>
+<p class="lead">솜이쭈니 앱이 코스피 터미널을 iframe으로 열 때 쓰는 세 가지를 확인합니다 — <b>?member=</b>(계정 바로 열기) · <b>?embed=1</b>(압축 레이아웃) · <b>coa:kospi:ready</b>(postMessage).<br>
+아래 표와 로그는 각 iframe을 읽어서 자동으로 채웁니다. 값이 기대와 다르면 빨간색으로 표시됩니다.</p>
+
+<div class="wrap">
+  <div class="col"><p>390×844 · ?member=somi&amp;embed=1</p><iframe class="a" id="fA" src="./index.html?member=somi&embed=1&v=20261201g"></iframe></div>
+  <div class="col"><p>360×800 · ?member=jjuni&amp;embed=1</p><iframe class="b" id="fB" src="./index.html?member=jjuni&embed=1&v=20261201g"></iframe></div>
+  <div class="col"><p>390×844 · ?member=mom (embed 없음)</p><iframe class="c" id="fC" src="./index.html?member=mom&v=20261201g"></iframe></div>
+</div>
+
+<h2>자동 점검</h2>
+<table id="check"><thead><tr>
+  <th>iframe</th><th>계정</th><th>is-embed</th><th>헤더</th><th>지수 스트립</th><th>장 띠</th><th>하단 탭</th><th>상단 합(헤더+지수+장)</th><th>JS 오류</th><th>ready 수신</th>
+</tr></thead><tbody><tr><td colspan="10">기다리는 중…</td></tr></tbody></table>
+
+<h2>postMessage 수신 로그 (부모 창)</h2>
+<div id="log">아직 받은 메시지가 없습니다.</div>
+
+<script>
+  const CASES = [
+    { id: 'fA', label: '390·somi·embed' },
+    { id: 'fB', label: '360·jjuni·embed' },
+    { id: 'fC', label: '390·mom·normal' },
+  ];
+  const ready = {};   /* label → { count, last } */
+  window.__checkResults = [];
+
+  window.addEventListener('message', (e) => {
+    const data = e.data || {};
+    if (data.type !== 'coa:kospi:ready') return;
+    const hit = CASES.find(c => {
+      const f = document.getElementById(c.id);
+      return f && f.contentWindow === e.source;
+    });
+    const key = hit ? hit.label : '(알 수 없는 프레임)';
+    ready[key] = ready[key] || { count: 0, last: null };
+    ready[key].count += 1;
+    ready[key].last = new Date().toLocaleTimeString('ko-KR');
+    const el = document.getElementById('log');
+    if (el.dataset.init !== '1') { el.textContent = ''; el.dataset.init = '1'; }
+    el.textContent += `[${new Date().toLocaleTimeString('ko-KR')}] type=${data.type} · from=${key} · origin=${e.origin}\n`;
+    render();
+  });
+
+  const h = el => el ? Math.round(el.getBoundingClientRect().height) : -1;
+
+  function inspect(c) {
+    const f = document.getElementById(c.id);
+    let d, win;
+    try { d = f.contentDocument; win = f.contentWindow; } catch (e) { return null; }
+    if (!d || !d.body) return null;
+    const errs = (win.__kpErrors || []);
+    const top = h(d.querySelector('.topbar'));
+    const strip = h(d.querySelector('#indexStrip'));
+    const mkt = h(d.querySelector('#marketBar'));
+    return {
+      label: c.label,
+      who: (d.querySelector('#whoName') || {}).textContent || '-',
+      emoji: (d.querySelector('#whoEmoji') || {}).textContent || '-',
+      embed: d.body.classList.contains('is-embed'),
+      topbar: top, strip, mkt,
+      tabbar: h(d.querySelector('#tabbar')),
+      chrome: top + strip + mkt,
+      errors: errs.length,
+      errList: errs,
+      tab: d.body.dataset.tab,
+      lock: !d.querySelector('#lockScreen').classList.contains('hidden'),
+      readyCount: (ready[c.label] || {}).count || 0,
+    };
+  }
+
+  function render() {
+    const out = [];
+    CASES.forEach(c => { const r = inspect(c); if (r) out.push(r); });
+    window.__checkResults = out;
+    const tb = document.querySelector('#check tbody');
+    if (!out.length) { tb.innerHTML = '<tr><td colspan="10">기다리는 중…</td></tr>'; return; }
+    tb.innerHTML = out.map(r => {
+      const embedExpect = r.label.includes('embed');
+      return `<tr>
+        <td>${r.label}</td>
+        <td class="${r.who !== '-' ? 'ok' : 'ng'}">${r.emoji} ${r.who}${r.lock ? ' 🔒' : ''}</td>
+        <td class="${r.embed === embedExpect ? 'ok' : 'ng'}">${r.embed ? 'ON' : 'OFF'}</td>
+        <td>${r.topbar}px</td>
+        <td>${r.strip}px</td>
+        <td>${r.mkt}px</td>
+        <td>${r.tabbar}px</td>
+        <td>${r.chrome}px</td>
+        <td class="${r.errors === 0 ? 'ok' : 'ng'}">${r.errors}${r.errors ? ' — ' + r.errList.join(' | ') : ''}</td>
+        <td class="${r.readyCount ? 'ok' : 'ng'}">${r.readyCount}회${r.lock ? ' (잠금화면)' : ''}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  CASES.forEach(c => {
+    const f = document.getElementById(c.id);
+    f.addEventListener('load', () => setTimeout(render, 900));
+  });
+  setTimeout(render, 1800);
+  setTimeout(render, 3600);
+</script>
+</body>
+</html>

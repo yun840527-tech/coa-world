@@ -856,3 +856,54 @@ input[type="range"]::-webkit-slider-thumb {
   .mktbar { padding: 6px 10px; gap: 5px; }
   .mkt-note { flex: 1 1 100%; font-size: 10.5px; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   솜이쭈니 앱 iframe 압축 모드 — ?embed=1  (2026-12-01 추가)
+   360~390px 폭 iframe 첫 화면에 종목 리스트·차트가 더 많이 보이도록
+   상단 헤더 여백 · 지수 스트립 · 장 시간 띠 · 하단 탭 높이만 줄입니다.
+   (정보는 빼지 않고 여백·줄만 조금 조입니다.)
+   ══════════════════════════════════════════════════════════════ */
+body.is-embed {
+  --tab-h: 48px;
+  padding-bottom: calc(var(--tab-h) + var(--safe-b) + 8px);
+}
+
+/* 상단 헤더 */
+body.is-embed .topbar { padding: 5px 10px; gap: 6px; }
+body.is-embed .brand { gap: 6px; }
+body.is-embed .brand .logo { font-size: 17px; }
+body.is-embed .brand-txt b { font-size: 12.5px; }
+body.is-embed .brand-txt small { display: none; }
+body.is-embed .who { min-height: 29px; padding: 2px 8px 2px 6px; }
+body.is-embed .who .who-e { font-size: 14px; }
+body.is-embed .clock { font-size: 10px; }
+
+/* 모드 안내 */
+body.is-embed .modebar { padding: 4px 10px; gap: 6px; font-size: 10.5px; }
+body.is-embed .mode-text { flex-basis: 0; -webkit-line-clamp: 1; }
+
+/* 지수 스트립 */
+body.is-embed .indexstrip { padding: 6px 10px; gap: 6px; }
+body.is-embed .idxcard { min-width: 94px; padding: 5px 8px; border-radius: 9px; }
+body.is-embed .idxcard .n { font-size: 10px; }
+body.is-embed .idxcard .v { font-size: 13px; margin-top: 0; }
+body.is-embed .idxcard .c { font-size: 10.5px; }
+
+/* 장 시간 띠 — 캡션을 빼고 한 줄로 */
+body.is-embed .mktbar { padding: 4px 10px; gap: 5px; font-size: 10.5px; }
+body.is-embed .mktbar .mkt-cap { display: none; }
+body.is-embed .mktbar .mkt-label { font-size: 11.5px; }
+body.is-embed .mktbar .mkt-note {
+  flex: 1 1 auto; font-size: 10px; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 본문 카드 여백 */
+body.is-embed .layout { padding: 8px 10px 4px; }
+body.is-embed .pane { gap: 8px; }
+body.is-embed .card { padding: 10px 11px; border-radius: 12px; }
+body.is-embed .card-head { margin-bottom: 8px; }
+
+/* 하단 탭 */
+body.is-embed .tabbar button { font-size: 9.5px; gap: 0; }
+body.is-embed .tabbar button span { font-size: 15px; }
