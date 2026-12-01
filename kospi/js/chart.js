@@ -96,11 +96,17 @@
     }
 
     setData(data, opts = {}) {
+      const prev = this.data;
+      const same = !!(prev && data && prev.symbol === data.symbol && prev.range === data.range
+        && prev.interval === data.interval && prev.candles && data.candles
+        && prev.candles.length === data.candles.length);
       this.data = data;
       this.opts = opts;
-      this.hover = -1;
-      this.hideTip();
-      if (typeof this.opts.onClear === 'function') this.opts.onClear();
+      if (!same) {
+        this.hover = -1;
+        this.hideTip();
+        if (typeof this.opts.onClear === 'function') this.opts.onClear();
+      }
       this.resize();
     }
 
