@@ -59,6 +59,9 @@
     const free = !!KP.state.settings.freeMode;
     const bar = $('#marketBar');
     if (!bar) return;
+    /* 상단(sticky) 머리말 바로 아래에 붙어 있어서 스크롤해도 장중/장마감이 계속 보인다 */
+    const head = document.querySelector('.topbar');
+    if (head) bar.style.top = head.offsetHeight + 'px';
     bar.classList.toggle('is-open', ms.open);
     bar.classList.toggle('is-closed', !ms.open);
     $('#mktLabel').textContent = ms.label;
