@@ -604,6 +604,7 @@
       }
 
       /* ── 7) 현재가 (연습/실시간) ── */
+      const hoverY = (this.hover >= o && this.hover <= e) ? y(d.candles[this.hover][4]) : null;
       if (curPrice) {
         const yy = Math.round(y(curPrice)) + .5;
         const pCol = this.opts.priceColor || COL.priceLine;
@@ -611,14 +612,17 @@
         ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(pl.x0, yy); ctx.lineTo(pl.x1, yy); ctx.stroke();
         ctx.setLineDash([]);
-        const tag = KP.fmt.price(curPrice, sym);
-        ctx.fillStyle = pCol;
-        const tw = ctx.measureText(tag).width + 8;
-        const boxW = Math.min(axisR - 3, tw);
-        const boxY = Math.max(priceTop, Math.min(priceBot - 13, yy - 7));
-        ctx.fillRect(pl.x1 + 1, boxY, boxW, 14);
-        ctx.fillStyle = onColor(pCol);
-        ctx.fillText(tag.length > 12 ? tag.slice(0, 12) : tag, pl.x1 + 4, boxY + 10);
+        /* 짚은 봉의 가격표와 겹칠 때는 현재가표를 생략(점선은 그대로) */
+        if (hoverY == null || Math.abs(yy - hoverY) > 15) {
+          const tag = KP.fmt.price(curPrice, sym);
+          ctx.fillStyle = pCol;
+          const tw = ctx.measureText(tag).width + 8;
+          const boxW = Math.min(axisR - 3, tw);
+          const boxY = Math.max(priceTop, Math.min(priceBot - 13, yy - 7));
+          ctx.fillRect(pl.x1 + 1, boxY, boxW, 14);
+          ctx.fillStyle = onColor(pCol);
+          ctx.fillText(tag.length > 12 ? tag.slice(0, 12) : tag, pl.x1 + 4, boxY + 10);
+        }
       }
 
       /* ── 8) 거래량 (보이는 구간 기준 눈금) ── */
