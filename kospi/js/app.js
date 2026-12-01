@@ -41,6 +41,8 @@
     $$('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === name));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'chart') requestAnimationFrame(() => chart.resize());
+    // 기록(랭킹) 탭을 열면 부모 앱에 가족 랭킹을 새로 달라고 한다 (iframe일 때만)
+    if (name === 'record') requestRankData();
   }
 
   /* ───────────── 모드 표시 ───────────── */
@@ -744,6 +746,112 @@
   const accById = id => KP.ACCOUNTS.find(a => a.id === id) || KP.activeAccount();
   const MEDALS = ['🥇', '🥈', '🥉', '4️⃣'];
 
+  /* ───────────── 솜이쭈니 앱 랭킹 브리지 (postMessage) ─────────────
+     계좌는 폰마다 따로 저장되므로, 부모 앱(솜이쭈니)이 폰들의 값을 모아 가족 랭킹을 맞춘다.
+       자식 → 부모  coa:kospi:ready        첫 렌더 완료 (로딩 오버레이 끄기)
+                    coa:kospi:rank:save    내 총자산·수익률 (평가금액이 바뀔 때)
+                    coa:kospi:rank:request 가족 랭킹을 달라는 요청 (랭킹 탭·모달·새로고침)
+       부모 → 자식  coa:kospi:rank:data    { ranks: { mom|dad|somi|jjuni: { totalAsset, returnRate, updatedAt } } }
+     iframe이 아니면(단독 탭) 아무것도 보내지 않고 로컬 4계정 랭킹으로 그대로 동작한다. */
+  const BRIDGE = {
+    ext: {},        // 부모가 내려준 멤버별 자산 — 화면 표시용. 계좌 저장소는 건드리지 않는다
+    lastSave: '',   // 마지막으로 보낸 `총자산|수익률` (같은 값 반복 전송 방지)
+    KEY: 'kospi_rank_shared_v1',
+  };
+
+  const inFrame = () => !!(window.parent && window.parent !== window);
+
+  function postToParent(msg) {
+    if (!inFrame()) return false;
+    try { window.parent.postMessage(msg, '*'); return true; } catch (e) { return false; }
+  }
+
+  function myRankData() {
+    const st = KP.stats();
+    const initial = st.initial || KP.SEED;
+    return {
+      totalAsset: Math.round(st.equity),
+      returnRate: Number((initial ? (st.equity / initial - 1) * 100 : 0).toFixed(2)),
+      updatedAt: Date.now(),
+    };
+  }
+
+  /* 내 평가금액이 바뀌었을 때만 부모에 저장을 알린다 */
+  function sendRankSave(force) {
+    if (!inFrame()) return;
+    const data = myRankData();
+    const sig = data.totalAsset + '|' + data.returnRate;
+    if (!force && sig === BRIDGE.lastSave) return;
+    BRIDGE.lastSave = sig;
+    postToParent({ type: 'coa:kospi:rank:save', member: KP.activeAccount().id, data });
+  }
+
+  function requestRankData() { postToParent({ type: 'coa:kospi:rank:request' }); }
+
+  function saveExtRanks() { try { localStorage.setItem(BRIDGE.KEY, JSON.stringify(BRIDGE.ext)); } catch (e) {} }
+  function loadExtRanks() {
+    try {
+      const o = JSON.parse(localStorage.getItem(BRIDGE.KEY) || '{}');
+      if (o && typeof o === 'object' && !Array.isArray(o)) BRIDGE.ext = o;
+    } catch (e) { BRIDGE.ext = {}; }
+  }
+
+  /* 부모가 내려준 랭킹 반영 — 값이 없는 멤버는 로컬 저장값(기본 1,000만 원)을 그대로 둔다 */
+  function applyExternalRanks(ranks) {
+    if (!ranks || typeof ranks !== 'object') return;
+    let got = false;
+    KP.ACCOUNTS.forEach(a => {
+      const r = ranks[a.id];
+      if (!r || typeof r !== 'object') return;
+      const total = Number(r.totalAsset);
+      if (!isFinite(total) || total <= 0) return;
+      const rate = Number(r.returnRate);
+      BRIDGE.ext[a.id] = {
+        totalAsset: Math.round(total),
+        returnRate: isFinite(rate) ? Number(rate.toFixed(2)) : null,
+        updatedAt: Number(r.updatedAt) || Date.now(),
+      };
+      got = true;
+    });
+    if (!got) return;
+    saveExtRanks();
+    renderFamilyBoard();
+    if ($('#lockScreen') && !$('#lockScreen').classList.contains('hidden')) showLockScreen();
+  }
+
+  /* 랭킹 표: 로컬 저장값 위에 부모가 준 값을 덮어쓰고 순위를 다시 매긴다 */
+  function familyRows() {
+    const rows = KP.familySummary();
+    let used = false;
+    rows.forEach(r => {
+      const x = BRIDGE.ext[r.id];
+      if (!x) return;
+      r.equity = x.totalAsset;
+      r.profit = r.equity - (r.initial || KP.SEED);
+      r.returnPct = x.returnRate != null ? x.returnRate : (r.initial ? (r.equity / r.initial - 1) * 100 : 0);
+      r.shared = true;
+      r.sharedAt = x.updatedAt;
+      used = true;
+    });
+    if (used) {
+      rows.sort((a, b) => (b.equity - a.equity) || (b.returnPct - a.returnPct));
+      rows.forEach((r, i) => { r.rank = i + 1; });
+    }
+    return rows;
+  }
+
+  function openRankModal() {
+    renderFamilyBoard();
+    $('#rankModal').classList.remove('hidden');
+    requestRankData();
+  }
+
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.type !== 'coa:kospi:rank:data' || !d.ranks) return;
+    applyExternalRanks(d.ranks);
+  });
+
   function renderWho() {
     const a = KP.activeAccount();
     $('#whoEmoji').textContent = a.emoji;
@@ -763,10 +871,11 @@
     $('#chartReadout').classList.add('hidden');
     renderWho();
     renderAll();
+    sendRankSave(true);   // 계정이 바뀌면 이 폰의 '나'가 바뀐 것이니 부모에 바로 알린다
   }
 
   function acctCardsHTML() {
-    const rows = KP.familySummary();
+    const rows = familyRows();
     const activeId = KP.activeAccount().id;
     return `<div class="acct-grid">` + KP.ACCOUNTS.map(a => {
       const r = rows.find(x => x.id === a.id) || { equity: KP.SEED, returnPct: 0 };
@@ -936,7 +1045,7 @@
   }
 
   function showLockScreen() {
-    const rows = KP.familySummary();
+    const rows = familyRows();
     $('#lockAccounts').innerHTML = KP.ACCOUNTS.map(a => {
       const r = rows.find(x => x.id === a.id);
       return `<button type="button" class="lock-acc" data-lock-acct="${a.id}">
@@ -954,18 +1063,19 @@
 
   /* ───────────── 가족 랭킹 (읽기 전용) ───────────── */
   function rankHTML() {
-    const rows = KP.familySummary();
+    const rows = familyRows();
     const meId = KP.activeAccount().id;
     const me = rows.find(x => x.id === meId);
+    const shared = rows.filter(r => r.shared).length;
     return `<div class="rank-list">` + rows.map((r, i) => `
       <div class="rank-row ${r.id === meId ? 'me' : ''}">
         <span class="rk">${MEDALS[i] || (i + 1)}</span>
         <span class="rn"><b>${r.emoji} ${esc(r.name)}${r.id === meId ? ' <span class="badge sm">내 계정</span>' : ''}</b>
-          <small>원칙 준수 ${r.compliancePct == null ? '—' : r.compliancePct.toFixed(0) + '%'} · 거래 ${r.trades}회${r.hasPin ? ' · 🔒' : ''}</small></span>
+          <small>원칙 준수 ${r.compliancePct == null ? '—' : r.compliancePct.toFixed(0) + '%'} · 거래 ${r.trades}회${r.hasPin ? ' · 🔒' : ''}${r.shared ? ' · 📱 공유' : ''}</small></span>
         <span class="rv"><b>${F.num(Math.round(r.equity))}</b>
           <small class="${F.cls(r.returnPct)}">${F.pct(r.returnPct)} · ${F.signed(Math.round(r.profit))}원</small></span>
       </div>`).join('') + `</div>
-      <p class="rank-note">지금 내 순위는 <b>${me ? me.rank : '-'}위</b> · 1,000만 원 시작 기준</p>`;
+      <p class="rank-note">지금 내 순위는 <b>${me ? me.rank : '-'}위</b> · 1,000만 원 시작 기준${shared ? ` · 📱 가족 폰 공유 자산 ${shared}명 반영` : ''}</p>`;
   }
 
   function renderFamilyBoard() {
@@ -1145,6 +1255,7 @@
     $('#slPrice').value = '';
     $('#tpPrice').value = '';
     renderAll();
+    sendRankSave(true);   // 체결로 내 평가금액이 바뀌었으니 부모에 바로 알린다
   }
 
   /* ───────────── 실시간 시세 시도 ───────────── */
@@ -1430,6 +1541,8 @@
       KP.simTick();
       const filled = KP.evaluateOrdersAndStops();
       renderAll();
+      sendRankSave(true);
+      requestRankData();
       if (filled.length) toast('자동 체결', filled.length + '건이 처리되었습니다.');
       else toast('새로고침', '가격을 다시 계산했습니다.');
     });
@@ -1453,7 +1566,7 @@
       if (act.dataset.acctAct === 'pin') openAccountModal({ mode: KP.hasPin(a.id) ? 'verify' : 'set' });
       if (act.dataset.acctAct === 'unpin') openAccountModal({ mode: 'clear' });
       if (act.dataset.acctAct === 'locknow') { closeAccountModal(); showLockScreen(); }
-      if (act.dataset.acctAct === 'rank') { renderFamilyBoard(); $('#rankModal').classList.remove('hidden'); }
+      if (act.dataset.acctAct === 'rank') { openRankModal(); }
     });
     $('#lockAccounts').addEventListener('click', (e) => {
       const b = e.target.closest('[data-lock-acct]');
@@ -1465,7 +1578,7 @@
       $('#lockScreen').classList.add('hidden');
       afterSwitch();
     });
-    $('#lockRank').addEventListener('click', () => { renderFamilyBoard(); $('#rankModal').classList.remove('hidden'); });
+    $('#lockRank').addEventListener('click', openRankModal);
     $('#rankClose').addEventListener('click', () => $('#rankModal').classList.add('hidden'));
     $('#rankModal').addEventListener('click', (e) => { if (e.target.id === 'rankModal') $('#rankModal').classList.add('hidden'); });
     $('#btnPin').addEventListener('click', () => {
@@ -1715,6 +1828,7 @@
       if (!ok) return;
       KP.resetAccount();
       renderAll();
+      sendRankSave(true);
       toast('초기화 완료', '1천만 원으로 다시 시작합니다.');
     });
 
@@ -1752,6 +1866,7 @@
     const filled = KP.evaluateOrdersAndStops();
     renderPrices();
     renderMarketBar();
+    sendRankSave();   // 평가금액이 바뀌었을 때만 부모에 알린다(같은 값은 건너뜀)
     if (document.body.dataset.tab === 'order') { renderOrderMode(); renderOpenOrders(); }
     if (filled.length) {
       const sl = filled.filter(f => f.auto === 'SL').length;
@@ -1772,6 +1887,7 @@
     if (isEmbed) document.body.classList.add('is-embed');
     const memberAcc = KP.ACCOUNTS.find(a => a.id === memberParam);
     if (memberAcc && KP.activeAccount().id !== memberAcc.id) KP.setAccount(memberAcc.id);
+    loadExtRanks();   // 지난번 부모 앱이 내려준 가족 랭킹이 있으면 먼저 화면에 올린다
 
     // 데이터 안내 내용
     const meta = KP.DATA.meta || {};
@@ -1818,6 +1934,9 @@
           window.parent.postMessage({ type: 'coa:kospi:ready' }, '*');
         }
       } catch (e) { /* 부모 창 접근이 막힌 경우는 조용히 넘어간다 */ }
+      // 첫 화면의 내 총자산·수익률을 올리고, 가족 랭킹도 한 번 달라고 요청한다 (iframe일 때만)
+      sendRankSave(true);
+      requestRankData();
     });
   }
 

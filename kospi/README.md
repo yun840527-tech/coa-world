@@ -55,6 +55,39 @@
 - 밤에 아이들과 바로 체결을 해보고 싶을 때만 **`야간·주말 자유 연습 모드`**(주문 화면·설정)를 켜세요.
   **기본값은 꺼짐**이고, 켜면 장 시간과 상관없이 즉시 체결됩니다(화면에도 '자유 연습' 표시).
 
+## 솜이쭈니 앱 iframe 연동 (?member · ?embed=1 · postMessage 브리지)
+
+가족 앱 '솜이쭈니'가 이 터미널을 iframe으로 열 때 쓰는 규격입니다.
+
+```html
+<iframe src="https://yun840527-tech.github.io/coa-world/kospi/?member=somi&embed=1"
+        style="width:100%;height:100%;border:0" title="코스피 가상 모의투자"></iframe>
+```
+
+### 주소 파라미터
+
+| 파라미터 | 값 | 동작 |
+| --- | --- | --- |
+| `member` | `mom` · `dad` · `somi` · `jjuni` | 페이지가 뜰 때 그 가족 계정으로 바로 전환해 엽니다(계정 칩·잔고·랭킹 모두 그 계정). **그 계정에 PIN이 걸려 있으면 기존과 똑같이 잠금 화면부터** 시작합니다. 없는 값이면 무시하고 마지막에 쓰던 계정으로 엽니다. |
+| `embed` | `1` (`true`·`yes`도 허용) | iframe 압축 모드. `body.is-embed`가 붙어 상단 헤더·모드 안내·지수 스트립·장 시간 띠·하단 탭의 높이와 여백, 카드 여백이 줄어 360~390px 첫 화면에 내용이 더 들어옵니다. 정보를 숨기지는 않습니다(장 띠의 '정규장 평일 09:00~15:30' 캡션만 생략). |
+| `tab` | `market` · `chart` · `order` · `record` · `learn` | 처음 열 탭(선택). 없으면 폭 720px 미만에서 시장 탭. |
+
+### postMessage 브리지 (폰 간 가족 랭킹)
+
+계좌는 폰마다 그 폰의 localStorage에만 있으므로, 부모 앱이 폰들의 값을 모아 랭킹을 맞춥니다.
+
+| 방향 | type | payload | 언제 |
+| --- | --- | --- | --- |
+| 자식 → 부모 | `coa:kospi:ready` | `{ type }` | 첫 렌더가 끝났을 때 1회. 부모는 이때 로딩 오버레이를 끄면 됩니다. |
+| 자식 → 부모 | `coa:kospi:rank:save` | `{ type, member, data: { totalAsset, returnRate, updatedAt } }` | 초기 로드 1회 + 내 총자산·수익률이 바뀔 때(매수·매도·체결·계좌 전환·초기화·4초 시세 갱신). 같은 값은 다시 보내지 않습니다. `returnRate`는 % 단위 소수 2자리. |
+| 자식 → 부모 | `coa:kospi:rank:request` | `{ type }` | 기록(랭킹) 탭을 열 때, 가족 랭킹 모달을 열 때, 상단 새로고침(⟳)을 누를 때, 첫 로드 때. |
+| 부모 → 자식 | `coa:kospi:rank:data` | `{ type, ranks: { mom\|dad\|somi\|jjuni: { totalAsset, returnRate, updatedAt } } }` | 아무 때나. 받으면 즉시 가족 랭킹 보드를 다시 그립니다. |
+
+- 받은 `ranks[member]`의 `totalAsset`·`returnRate`가 있으면 그 값을 우선 표시하고, **없는 멤버는 이 폰의 로컬 저장값(없으면 1,000만 원 기본값)을 그대로** 둡니다. 순위는 합쳐진 값으로 다시 매깁니다.
+- 공유받은 값은 표시용으로만 쓰고 **계좌 저장소(현금·보유·체결)는 건드리지 않습니다**. 마지막으로 받은 값은 `kospi_rank_shared_v1`에 남겨 두어 다음에 열 때도 바로 보입니다(랭킹 행에 `📱 공유` 표시).
+- iframe이 아닌 단독 탭(`window.parent === window`)에서는 아무 메시지도 보내지 않고, 기존처럼 이 브라우저의 4계정 랭킹으로 동작합니다.
+- 확인용 페이지: [`embed-test.html`](./embed-test.html) — 390×844·360×800 iframe을 띄워 계정·압축 레이아웃·`ready`·랭킹 브리지·JS 오류를 표로 보여줍니다.
+
 ## 매일 장 마감 후 시세 자동 갱신 (GitHub Actions)
 
 `.github/workflows/update-kospi-data.yml` 이 **평일 16:10 / 17:10 KST**(UTC 07:10, 08:10)에

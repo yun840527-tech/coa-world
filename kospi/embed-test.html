@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>코스피 iframe 연동 확인 — ?member / ?embed=1 / coa:kospi:ready</title>
+<title>코스피 iframe 연동 확인 — ?member / ?embed=1 / coa:kospi:ready / 랭킹 브리지</title>
 <style>
   body { margin: 0; padding: 16px 18px 60px; background: #14181a; color: #cbd6d2; font-family: -apple-system, "Malgun Gothic", sans-serif; }
   h1 { font-size: 16px; margin: 0 0 4px; color: #e7f2ee; }
@@ -19,27 +19,33 @@
   th { background: #1b2523; color: #9fbcb2; font-weight: 600; }
   td.ok { color: #34d399; }
   td.ng { color: #ff8095; font-weight: 700; }
-  #log { font-family: ui-monospace, monospace; font-size: 11.5px; background: #0d1714; border: 1px solid #2b3b36; border-radius: 10px; padding: 8px 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; color: #9fbcb2; }
+  #log, #board { font-family: ui-monospace, monospace; font-size: 11.5px; background: #0d1714; border: 1px solid #2b3b36; border-radius: 10px; padding: 8px 10px; max-height: 260px; overflow: auto; white-space: pre-wrap; color: #9fbcb2; }
 </style>
 </head>
 <body>
 <h1>코스피 iframe 연동 확인</h1>
-<p class="lead">솜이쭈니 앱이 코스피 터미널을 iframe으로 열 때 쓰는 세 가지를 확인합니다 — <b>?member=</b>(계정 바로 열기) · <b>?embed=1</b>(압축 레이아웃) · <b>coa:kospi:ready</b>(postMessage).<br>
-아래 표와 로그는 각 iframe을 읽어서 자동으로 채웁니다. 값이 기대와 다르면 빨간색으로 표시됩니다.</p>
+<p class="lead">솜이쭈니 앱이 코스피 터미널을 iframe으로 열 때 쓰는 규격을 확인합니다 — <b>?member=</b>(계정 바로 열기) · <b>?embed=1</b>(압축 레이아웃) · <b>coa:kospi:ready</b> · 랭킹 브리지(<b>coa:kospi:rank:save / rank:request / rank:data</b>).<br>
+이 페이지는 부모 앱을 흉내 냅니다. iframe이 준비되면 이 페이지가 <b>다른 폰의 자산</b>을 담은 <code>coa:kospi:rank:data</code>를 한 번 내려보내고, 그 뒤 가족 랭킹 보드가 바뀌는지 읽어서 표로 보여줍니다.</p>
 
 <div class="wrap">
-  <div class="col"><p>390×844 · ?member=somi&amp;embed=1</p><iframe class="a" id="fA" src="./index.html?member=somi&embed=1&v=20261201g"></iframe></div>
-  <div class="col"><p>360×800 · ?member=jjuni&amp;embed=1</p><iframe class="b" id="fB" src="./index.html?member=jjuni&embed=1&v=20261201g"></iframe></div>
-  <div class="col"><p>390×844 · ?member=mom (embed 없음)</p><iframe class="c" id="fC" src="./index.html?member=mom&v=20261201g"></iframe></div>
+  <div class="col"><p>390×844 · ?member=somi&amp;embed=1</p><iframe class="a" id="fA" src="./index.html?member=somi&embed=1&v=20261201h"></iframe></div>
+  <div class="col"><p>360×800 · ?member=jjuni&amp;embed=1</p><iframe class="b" id="fB" src="./index.html?member=jjuni&embed=1&v=20261201h"></iframe></div>
+  <div class="col"><p>390×844 · ?member=mom (embed 없음)</p><iframe class="c" id="fC" src="./index.html?member=mom&v=20261201h"></iframe></div>
 </div>
 
-<h2>자동 점검</h2>
+<h2>1. 파라미터·레이아웃·JS 오류</h2>
 <table id="check"><thead><tr>
-  <th>iframe</th><th>계정</th><th>is-embed</th><th>헤더</th><th>지수 스트립</th><th>장 띠</th><th>하단 탭</th><th>상단 합(헤더+지수+장)</th><th>JS 오류</th><th>ready 수신</th>
+  <th>iframe</th><th>계정</th><th>is-embed</th><th>헤더</th><th>지수 스트립</th><th>장 띠</th><th>하단 탭</th><th>상단 합</th><th>JS 오류</th><th>ready</th>
 </tr></thead><tbody><tr><td colspan="10">기다리는 중…</td></tr></tbody></table>
 
-<h2>postMessage 수신 로그 (부모 창)</h2>
-<div id="log">아직 받은 메시지가 없습니다.</div>
+<h2>2. 랭킹 브리지 — iframe이 부모로 보낸 메시지</h2>
+<table id="msgs"><thead><tr><th>시각</th><th>from</th><th>type</th><th>member</th><th>data</th></tr></thead><tbody><tr><td colspan="5">아직 없음</td></tr></tbody></table>
+
+<h2>3. 이 페이지가 내려보낸 가짜 다른 폰 자산 (coa:kospi:rank:data)</h2>
+<div id="board">mom 12,345,678원(+23.46%) · dad 9,876,543원(-1.23%) · somi 10,500,000원(+5.00%) · jjuni 는 일부러 뺐음(로컬값 유지 확인)</div>
+
+<h2>4. 주입 뒤 iframe 가족 랭킹 보드에 실제로 찍힌 값</h2>
+<table id="rank"><thead><tr><th>iframe</th><th>보드 텍스트</th></tr></thead><tbody><tr><td colspan="2">기다리는 중…</td></tr></tbody></table>
 
 <script>
   const CASES = [
@@ -47,25 +53,46 @@
     { id: 'fB', label: '360·jjuni·embed' },
     { id: 'fC', label: '390·mom·normal' },
   ];
-  const ready = {};   /* label → { count, last } */
+  const FAKE_RANKS = {
+    mom:  { totalAsset: 12345678, returnRate: 23.46, updatedAt: Date.now() },
+    dad:  { totalAsset: 9876543,  returnRate: -1.23, updatedAt: Date.now() },
+    somi: { totalAsset: 10500000, returnRate: 5.0,   updatedAt: Date.now() },
+    /* jjuni 는 일부러 뺀다 — 로컬 값(1,000만 원)이 유지되어야 한다 */
+  };
+  const ready = {};
+  const msgs = [];
   window.__checkResults = [];
 
+  const msgRow = (label, d) => {
+    msgs.push({ at: new Date().toLocaleTimeString('ko-KR'), from: label, type: d.type, member: d.member || '-', data: d.data ? JSON.stringify(d.data) : '-' });
+    const tb = document.querySelector('#msgs tbody');
+    tb.innerHTML = msgs.map(m => `<tr><td>${m.at}</td><td>${m.from}</td><td>${m.type}</td><td>${m.member}</td><td>${m.data}</td></tr>`).join('');
+  };
+
   window.addEventListener('message', (e) => {
-    const data = e.data || {};
-    if (data.type !== 'coa:kospi:ready') return;
-    const hit = CASES.find(c => {
-      const f = document.getElementById(c.id);
-      return f && f.contentWindow === e.source;
-    });
-    const key = hit ? hit.label : '(알 수 없는 프레임)';
-    ready[key] = ready[key] || { count: 0, last: null };
-    ready[key].count += 1;
-    ready[key].last = new Date().toLocaleTimeString('ko-KR');
-    const el = document.getElementById('log');
-    if (el.dataset.init !== '1') { el.textContent = ''; el.dataset.init = '1'; }
-    el.textContent += `[${new Date().toLocaleTimeString('ko-KR')}] type=${data.type} · from=${key} · origin=${e.origin}\n`;
-    render();
+    const d = e.data || {};
+    const hit = CASES.find(c => { const f = document.getElementById(c.id); return f && f.contentWindow === e.source; });
+    const label = hit ? hit.label : '(부모 자신)';
+    if (d.type === 'coa:kospi:ready') {
+      ready[label] = (ready[label] || 0) + 1;
+      msgRow(label, d);
+      setTimeout(() => injectRanks(), 600);
+      render();
+      return;
+    }
+    if (d.type === 'coa:kospi:rank:save' || d.type === 'coa:kospi:rank:request') msgRow(label, d);
   });
+
+  /* 부모 앱이 다른 폰들의 랭킹을 내려보내는 상황을 흉내 낸다 */
+  function injectRanks() {
+    CASES.forEach(c => {
+      const f = document.getElementById(c.id);
+      if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'coa:kospi:rank:data', ranks: FAKE_RANKS }, '*');
+    });
+    const box = document.getElementById('board');
+    box.dataset.sent = '1';
+    setTimeout(render, 500);
+  }
 
   const h = el => el ? Math.round(el.getBoundingClientRect().height) : -1;
 
@@ -83,14 +110,17 @@
       who: (d.querySelector('#whoName') || {}).textContent || '-',
       emoji: (d.querySelector('#whoEmoji') || {}).textContent || '-',
       embed: d.body.classList.contains('is-embed'),
-      topbar: top, strip, mkt,
-      tabbar: h(d.querySelector('#tabbar')),
+      topbar: top, strip, mkt, tabbar: h(d.querySelector('#tabbar')),
       chrome: top + strip + mkt,
-      errors: errs.length,
-      errList: errs,
-      tab: d.body.dataset.tab,
+      errors: errs.length, errList: errs,
       lock: !d.querySelector('#lockScreen').classList.contains('hidden'),
-      readyCount: (ready[c.label] || {}).count || 0,
+      ready: ready[c.label] || 0,
+      board: (() => {
+        const el = d.querySelector('#familyBoard');
+        if (!el) return '(없음)';
+        const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        return t || '(빔)';
+      })(),
     };
   }
 
@@ -99,22 +129,19 @@
     CASES.forEach(c => { const r = inspect(c); if (r) out.push(r); });
     window.__checkResults = out;
     const tb = document.querySelector('#check tbody');
-    if (!out.length) { tb.innerHTML = '<tr><td colspan="10">기다리는 중…</td></tr>'; return; }
-    tb.innerHTML = out.map(r => {
+    if (out.length) tb.innerHTML = out.map(r => {
       const embedExpect = r.label.includes('embed');
       return `<tr>
         <td>${r.label}</td>
         <td class="${r.who !== '-' ? 'ok' : 'ng'}">${r.emoji} ${r.who}${r.lock ? ' 🔒' : ''}</td>
         <td class="${r.embed === embedExpect ? 'ok' : 'ng'}">${r.embed ? 'ON' : 'OFF'}</td>
-        <td>${r.topbar}px</td>
-        <td>${r.strip}px</td>
-        <td>${r.mkt}px</td>
-        <td>${r.tabbar}px</td>
-        <td>${r.chrome}px</td>
+        <td>${r.topbar}px</td><td>${r.strip}px</td><td>${r.mkt}px</td><td>${r.tabbar}px</td><td>${r.chrome}px</td>
         <td class="${r.errors === 0 ? 'ok' : 'ng'}">${r.errors}${r.errors ? ' — ' + r.errList.join(' | ') : ''}</td>
-        <td class="${r.readyCount ? 'ok' : 'ng'}">${r.readyCount}회${r.lock ? ' (잠금화면)' : ''}</td>
+        <td class="${r.ready ? 'ok' : 'ng'}">${r.ready}회</td>
       </tr>`;
     }).join('');
+    const rt = document.querySelector('#rank tbody');
+    if (out.length) rt.innerHTML = out.map(r => `<tr><td>${r.label}</td><td>${r.board}</td></tr>`).join('');
   }
 
   CASES.forEach(c => {
@@ -123,6 +150,7 @@
   });
   setTimeout(render, 1800);
   setTimeout(render, 3600);
+  setTimeout(render, 6000);
 </script>
 </body>
 </html>
