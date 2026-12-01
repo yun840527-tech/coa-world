@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코스피 터미널 테마 확인 — ?theme=light (390×844)</title>
+<style>
+  body { margin: 0; padding: 16px 18px 60px; background: #eef2f7; color: #1e293b; font-family: -apple-system, "Malgun Gothic", sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  .lead { font-size: 12px; color: #475569; margin: 0 0 16px; line-height: 1.6; }
+  .wrap { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .col p { margin: 0 0 6px; font-size: 11.5px; color: #475569; font-family: ui-monospace, monospace; }
+  iframe { border: 1px solid #cbd5e1; border-radius: 14px; display: block; background: #f8fafc; box-shadow: 0 4px 16px rgba(15, 23, 42, .10); }
+  .a { width: 390px; height: 844px; }
+  .b { width: 360px; height: 800px; }
+</style>
+</head>
+<body>
+<h1>코스피 터미널 테마 확인</h1>
+<p class="lead">솜이쭈니가 요청한 <b>?theme=light</b> 를 폰 크기(390×844)에서 확인하는 개발용 페이지입니다. 왼쪽부터 라이트(시장·차트·기록) → 다크(기존 화면 그대로) 입니다. 실제 앱은 이 페이지가 아니라 <code>index.html</code> 을 직접 엽니다.</p>
+<div class="wrap">
+  <div class="col"><p>390×844 · ?theme=light · 시장</p><iframe class="a" id="fLightMarket" src="./index.html?member=somi&embed=1&theme=light&tab=market&v=20261201j"></iframe></div>
+  <div class="col"><p>390×844 · ?theme=light · 차트</p><iframe class="a" id="fLightChart" src="./index.html?member=somi&embed=1&theme=light&tab=chart&v=20261201j"></iframe></div>
+  <div class="col"><p>390×844 · ?theme=light · 기록</p><iframe class="a" id="fLightRecord" src="./index.html?member=somi&embed=1&theme=light&tab=record&v=20261201j"></iframe></div>
+  <div class="col"><p>390×844 · 다크(기존) · 시장</p><iframe class="a" id="fDarkMarket" src="./index.html?member=somi&embed=1&tab=market&v=20261201j"></iframe></div>
+  <div class="col"><p>360×800 · ?theme=light · 차트</p><iframe class="b" id="fLightChart360" src="./index.html?member=somi&embed=1&theme=light&tab=chart&v=20261201j"></iframe></div>
+</div>
+</body>
+</html>
