@@ -754,9 +754,8 @@
        부모 → 자식  coa:kospi:rank:data    { ranks: { mom|dad|somi|jjuni: { totalAsset, returnRate, updatedAt } } }
      iframe이 아니면(단독 탭) 아무것도 보내지 않고 로컬 4계정 랭킹으로 그대로 동작한다. */
   const BRIDGE = {
-    ext: {},        // 부모가 내려준 멤버별 자산 — 화면 표시용. 계좌 저장소는 건드리지 않는다
+    ext: {},        // 부모가 내려준 멤버별 자산 — 화면 표시용. 계좌 저장소는 건드리지 않고, 새로 고치면 초기화된다
     lastSave: '',   // 마지막으로 보낸 `총자산|수익률` (같은 값 반복 전송 방지)
-    KEY: 'kospi_rank_shared_v1',
   };
 
   const inFrame = () => !!(window.parent && window.parent !== window);
@@ -788,15 +787,8 @@
 
   function requestRankData() { postToParent({ type: 'coa:kospi:rank:request' }); }
 
-  function saveExtRanks() { try { localStorage.setItem(BRIDGE.KEY, JSON.stringify(BRIDGE.ext)); } catch (e) {} }
-  function loadExtRanks() {
-    try {
-      const o = JSON.parse(localStorage.getItem(BRIDGE.KEY) || '{}');
-      if (o && typeof o === 'object' && !Array.isArray(o)) BRIDGE.ext = o;
-    } catch (e) { BRIDGE.ext = {}; }
-  }
-
-  /* 부모가 내려준 랭킹 반영 — 값이 없는 멤버는 로컬 저장값(기본 1,000만 원)을 그대로 둔다 */
+  /* 부모가 내려준 랭킹 반영 — 값이 없는 멤버는 로컬 저장값(기본 1,000만 원)을 그대로 둔다
+     (메모리에만 두어, 단독 탭으로 열거나 새로 고치면 평소처럼 로컬 4계정 랭킹으로 돌아간다) */
   function applyExternalRanks(ranks) {
     if (!ranks || typeof ranks !== 'object') return;
     let got = false;
@@ -814,7 +806,6 @@
       got = true;
     });
     if (!got) return;
-    saveExtRanks();
     renderFamilyBoard();
     if ($('#lockScreen') && !$('#lockScreen').classList.contains('hidden')) showLockScreen();
   }
@@ -1887,7 +1878,6 @@
     if (isEmbed) document.body.classList.add('is-embed');
     const memberAcc = KP.ACCOUNTS.find(a => a.id === memberParam);
     if (memberAcc && KP.activeAccount().id !== memberAcc.id) KP.setAccount(memberAcc.id);
-    loadExtRanks();   // 지난번 부모 앱이 내려준 가족 랭킹이 있으면 먼저 화면에 올린다
 
     // 데이터 안내 내용
     const meta = KP.DATA.meta || {};
