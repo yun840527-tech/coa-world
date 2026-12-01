@@ -81,7 +81,12 @@
       this.touching = false;
       this.bind();
       if (window.ResizeObserver) {
-        this.ro = new ResizeObserver(() => this.resize());
+        /* 콜백 안에서 바로 캔버스 크기를 바꾸면 ResizeObserver 알림이 밀리는 경고가 뜬다.
+           한 프레임 미뤄서 그린다. */
+        this.ro = new ResizeObserver(() => {
+          if (this._raf) return;
+          this._raf = window.requestAnimationFrame(() => { this._raf = 0; this.resize(); });
+        });
         this.ro.observe(canvas.parentElement || canvas);
       } else {
         window.addEventListener('resize', () => this.resize());
