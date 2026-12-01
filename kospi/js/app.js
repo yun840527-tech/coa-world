@@ -237,8 +237,7 @@
     const s = KP.seriesAll(S.sym, S.interval);
     if (!s) return;
     const q = KP.quote(S.sym);
-    const vw = window.innerWidth;
-    chart.cv.dataset.h = vw < 420 ? 330 : (vw < 720 ? 340 : 380);
+    chart.cv.dataset.h = chartCanvasHeight();
     chart.setData(s, {
       viewCount: KP.rangeCount(S.range, S.interval),
       price: q ? q.price : null,
@@ -246,25 +245,47 @@
       lines: currentPosLines(),
       showMA60: KP.state.settings.showMA60,
       onPick: renderReadout,
-      onClear: () => { const el = $('#chartReadout'); if (el) el.classList.add('hidden'); },
+      onClear: () => { ['#chartReadout', '#lsReadout'].forEach(sel => { const el = $(sel); if (el) el.classList.add('hidden'); }); },
       /* 보이는 구간이 바뀔 때마다: 구간 표시 + 범례(마지막으로 보이는 봉 기준) */
       onView: (v) => { renderChartNote(v); renderLegend(s, v.end); },
     });
   }
 
-  /* 지금 차트가 보여주는 구간 (최신인지, 과거로 밀었는지) */
+  /* 기간·봉·확대 — 본 화면과 가로 크게보기가 같은 함수를 쓴다 */
+  function setRange(next) {
+    S.range = next;
+    syncChartButtons();
+    drawChart();
+    /* 기간 버튼 = 그 기간 기본 봉 수로, 최신 구간에서 깔끔하게 리셋 */
+    chart.resetView(KP.rangeCount(S.range, S.interval));
+  }
+
+  function setIntervalMode(next) {
+    S.interval = next;
+    syncChartButtons();
+    drawChart();
+  }
+
+  function zoomAction(act) {
+    if (act === 'in') chart.zoomBy(1.35, 1);          // 확대 — 오른쪽(최신) 끝을 기준으로
+    else if (act === 'out') chart.zoomBy(1 / 1.35, 1); // 축소
+    else if (act === 'latest') chart.resetView(KP.rangeCount(S.range, S.interval)); // 원위치
+  }
+
+  /* 지금 차트가 보여주는 구간 (최신인지, 과거로 밀었는지) — 본 화면과 가로 크게보기 양쪽에 */
   function renderChartNote(v) {
-    const el = $('#chartNote');
-    if (!el) return;
-    if (!v || !v.from) { el.textContent = ''; return; }
-    el.innerHTML = `<span class="win${v.atLatest ? '' : ' past'}">${v.atLatest ? '최신 구간' : '과거 구간'}</span>` +
-      `<span>${F.date(v.from, true)} ~ ${F.date(v.to, true)} · ${v.count}/${v.total}봉</span>` +
-      (v.atLatest ? '' : `<span class="muted">오른쪽으로 밀면 최신</span>`);
+    const noteHtml = (el) => {
+      if (!v || !v.from) { el.textContent = ''; return; }
+      el.innerHTML = `<span class="win${v.atLatest ? '' : ' past'}">${v.atLatest ? '최신 구간' : '과거 구간'}</span>` +
+        `<span>${F.date(v.from, true)} ~ ${F.date(v.to, true)} · ${v.count}/${v.total}봉</span>` +
+        (v.atLatest ? '' : `<span class="muted">오른쪽으로 밀면 최신</span>`);
+    };
+    $$('#chartNote, #lsNote').forEach(noteHtml);
   }
 
   /* 모바일에서 손가락에 가리지 않도록 차트 위 고정 정보판에 값을 보여준다 */
   function renderReadout(i) {
-    const box = $('#chartReadout');
+    const box = readoutBox();
     if (!box) return;
     const s = chart.data || KP.seriesAll(S.sym, S.interval);
     if (!s || i == null || i < 0 || i >= s.candles.length) { box.classList.add('hidden'); return; }
@@ -307,10 +328,131 @@
       return `<span><i style="background:${color}"></i>${label} ${v == null ? '—' : F.num(v, KP.digits(S.sym))}</span>`;
     };
     const r = at(s.rsi14 || []);
-    $('#legend').innerHTML =
+    const html =
       ma('ma5', 'MA5', tc('#f7c948', '#d97706')) + ma('ma20', 'MA20', tc('#5eb0f5', '#2563eb')) +
       (KP.state.settings.showMA60 ? ma('ma60', 'MA60', tc('#c084fc', '#9333ea')) : '') +
       `<span><i style="background:${tc('#34d399', '#059669')}"></i>RSI ${r == null ? '—' : r.toFixed(1)}</span>`;
+    $$('#legend, #lsLegend').forEach(el => { el.innerHTML = html; });
+  }
+
+  /* ═════════ 가로 크게보기 — CSS 90도 회전 풀스크린 ═════════
+     솜이쭈니는 이 터미널을 iframe 으로 열기 때문에 screen.orientation.lock 이 막힌다.
+     그래서 세로 화면일 때는 '가로로 그려 둔 판'을 CSS 로 90도 돌려 화면을 꽉 채운다.
+     (폰을 눕히면 바로 정면 — iframe 안에서도 100% 동작)
+     캔버스는 새로 만들지 않고 그대로 옮겨 쓴다 → 확대·축소·과거 보기 상태가 이어진다.
+     터치 좌표 변환은 js/chart.js localPoint() 가 회전 상태(rot90)를 보고 처리한다. */
+  const LS = { open: false, rotated: false, homeParent: null, homeTip: null, hintTimer: null };
+
+  /* 캔버스 높이 — 가로 크게보기 중에는 남는 공간 전부 */
+  function chartCanvasHeight() {
+    if (LS.open) {
+      const wrap = $('#lsWrap');
+      if (wrap && wrap.clientHeight) return Math.max(140, Math.round(wrap.clientHeight));
+    }
+    const vw = window.innerWidth;
+    return vw < 420 ? 330 : (vw < 720 ? 340 : 380);
+  }
+
+  function readoutBox() { return LS.open ? $('#lsReadout') : $('#chartReadout'); }
+
+  /* 기간·봉 버튼의 active 표시 — 본 화면과 가로 크게보기 두 곳을 같은 상태로 */
+  function syncChartButtons() {
+    $$('#rangeSeg button, #lsRangeSeg button').forEach(b => b.classList.toggle('active', b.dataset.range === S.range));
+    $$('#intervalSeg button, #lsIntervalSeg button').forEach(b => b.classList.toggle('active', b.dataset.interval === S.interval));
+  }
+
+  /* 가로 판 머리말 — 종목명·코드·현재가·등락 */
+  function renderLsHead() {
+    const q = KP.quote(S.sym);
+    if (!q) return;
+    const n = $('#lsName'), c = $('#lsCode'), p = $('#lsPrice'), ch = $('#lsChange');
+    if (n) n.textContent = q.name;
+    if (c) c.textContent = q.code;
+    if (p) { p.textContent = F.price(q.price, S.sym); p.className = 'ls-price ' + F.cls(q.changePct); }
+    if (ch) {
+      ch.textContent = `${F.signed(q.change, KP.digits(S.sym))} (${F.pct(q.changePct)})`;
+      ch.className = 'ls-chg ' + F.cls(q.changePct);
+    }
+  }
+
+  /* 판 크기·회전 — 세로면 90도 돌리고, 이미 가로면 돌리지 않고 꽉 채운다 */
+  function lsLayout() {
+    if (!LS.open) return;
+    const stage = $('#lsStage'), turn = $('#lsTurn');
+    if (!stage) return;
+    const vw = Math.max(1, Math.round(window.innerWidth));
+    const vh = Math.max(1, Math.round(window.innerHeight));
+    const rot = vh > vw;                 // 세로로 들고 있으면 돌려서 가로로 쓴다
+    LS.rotated = rot;
+    if (rot) {
+      /* 가로 판(폭=화면 높이, 높이=화면 폭)을 원점 기준 90도 돌리고 위로 100% 당기면
+         돌아간 판이 화면 (0,0)~(vw,vh) 를 정확히 꼭 채운다 */
+      stage.style.width = vh + 'px';
+      stage.style.height = vw + 'px';
+      stage.style.transform = 'rotate(90deg) translateY(-100%)';
+    } else {
+      stage.style.width = vw + 'px';
+      stage.style.height = vh + 'px';
+      stage.style.transform = 'none';
+    }
+    chart.rot90 = rot;                   // ← 터치 좌표 변환 스위치 (chart.js localPoint)
+    if (turn) turn.classList.toggle('hidden', !rot);
+    const apply = () => {
+      if (!LS.open) return;
+      chart.cv.dataset.h = chartCanvasHeight();
+      chart.resize();
+      renderLsHead();
+    };
+    apply();
+    requestAnimationFrame(apply);        // 폰트·레이아웃이 앉은 다음 한 번 더
+  }
+
+  function lsOpen() {
+    if (LS.open) return;
+    const ov = $('#lsOverlay'), wrap = $('#lsWrap');
+    if (!ov || !wrap) return;
+    LS.open = true;
+    LS.homeParent = chart.cv.parentElement;     // 원래 있던 .chart-wrap
+    LS.homeTip = chart.tip;
+    wrap.appendChild(chart.cv);                 // 같은 캔버스를 크게 그릴 자리로 옮긴다
+    chart.tip = $('#lsTip') || null;
+    document.body.classList.add('ls-open');
+    ov.classList.remove('hidden');
+    renderLsHead();
+    syncChartButtons();
+    lsLayout();
+    if (LS.rotated && LS.hintTimer) { clearTimeout(LS.hintTimer); LS.hintTimer = null; }
+    if (LS.rotated) {
+      LS.hintTimer = setTimeout(() => { const t = $('#lsTurn'); if (t) t.classList.add('hidden'); }, 6000);
+    }
+    const close = $('#lsClose');
+    if (close) { try { close.focus({ preventScroll: true }); } catch (e) { close.focus(); } }
+  }
+
+  function lsClose() {
+    if (!LS.open) return;
+    const ov = $('#lsOverlay'), readout = $('#lsReadout'), tip = $('#lsTip');
+    LS.open = false;
+    if (LS.hintTimer) { clearTimeout(LS.hintTimer); LS.hintTimer = null; }
+    document.body.classList.remove('ls-open');
+    chart.rot90 = false;
+    if (tip) tip.classList.add('hidden');
+    if (readout) readout.classList.add('hidden');
+    /* 캔버스를 원래 카드로 되돌린다 (툴팁 앞 = 원래 순서) */
+    if (LS.homeParent) {
+      const t = LS.homeTip;
+      LS.homeParent.insertBefore(chart.cv, t && t.parentElement === LS.homeParent ? t : LS.homeParent.firstChild);
+    }
+    chart.tip = LS.homeTip || $('#chartTip');
+    LS.homeParent = null; LS.homeTip = null;
+    if (ov) {
+      ov.classList.add('hidden');
+      const stage = $('#lsStage');
+      if (stage) stage.style.transform = 'none';
+    }
+    chart.cv.dataset.h = chartCanvasHeight();
+    chart.resize();
+    if (typeof chart.opts.onView === 'function') chart.opts.onView(chart.viewInfo());
   }
 
   function renderSymbolHead() {
@@ -332,6 +474,7 @@
     ];
     if (q.simulated) bits.push('연습 흐름');
     $('#symMeta').innerHTML = bits.map(b => `<span>${esc(b)}</span>`).join('');
+    if (LS.open) renderLsHead();          // 가로 크게보기 머리말도 같은 값으로
   }
 
   function renderPosCard() {
@@ -885,6 +1028,7 @@
     if ($('#slPrice')) $('#slPrice').value = '';
     if ($('#tpPrice')) $('#tpPrice').value = '';
     $('#chartReadout').classList.add('hidden');
+    const lsRo = $('#lsReadout'); if (lsRo) lsRo.classList.add('hidden');
     renderWho();
     renderAll();
     sendRankSave(true);   // 계정이 바뀌면 이 폰의 '나'가 바뀐 것이니 부모에 바로 알린다
@@ -1652,29 +1796,32 @@
       setTab('chart');
     });
 
-    $('#rangeSeg').addEventListener('click', (e) => {
+    /* 기간·봉·확대 — 본 화면과 가로 크게보기가 같은 함수를 쓴다 */
+    const onRangeClick = (e) => {
       const b = e.target.closest('button[data-range]');
-      if (!b) return;
-      S.range = b.dataset.range;
-      $$('#rangeSeg button').forEach(x => x.classList.toggle('active', x === b));
-      drawChart();
-      /* 기간 버튼 = 그 기간 기본 봉 수로, 최신 구간에서 깔끔하게 리셋 */
-      chart.resetView(KP.rangeCount(S.range, S.interval));
-    });
-    $('#zoomSeg').addEventListener('click', (e) => {
+      if (b) setRange(b.dataset.range);
+    };
+    const onZoomClick = (e) => {
       const b = e.target.closest('button[data-zoom]');
-      if (!b) return;
-      const act = b.dataset.zoom;
-      if (act === 'in') chart.zoomBy(1.35, 1);        // 확대 — 오른쪽(최신) 끝을 기준으로
-      else if (act === 'out') chart.zoomBy(1 / 1.35, 1); // 축소
-      else if (act === 'latest') chart.resetView(KP.rangeCount(S.range, S.interval)); // 원위치
-    });
-    $('#intervalSeg').addEventListener('click', (e) => {
+      if (b) zoomAction(b.dataset.zoom);
+    };
+    const onIntervalClick = (e) => {
       const b = e.target.closest('button[data-interval]');
-      if (!b) return;
-      S.interval = b.dataset.interval;
-      $$('#intervalSeg button').forEach(x => x.classList.toggle('active', x === b));
-      drawChart();
+      if (b) setIntervalMode(b.dataset.interval);
+    };
+    $('#rangeSeg').addEventListener('click', onRangeClick);
+    $('#lsRangeSeg').addEventListener('click', onRangeClick);
+    $('#zoomSeg').addEventListener('click', onZoomClick);
+    $('#lsZoomSeg').addEventListener('click', onZoomClick);
+    $('#intervalSeg').addEventListener('click', onIntervalClick);
+    $('#lsIntervalSeg').addEventListener('click', onIntervalClick);
+
+    /* 가로 크게보기 */
+    $('#btnLandscape').addEventListener('click', lsOpen);
+    $('#lsClose').addEventListener('click', lsClose);
+    $('#lsCompany').addEventListener('click', () => { lsClose(); openCompany(S.sym); });
+    $('#lsReadout').addEventListener('click', (e) => {
+      if (e.target.closest('#roClose')) $('#lsReadout').classList.add('hidden');
     });
 
     $('#btnNaver').addEventListener('click', () => window.open(KP.naverUrl(S.sym), '_blank', 'noopener'));
@@ -1873,9 +2020,14 @@
       if (b) tmAction(b.dataset.tm, b.dataset);
     });
 
-    window.addEventListener('resize', () => { drawChart(); if (!$('#tmOverlay').classList.contains('hidden')) tmRender(); });
+    window.addEventListener('resize', () => {
+      if (LS.open) { lsLayout(); return; }       // 가로 크게보기 중 = 판 크기를 다시 잡는다
+      drawChart();
+      if (!$('#tmOverlay').classList.contains('hidden')) tmRender();
+    });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (LS.open) { lsClose(); return; }      // 가로 크게보기부터 닫는다
         $('#confirmModal').classList.add('hidden');
         $('#guideModal').classList.add('hidden');
         $('#dataModal').classList.add('hidden');

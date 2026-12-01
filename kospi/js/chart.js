@@ -79,6 +79,7 @@
       this.box = { l: 4, r: 52, t: 6, b: 0 };
       this.dpr = 1;
       this.touching = false;
+      this.rot90 = false;       // true = 캔버스를 90도 돌려 그린 상태(가로 크게보기)
       this.bind();
       if (window.ResizeObserver) {
         /* 콜백 안에서 바로 캔버스 크기를 바꾸면 ResizeObserver 알림이 밀리는 경고가 뜬다.
@@ -201,19 +202,29 @@
     }
 
     /* ───────────── 입력 ───────────── */
-    indexAt(clientX) {
-      if (!this.plot || !this.data) return -1;
+    /* 화면(클라이언트) 좌표 → 캔버스 안 좌표.
+       '가로 크게보기'는 캔버스를 CSS 로 90도 돌려 놓기 때문에(rotate(90deg)),
+       그때는 화면 좌표가 캔버스 좌표와 축이 뒤바뀐다.
+         캔버스 X = (clientY - rect.top)      ← 화면 아래쪽이 캔버스 오른쪽
+         캔버스 Y = (rect.right - clientX)    ← 화면 왼쪽이 캔버스 아래쪽
+       이렇게 바꿔 주어야 가로 모드에서도 좌우 드래그·핀치·탭이 눈에 보이는 그대로 동작한다. */
+    localPoint(clientX, clientY) {
       const r = this.cv.getBoundingClientRect();
-      const x = clientX - r.left;
+      if (this.rot90) return { x: clientY - r.top, y: r.right - clientX };
+      return { x: clientX - r.left, y: clientY - r.top };
+    }
+
+    /* 캔버스 안 x 좌표 → 봉 인덱스 (절대 인덱스) */
+    indexAtX(x) {
+      if (!this.plot || !this.data) return -1;
       const k = Math.floor((x - this.plot.x0) / this.plot.slot);
       if (k < 0 || k >= this.plot.n) return -1;
       return this.plot.o + k;
     }
 
-    fracAt(clientX) {
+    /* 캔버스 안 x 좌표 → 보이는 구간 안 비율 (0=왼쪽, 1=오른쪽) */
+    fracAtX(x) {
       if (!this.plot) return 1;
-      const r = this.cv.getBoundingClientRect();
-      const x = clientX - r.left;
       const w = Math.max(1, this.plot.x1 - this.plot.x0);
       return Math.max(0, Math.min(1, (x - this.plot.x0) / w));
     }
@@ -227,6 +238,9 @@
       let pinch = null;    // {dist, count, frac, anchor}
 
       const now = () => (window.performance && performance.now ? performance.now() : Date.now());
+      /* 손가락·마우스 위치를 항상 '캔버스 안 좌표'로 바꿔 쓴다.
+         (가로 크게보기에서 90도 돌아가 있어도 같은 코드로 동작) */
+      const loc = (ev) => this.localPoint(ev.clientX, ev.clientY);
       const spread = () => {
         const a = Array.from(pts.values());
         if (a.length < 2) return 1;
@@ -238,15 +252,15 @@
       };
 
       /* 마우스: 가리키는 즉시 값 표시 / 터치: 짚은 봉에 십자선만 옮긴다 */
-      const hoverAt = (ev) => {
-        const i = this.indexAt(ev.clientX);
+      const hoverAt = (ev, p) => {
+        const i = this.indexAtX(p.x);
         if (i !== this.hover) { this.hover = i; this.draw(); }
         const touch = ev.pointerType === 'touch';
         if (i >= 0) {
           if (touch) {
             this.hideTip();
           } else {
-            this.showTip(i, ev);
+            this.showTip(i, p);
             if (typeof this.opts.onPick === 'function') this.opts.onPick(i);
           }
         } else if (!touch) {
@@ -257,15 +271,16 @@
 
       cv.addEventListener('pointerdown', (ev) => {
         if (!this.data) return;
-        pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        const p = loc(ev);
+        pts.set(ev.pointerId, p);
         try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* 무시 */ }
 
         if (ev.pointerType === 'touch') {
           this.touching = true;
           if (pts.size >= 2) {
-            /* 두 손가락 — 핀치 줌 시작 (가운데 봉을 기준으로 고정) */
+            /* 두 손가락 — 핀치 줌 시작 (두 손가락 가운데 봉을 기준으로 고정) */
             const v = this.vis();
-            const f = this.fracAt(midX());
+            const f = this.fracAtX(midX());
             pinch = { dist: spread(), count: v.n, frac: f, anchor: v.o + (v.n - 1) * f };
             mode = 'pinch';
             this.hover = -1;
@@ -274,20 +289,21 @@
             return;
           }
           mode = 'press';
-          press = { x: ev.clientX, y: ev.clientY, t: now() };
-          hoverAt(ev);          // 십자선만 따라오게
+          press = { x: p.x, y: p.y, t: now() };
+          hoverAt(ev, p);          // 십자선만 따라오게
           return;
         }
 
         /* 마우스·펜 */
         mode = 'press';
-        press = { x: ev.clientX, y: ev.clientY, t: now() };
-        hoverAt(ev);
+        press = { x: p.x, y: p.y, t: now() };
+        hoverAt(ev, p);
       });
 
       cv.addEventListener('pointermove', (ev) => {
         if (!this.data) return;
-        if (pts.has(ev.pointerId)) pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        const p = loc(ev);
+        if (pts.has(ev.pointerId)) pts.set(ev.pointerId, p);
 
         if (mode === 'pinch' && pinch) {
           if (pts.size >= 2) {
@@ -298,29 +314,29 @@
         }
 
         if (mode === 'press' && press) {
-          const dx = ev.clientX - press.x;
-          const dy = ev.clientY - press.y;
-          /* 가로로 확실히 밀면 패닝 — 세로 스크롤(pan-y)은 건드리지 않는다 */
+          const dx = p.x - press.x;
+          const dy = p.y - press.y;
+          /* 차트가 놓인 축으로 확실히 밀면 패닝 — 다른 축(세로 스크롤)은 건드리지 않는다 */
           if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
             mode = 'pan';
-            pan = { x: ev.clientX, end: this.view.end };
+            pan = { x: p.x, end: this.view.end };
             this.hover = -1;
             this.hideTip();
             this.draw();
             if (typeof this.opts.onClear === 'function') this.opts.onClear();
           } else if (ev.pointerType !== 'touch') {
-            hoverAt(ev);
+            hoverAt(ev, p);
           }
           return;
         }
 
         if (mode === 'pan' && pan) {
           const slot = (this.plot && this.plot.slot) || 1;
-          this.setEnd(pan.end - Math.round((ev.clientX - pan.x) / slot));
+          this.setEnd(pan.end - Math.round((p.x - pan.x) / slot));
           return;
         }
 
-        if (ev.pointerType !== 'touch' && mode !== 'swallow') hoverAt(ev);
+        if (ev.pointerType !== 'touch' && mode !== 'swallow') hoverAt(ev, p);
       });
 
       const finish = (ev, canceled) => {
@@ -344,13 +360,14 @@
         }
         if (mode === 'press' && press && !canceled && ev.pointerType === 'touch') {
           /* 짧게 짚기(탭) — 그 봉의 정보판을 띄운다 */
-          const tap = Math.abs(ev.clientX - press.x) < 10 && Math.abs(ev.clientY - press.y) < 10
+          const p = loc(ev);
+          const tap = Math.abs(p.x - press.x) < 10 && Math.abs(p.y - press.y) < 10
             && (now() - press.t) < 700;
           mode = 'idle';
           press = null;
           this.touching = false;
           if (tap) {
-            const i = this.indexAt(ev.clientX);
+            const i = this.indexAtX(p.x);
             if (i >= 0) {
               this.hover = i;
               this.hideTip();
@@ -388,7 +405,7 @@
         const step = ev.deltaMode === 1 ? 18 : (ev.deltaMode === 2 ? 120 : 1);
         const d = Math.max(-160, Math.min(160, ev.deltaY * step));
         const factor = Math.exp(-d * 0.0022);
-        this.zoomBy(factor, this.fracAt(ev.clientX));
+        this.zoomBy(factor, this.fracAtX(loc(ev).x));
       }, { passive: false });
     }
 
@@ -437,7 +454,8 @@
       this.draw();
     }
 
-    showTip(i, ev) {
+    /* i번째 봉의 값 툴팁 — p 는 캔버스 안 좌표 (회전 상태에서도 그대로 쓴다) */
+    showTip(i, p) {
       const d = this.data;
       if (!d || !d.candles[i] || !this.tip) return;
       const c = d.candles[i];
@@ -457,13 +475,13 @@
         `<div class="r"><span>MA60</span><span>${ma(d.ma60)}</span></div>` +
         `<div class="r"><span>RSI14</span><span>${d.rsi14 && d.rsi14[i] != null ? d.rsi14[i].toFixed(1) : '—'}</span></div>`;
       this.tip.classList.remove('hidden');
-      const r = this.cv.getBoundingClientRect();
+      const W = this.W || 0, H = this.H || 0;
       const tw = this.tip.offsetWidth || 160, th = this.tip.offsetHeight || 170;
-      let left = ev.clientX - r.left + 14;
-      if (left + tw > r.width - 2) left = ev.clientX - r.left - tw - 14;
-      let top = ev.clientY - r.top + 8;
-      top = Math.max(2, Math.min(r.height - th - 2, top));
-      this.tip.style.left = Math.max(2, Math.min(r.width - tw - 2, left)) + 'px';
+      let left = p.x + 14;
+      if (W && left + tw > W - 2) left = p.x - tw - 14;
+      let top = p.y + 8;
+      top = Math.max(2, Math.min(H - th - 2, top));
+      this.tip.style.left = Math.max(2, Math.min(Math.max(2, W - tw - 2), left)) + 'px';
       this.tip.style.top = top + 'px';
     }
 

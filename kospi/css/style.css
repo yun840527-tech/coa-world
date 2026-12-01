@@ -248,7 +248,8 @@ a { color: var(--accent); }
 .chart-card { padding-bottom: 10px; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
 .toolbar-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-.toolbar-side { display: flex; align-items: center; gap: 6px; }
+.toolbar-side { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ls-ico { font-size: 13px; line-height: 1; }
 .range-seg { flex: 0 1 auto; }
 .range-seg button { min-width: 38px; }
 /* 확대(−)·축소(+)·최신 — 작고 누르기 편하게 */
@@ -1186,3 +1187,103 @@ html.theme-light .rank-row { background: #f8fafc; border-color: var(--line); }
 html.theme-light .rank-row.me { border-color: #059669; background: rgba(16, 185, 129, .09); }
 html.theme-light .rank-note b { color: #0b7a57; }
 html.theme-light .co-price small { color: var(--dim2); }
+
+/* ══════════════════════════════════════════════════════════════
+   차트 가로 크게보기 (2026-12-01 추가) — 솜이쭈니 요청
+   iframe 안에서는 screen.orientation.lock 이 막히므로,
+   세로 화면일 때 '가로로 그려 둔 판'을 transform: rotate(90deg) 로 돌려
+   폰을 눕혔을 때와 똑같이 보이게 합니다.
+   판의 크기는 js(app.js lsLayout)가 화면 크기에 맞춰 px 로 정합니다.
+     · 세로(390×844) → 판 844×390 을 90도 회전 → 화면 390×844 를 꽉 채움
+     · 이미 가로 → 회전 없이 화면 전체
+   ══════════════════════════════════════════════════════════════ */
+body.ls-open { overflow: hidden; }
+body.is-embed.ls-open { overflow: hidden; }
+
+.ls-overlay {
+  position: fixed; inset: 0; z-index: 75;
+  overflow: hidden;
+  background: var(--bg);
+  touch-action: manipulation;
+}
+.ls-stage {
+  position: absolute; left: 0; top: 0;
+  display: flex; flex-direction: column;
+  transform-origin: top left;       /* rotate(90deg) translateY(-100%) 가 화면을 정확히 덮도록 */
+  background: var(--bg);
+  color: var(--text);
+  padding: 6px 8px calc(6px + var(--safe-b));
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.ls-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  flex: 0 0 auto; min-height: 32px;
+}
+.ls-id { display: flex; align-items: baseline; gap: 7px; min-width: 0; flex-wrap: wrap; }
+.ls-id b { font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+.ls-id .ls-code { font-family: var(--mono); font-size: 10.5px; color: var(--dim2); }
+.ls-id .ls-price { font-family: var(--mono); font-size: 17px; font-weight: 700; margin-left: 3px; }
+.ls-id .ls-chg { font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+.ls-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.ls-actions .btn.tiny { min-height: 30px; font-size: 12px; padding: 0 10px; }
+#lsClose { font-weight: 700; }
+
+.ls-toolbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  flex: 0 0 auto; padding: 5px 0 6px;
+}
+.ls-stage .seg button { min-height: 30px; padding: 0 10px; font-size: 12.5px; }
+.ls-stage .range-seg button { min-width: 40px; }
+.ls-stage .zoom-seg button { min-height: 30px; min-width: 32px; padding: 0 8px; font-size: 15px; }
+.ls-stage .zoom-seg button#zoomLatest,
+.ls-stage .zoom-seg button[data-zoom="latest"] { font-size: 12px; padding: 0 10px; }
+.ls-tip-hint { font-size: 10.5px; color: var(--dim2); margin-left: auto; white-space: nowrap; }
+
+.ls-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+.ls-wrap { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; overflow: hidden; }
+/* 옮겨 온 캔버스 — 남는 공간을 전부 차지한다(회전 좌표 변환은 js/chart.js localPoint) */
+.ls-wrap canvas { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
+.ls-wrap .chart-tip { z-index: 6; }
+
+/* 짚었을 때 값 — 캔버스를 가리지 않게 위에 띄운다 */
+.ls-readout {
+  position: absolute; left: 6px; top: 6px; z-index: 4;
+  margin: 0; max-width: min(52%, 420px);
+  background: rgba(9, 19, 16, .94);
+  backdrop-filter: blur(6px);
+}
+.ls-readout .ro-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ls-readout .ro-cell span { font-size: 8.5px; }
+.ls-readout .ro-cell b { font-size: 10px; }
+.ls-readout .ro-head { margin-bottom: 4px; }
+
+.ls-foot {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+  padding-top: 4px; min-height: 20px; overflow: hidden;
+}
+.ls-foot .legend { margin-top: 0; gap: 10px; }
+.ls-foot .chart-note { margin-top: 0; margin-left: auto; justify-content: flex-end; }
+
+/* 세로로 들고 있을 때만 보이는 안내 — 화면 좌표계(회전 밖)에 둔다 */
+.ls-turn {
+  position: fixed; left: 50%; bottom: calc(14px + var(--safe-b));
+  transform: translateX(-50%);
+  z-index: 2; pointer-events: none;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(9, 19, 16, .82); border: 1px solid var(--line2);
+  color: var(--text); font-size: 11.5px; font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  animation: lsTurnPulse 1.6s ease-in-out infinite;
+}
+@keyframes lsTurnPulse { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+
+html.theme-light .ls-stage { background: var(--bg); }
+html.theme-light .ls-readout {
+  background: rgba(255, 255, 255, .97); border-color: var(--line2);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .12);
+}
+html.theme-light .ls-turn {
+  background: rgba(255, 255, 255, .95); border-color: var(--line2);
+  color: var(--text); box-shadow: 0 6px 18px rgba(15, 23, 42, .14);
+}

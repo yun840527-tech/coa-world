@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코스피 차트 가로 크게보기 확인 — 390×844 (라이트·다크)</title>
+<style>
+  body { margin: 0; padding: 16px 18px 60px; background: #eef2f7; color: #1e293b; font-family: -apple-system, "Malgun Gothic", sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  .lead { font-size: 12px; color: #475569; margin: 0 0 12px; line-height: 1.6; }
+  .lead b { color: #0f172a; }
+  .status { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 16px; font-size: 12px; }
+  .status span { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #cbd5e1; font-family: ui-monospace, monospace; }
+  .status span.bad { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+  .status button { padding: 5px 12px; border-radius: 8px; border: 1px solid #94a3b8; background: #fff; font-size: 12px; cursor: pointer; }
+  .wrap { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .col p { margin: 0 0 6px; font-size: 11.5px; color: #475569; font-family: ui-monospace, monospace; }
+  iframe { border: 1px solid #cbd5e1; border-radius: 14px; display: block; background: #f8fafc; box-shadow: 0 4px 16px rgba(15, 23, 42, .10); }
+  .a { width: 390px; height: 844px; }
+  .b { width: 360px; height: 800px; }
+</style>
+</head>
+<body>
+<h1>코스피 차트 가로 크게보기 확인</h1>
+<p class="lead">
+  솜이쭈니가 요청한 <b>가로 크게보기</b>(CSS 90도 회전 풀스크린)를 폰 크기(390×844)에서 확인하는 개발용 페이지입니다.
+  iframe 안에서 <code>차트</code> 탭 → 컨트롤 줄의 <b>⤢ 가로 크게보기</b> 를 누르면
+  화면이 90도 돌아간 가로 차트(844×390 판)로 바뀝니다. 실제 앱은 이 페이지가 아니라 <code>index.html</code> 을 직접 엽니다.
+</p>
+<div class="status" id="status">
+  <span id="stLight">라이트: 확인 중…</span>
+  <span id="stDark">다크: 확인 중…</span>
+  <button type="button" id="btnCheck">JS 오류 다시 확인</button>
+</div>
+<div class="wrap">
+  <div class="col">
+    <p>390×844 · ?theme=light · 차트</p>
+    <iframe class="a" id="fLight" title="라이트 테마 차트"
+            src="./index.html?member=somi&embed=1&theme=light&tab=chart&v=20261201n"></iframe>
+  </div>
+  <div class="col">
+    <p>390×844 · 다크(기본) · 차트</p>
+    <iframe class="a" id="fDark" title="다크 테마 차트"
+            src="./index.html?member=dad&embed=1&tab=chart&v=20261201n"></iframe>
+  </div>
+</div>
+<script>
+  /* 두 iframe(같은 사이트라 접근 가능)에서 수집한 JS 오류를 보여준다. index.html 은 window.__kpErrors 에 쌓아 둔다. */
+  function check() {
+    [['fLight', 'stLight', '라이트'], ['fDark', 'stDark', '다크']].forEach(function (row) {
+      var f = document.getElementById(row[0]);
+      var el = document.getElementById(row[1]);
+      var errs = [];
+      try { errs = (f.contentWindow && f.contentWindow.__kpErrors) || []; } catch (e) { el.textContent = row[2] + ': 읽기 실패'; return; }
+      el.textContent = row[2] + ': JS 오류 ' + errs.length + '건' + (errs.length ? ' · ' + errs.slice(0, 2).join(' | ') : '');
+      el.className = errs.length ? 'bad' : '';
+    });
+  }
+  document.getElementById('btnCheck').addEventListener('click', check);
+  document.getElementById('fLight').addEventListener('load', function () { setTimeout(check, 1500); });
+  document.getElementById('fDark').addEventListener('load', function () { setTimeout(check, 1500); });
+  setTimeout(check, 2500);
+</script>
+</body>
+</html>
