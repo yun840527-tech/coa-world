@@ -246,9 +246,12 @@ a { color: var(--accent); }
 
 /* ── 차트 ─────────────────────────────────────────────── */
 .chart-card { padding-bottom: 10px; }
-.toolbar { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.toolbar-side { display: flex; align-items: center; gap: 6px; }
+.range-seg { flex: 0 1 auto; }
+.range-seg button { min-width: 38px; }
 .chart-wrap { position: relative; width: 100%; touch-action: pan-y; }
-.chart-wrap canvas { display: block; width: 100%; }
+.chart-wrap canvas { display: block; width: 100%; touch-action: pan-y; }
 .chart-tip {
   position: absolute; z-index: 5; pointer-events: none;
   background: rgba(9, 19, 16, .97); border: 1px solid var(--line2);
@@ -565,4 +568,244 @@ input[type="range"]::-webkit-slider-thumb {
   .price-row b { font-size: 23px; }
   .idxcard { min-width: 96px; }
   .tabbar button { font-size: 9.5px; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   가족 계정 · 랭킹 · 기업 소개 · 모바일 차트 (2026-12-01 추가)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 상단 계정 칩 ─────────────────────────────────────── */
+.who {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 32px; padding: 3px 9px 3px 7px;
+  background: var(--card2); border: 1px solid var(--line2); border-radius: 999px;
+  color: var(--text);
+}
+.who:active { transform: scale(.97); }
+.who .who-e { font-size: 16px; line-height: 1; }
+.who .who-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.who .who-t b { font-size: 11.5px; }
+.who .who-t small { font-size: 9px; color: var(--dim2); }
+.who .who-lock { font-size: 10px; }
+
+/* ── 계정 선택 모달 ───────────────────────────────────── */
+.acct-grid { display: grid; grid-template-columns: 1fr; gap: 7px; margin: 4px 0 10px; }
+.acct-card {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 9px;
+  width: 100%; text-align: left; padding: 10px 11px;
+  background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px;
+  color: var(--text); min-height: 54px;
+}
+.acct-card.on { border-color: var(--accent); background: rgba(52,211,153,.10); }
+.acct-card .ae { font-size: 22px; line-height: 1; }
+.acct-card .an { display: flex; flex-direction: column; min-width: 0; }
+.acct-card .an b { font-size: 14px; }
+.acct-card .an small { font-size: 10.5px; color: var(--dim2); }
+.acct-card .av { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--mono); }
+.acct-card .av b { font-size: 13px; }
+.acct-card .av small { font-size: 10.5px; }
+.acct-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.acct-tools .btn { flex: 1 1 auto; }
+
+/* PIN 키패드 */
+.pin-box { padding: 4px 0 2px; }
+.pin-dots { display: flex; justify-content: center; gap: 12px; margin: 6px 0 14px; }
+.pin-dots i {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--line2); background: transparent; display: block;
+  transition: background .1s, border-color .1s, transform .1s;
+}
+.pin-dots i.on { background: var(--accent); border-color: var(--accent); transform: scale(1.08); }
+.pin-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.pin-keys button {
+  min-height: 50px; font-family: var(--mono); font-size: 19px; font-weight: 700;
+  background: var(--bg2); border: 1px solid var(--line2); border-radius: 12px; color: var(--text);
+}
+.pin-keys button:active { background: rgba(52,211,153,.14); border-color: var(--accent); }
+.pin-keys .pk-fn { font-size: 13px; color: var(--dim); font-family: inherit; }
+.pin-err { margin: 10px 0 0; text-align: center; font-size: 11.5px; color: #ff8095; }
+
+/* ── 잠금 화면 ────────────────────────────────────────── */
+.lock-screen {
+  position: fixed; inset: 0; z-index: 60;
+  background: radial-gradient(700px 380px at 50% 0%, rgba(52,211,153,.10), transparent 70%), var(--bg);
+  display: flex; align-items: center; justify-content: center; padding: 20px 16px;
+}
+.lock-inner { width: 100%; max-width: 360px; text-align: center; }
+.lock-logo { font-size: 38px; line-height: 1; margin-bottom: 6px; }
+.lock-inner h2 { font-size: 20px; margin-bottom: 5px; }
+.lock-sub { font-size: 12px; color: var(--dim); margin: 0 0 16px; line-height: 1.5; }
+.lock-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+.lock-acc {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 14px 8px; border-radius: 14px;
+  background: var(--card2); border: 1px solid var(--line2); color: var(--text);
+}
+.lock-acc:active { border-color: var(--accent); }
+.lock-acc .ae { font-size: 26px; line-height: 1; }
+.lock-acc b { font-size: 14px; }
+.lock-acc small { font-size: 10px; color: var(--dim2); font-family: var(--mono); }
+.lock-inner .btn { width: 100%; }
+
+/* ── 가족 랭킹 ────────────────────────────────────────── */
+.rank-list { display: flex; flex-direction: column; gap: 6px; }
+.rank-row {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  padding: 9px 10px; border-radius: 11px;
+  background: var(--bg2); border: 1px solid var(--line);
+}
+.rank-row.me { border-color: var(--accent); background: rgba(52,211,153,.09); }
+.rank-row .rk { font-size: 17px; text-align: center; }
+.rank-row .rn { display: flex; flex-direction: column; min-width: 0; }
+.rank-row .rn b { font-size: 12.5px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.rank-row .rn small { font-size: 10px; color: var(--dim2); }
+.rank-row .rv { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--mono); }
+.rank-row .rv b { font-size: 12.5px; }
+.rank-row .rv small { font-size: 10px; }
+.rank-note { margin: 8px 0 0; font-size: 11px; color: var(--dim2); text-align: right; }
+.rank-note b { color: var(--accent); }
+
+/* ── 종목 검색 ────────────────────────────────────────── */
+.search-row { display: flex; gap: 6px; align-items: center; }
+.search-row input {
+  flex: 1; min-height: 42px; padding: 8px 12px;
+  background: var(--bg2); color: var(--text);
+  border: 1px solid var(--line2); border-radius: 11px;
+  font-size: 15px; -webkit-appearance: none; appearance: none;
+}
+.search-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(52,211,153,.12); }
+.search-results { margin-top: 9px; }
+.search-results li { display: flex; align-items: center; gap: 8px; padding: 8px 9px; }
+.search-results .si-main {
+  flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--text);
+  display: flex; flex-direction: column; gap: 1px; padding: 0;
+}
+.search-results .si-main b { font-size: 13px; }
+.search-results .si-main small {
+  font-size: 10.5px; color: var(--dim2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw;
+}
+.search-results .si-side { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--mono); }
+.search-results .si-side b { font-size: 12.5px; }
+.search-results .si-side small { font-size: 10px; }
+
+/* ── 기업 소개 모달 ───────────────────────────────────── */
+.co-box { max-height: 90vh; }
+.co-head { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 12px; }
+.co-emoji { font-size: 30px; line-height: 1.1; }
+.co-head-t { min-width: 0; }
+.co-head-t h3 { font-size: 17px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.co-head-t > p { margin: 3px 0 0; font-size: 12px; color: var(--dim); line-height: 1.45; }
+.co-price { margin-top: 5px; font-family: var(--mono); font-size: 15px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; }
+.co-price small { font-size: 10px; color: var(--dim2); font-weight: 400; }
+.co-sec { margin-top: 14px; }
+.co-sec h4 {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--accent); margin-bottom: 6px;
+}
+.co-sec h4 span {
+  display: inline-grid; place-items: center; width: 18px; height: 18px;
+  border-radius: 50%; background: rgba(52,211,153,.16); border: 1px solid rgba(52,211,153,.35);
+  font-size: 10.5px; color: var(--accent);
+}
+.co-p { margin: 0; font-size: 12.8px; line-height: 1.72; color: var(--text); }
+.co-life { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.co-life span {
+  font-size: 10.5px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(147,175,165,.10); border: 1px solid var(--line2); color: var(--dim);
+}
+.co-risk {
+  margin-top: 9px; padding: 9px 10px; border-radius: 10px;
+  background: rgba(247,201,72,.07); border: 1px solid rgba(247,201,72,.28);
+}
+.co-risk b { display: block; font-size: 10.5px; color: var(--warn); margin-bottom: 3px; }
+.co-risk p { margin: 0; font-size: 11.8px; line-height: 1.6; color: #e6d9b0; }
+.co-concept {
+  padding: 11px; border-radius: 11px;
+  background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.24);
+}
+.co-concept > b { font-size: 13px; color: var(--accent); }
+.co-concept p { margin: 5px 0 0; font-size: 12px; line-height: 1.65; color: #c6e8dc; }
+.co-eg {
+  margin-top: 8px; padding: 8px 9px; border-radius: 8px;
+  background: rgba(7,13,11,.45); border: 1px dashed var(--line2);
+  font-size: 11.5px; line-height: 1.6; color: var(--dim);
+}
+
+/* 기업 도감 */
+.co-book { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.co-book-item {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: center;
+  text-align: left; padding: 9px 10px; min-height: 46px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; color: var(--text);
+}
+.co-book-item:active { border-color: var(--accent); }
+.co-book-item .cb-e { font-size: 19px; text-align: center; }
+.co-book-item .cb-t { display: flex; flex-direction: column; min-width: 0; }
+.co-book-item .cb-t b { font-size: 12.5px; }
+.co-book-item .cb-t small {
+  font-size: 10.5px; color: var(--dim2); line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 관심종목 이름 = 기업 소개 */
+.watchlist .nm { cursor: pointer; }
+.watchlist .nm .nm-i { font-size: 9px; opacity: .55; }
+.watchlist .nm b { display: flex; align-items: center; gap: 3px; }
+
+/* 차트 상단 종목명 버튼 */
+.sym-name-btn {
+  background: none; border: 0; padding: 0; margin: 0;
+  font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--text);
+  border-bottom: 1px dashed rgba(147,175,165,.45);
+}
+
+/* ── 차트 위 고정 정보판 (모바일 터치) ────────────────── */
+.chart-readout {
+  margin: 0 0 8px; padding: 8px 9px;
+  background: rgba(9,19,16,.96); border: 1px solid var(--line2); border-radius: 11px;
+}
+.chart-readout .ro-head {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  font-size: 11.5px;
+}
+.chart-readout .ro-head b { font-family: var(--mono); font-size: 12px; }
+.chart-readout .ro-head > span { font-family: var(--mono); font-weight: 700; }
+.chart-readout .ro-head small { color: var(--dim2); font-size: 10px; margin-left: auto; }
+.chart-readout .ro-x {
+  background: none; border: 1px solid var(--line2); border-radius: 7px;
+  color: var(--dim); font-size: 10.5px; width: 22px; height: 22px; padding: 0;
+}
+.chart-readout .ro-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; }
+.chart-readout .ro-cell {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 5px; border-radius: 7px; background: rgba(147,175,165,.06);
+  min-width: 0;
+}
+.chart-readout .ro-cell span { font-size: 9px; color: var(--dim2); }
+.chart-readout .ro-cell b {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ── 모바일: 눌러야 하는 버튼을 크게 ──────────────────── */
+@media (max-width: 719px) {
+  .seg button { min-height: 34px; padding: 0 11px; font-size: 12.5px; }
+  .range-seg { gap: 2px; padding: 3px; }
+  .toolbar { gap: 6px; margin-bottom: 9px; }
+  .toolbar-side { gap: 5px; }
+  .toolbar .btn.tiny { min-height: 34px; font-size: 12px; padding: 0 9px; }
+  .sh-actions .btn.tiny { min-height: 32px; }
+  .sym-name-btn { font-size: 18px; }
+  .chart-readout .ro-cell b { font-size: 10px; }
+  .acct-grid { gap: 6px; }
+}
+@media (max-width: 359px) {
+  .chart-readout .ro-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .seg button { padding: 0 9px; font-size: 12px; }
+}
+@media (min-width: 720px) {
+  .co-book { grid-template-columns: 1fr 1fr; }
+  .acct-grid { grid-template-columns: 1fr 1fr; }
+  .chart-readout .ro-grid { grid-template-columns: repeat(8, minmax(0,1fr)); }
 }

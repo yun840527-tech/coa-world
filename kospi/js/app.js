@@ -21,6 +21,8 @@
     guideTerm: null,
     tmChart: null,
     tmChecked: false,
+    acct: null,
+    companySym: null,
   };
 
   /* ───────────── 공통 UI ───────────── */
@@ -101,7 +103,8 @@
         <div class="c ${F.cls(q.changePct)}">${F.pct(q.changePct)}</div></div>`;
     });
     const st = KP.stats();
-    rows.push(`<div class="idxcard"><div class="n">내 총자산</div>
+    const who = KP.activeAccount();
+    rows.push(`<div class="idxcard"><div class="n">${esc(who.emoji + ' ' + who.name)} 총자산</div>
       <div class="v">${F.num(Math.round(st.equity))}</div>
       <div class="c ${F.cls(st.totalReturn)}">${F.pct(st.totalReturn)} · ${F.num(st.initial / 10000)}만 시작</div></div>`);
     $('#indexStrip').innerHTML = rows.join('');
@@ -126,7 +129,7 @@
       const q = KP.quote(s.sym);
       if (!q) return '';
       return `<li data-sym="${s.sym}" class="${s.sym === S.sym ? 'sel' : ''}">
-        <span class="nm"><b>${esc(q.name)}${pos.has(s.sym) ? " <span class='badge sm neutral'>보유</span>" : ''}</b>
+        <span class="nm" data-intro="${s.sym}" title="기업 소개 보기"><b>${esc(q.name)}${pos.has(s.sym) ? " <span class='badge sm neutral'>보유</span>" : ''} <span class="nm-i">🏢</span></b>
           <small>${esc(s.kind === 'index' ? '지수' : s.kind === 'fx' ? '환율' : s.code)}${q.live ? ' · 실시간' : ''}</small></span>
         ${sparkline(s.sym)}
         <span class="pv">${F.price(q.price, s.sym)}</span>
@@ -168,7 +171,7 @@
     });
     rows.push(`<div class="sumrow"><span class="l">관심종목 상승/하락</span><span class="r"><span><span class="up">${ups}</span> <span class="muted">/</span> <span class="down">${downs}</span></span></span></div>`);
     const st0 = KP.stats();
-    rows.push(`<div class="sumrow"><span class="l">내 수익률</span><span class="r ${F.cls(st0.totalReturn)}">${F.pct(st0.totalReturn)} <small>${F.num(Math.round(st0.equity))}</small></span></div>`);
+    rows.push(`<div class="sumrow"><span class="l">${esc(KP.activeAccount().name)} 수익률</span><span class="r ${F.cls(st0.totalReturn)}">${F.pct(st0.totalReturn)} <small>${F.num(Math.round(st0.equity))}</small></span></div>`);
     $('#summaryGrid').innerHTML = rows.join('');
     $('#sectorChips').innerHTML = keywords(news).map(([k, c]) =>
       `<span class="chip ${c >= 4 ? 'hot' : ''}">${esc(k)}<b>${c}</b></span>`).join('');
@@ -209,14 +212,49 @@
     const s = KP.series(S.sym, S.range, S.interval);
     if (!s) return;
     const q = KP.quote(S.sym);
-    chart.cv.dataset.h = window.innerWidth < 720 ? 288 : 360;
+    const vw = window.innerWidth;
+    chart.cv.dataset.h = vw < 420 ? 330 : (vw < 720 ? 340 : 380);
     chart.setData(s, {
       price: q ? q.price : null,
       priceColor: q && q.live ? '#34d399' : '#e7f5ef',
       lines: currentPosLines(),
       showMA60: KP.state.settings.showMA60,
+      onPick: renderReadout,
+      onClear: () => { const el = $('#chartReadout'); if (el) el.classList.add('hidden'); },
     });
     renderLegend(s);
+  }
+
+  /* 모바일에서 손가락에 가리지 않도록 차트 위 고정 정보판에 값을 보여준다 */
+  function renderReadout(i) {
+    const box = $('#chartReadout');
+    if (!box) return;
+    const s = KP.series(S.sym, S.range, S.interval);
+    if (!s || i == null || i < 0 || i >= s.candles.length) { box.classList.add('hidden'); return; }
+    const c = s.candles[i];
+    const prev = i > 0 ? s.candles[i - 1][4] : c[1];
+    const pct = prev ? (c[4] / prev - 1) * 100 : 0;
+    const ma = (arr) => { const v = arr && arr[i]; return v == null ? '—' : F.num(v, KP.digits(S.sym)); };
+    const rsi = s.rsi14 && s.rsi14[i] != null ? s.rsi14[i].toFixed(1) : '—';
+    const cell = (l, v, cls) => `<div class="ro-cell"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
+    box.innerHTML = `
+      <div class="ro-head">
+        <b>${F.date(c[0], true)}</b>
+        <span class="${F.cls(pct)}">${F.pct(pct)}</span>
+        <small>거래량 ${F.vol(c[5])}</small>
+        <button type="button" class="ro-x" id="roClose" aria-label="정보판 닫기">✕</button>
+      </div>
+      <div class="ro-grid">
+        ${cell('시가', F.price(c[1], S.sym))}
+        ${cell('고가', F.price(c[2], S.sym), 'up')}
+        ${cell('저가', F.price(c[3], S.sym), 'down')}
+        ${cell('종가', F.price(c[4], S.sym))}
+        ${cell('MA5', ma(s.ma5))}
+        ${cell('MA20', ma(s.ma20))}
+        ${cell('MA60', ma(s.ma60))}
+        ${cell('RSI', rsi)}
+      </div>`;
+    box.classList.remove('hidden');
   }
 
   function renderLegend(s) {
@@ -343,7 +381,8 @@
     const price = orderPrice();
     const qty = qtyValue();
     $('#orderQuote').innerHTML = `<span>${esc(q.name)} 현재가 ${q.live ? '(실시간 지연)' : '(기준 종가)'}</span>
-      <b class="${F.cls(q.changePct)}">${F.price(q.price, S.sym)}</b>`;
+      <b class="${F.cls(q.changePct)}">${F.price(q.price, S.sym)}</b>
+      <button type="button" class="btn tiny ghost" data-intro="${S.sym}">🏢 소개</button>`;
 
     const amount = price * qty;
     const fee = KP.feeOf(amount, S.side);
@@ -410,7 +449,8 @@
   /* ───────────── 기록 ───────────── */
   function renderRecord() {
     const st = KP.stats();
-    $('#assetCard').innerHTML = `<div class="card-head"><h2>내 자산</h2>
+    const who = KP.activeAccount();
+    $('#assetCard').innerHTML = `<div class="card-head"><h2>${who.emoji} ${esc(who.name)} 자산</h2>
         <span class="${F.cls(st.totalReturn)}">${F.pct(st.totalReturn)}</span></div>
       <div class="asset-grid">
         <div class="asset"><div class="l">총자산</div><div class="v">${F.num(Math.round(st.equity))}</div>
@@ -494,6 +534,9 @@
 
     $('#simToggle').checked = !!KP.state.settings.simOn;
     $('#ma60Toggle').checked = !!KP.state.settings.showMA60;
+    const pinOn = KP.hasPin(who.id);
+    $('#pinState').textContent = pinOn ? '걸려 있음' : '없음';
+    $('#btnPin').textContent = pinOn ? 'PIN 바꾸기' : '잠금 설정';
   }
 
   /* ───────────── 학습 ───────────── */
@@ -546,17 +589,21 @@
 
   /* ───────────── 전체 렌더 ───────────── */
   function renderAll() {
+    renderWho();
     renderIndexStrip();
     renderWatchlist();
     renderSummary();
     renderMarketNews();
+    renderSearch();
     renderOrder();
     renderSymbolHead();
     renderPosCard();
     renderSymNews();
     drawChart();
+    renderFamilyBoard();
     renderRecord();
     renderLearn();
+    renderCompanyBook();
   }
 
   function renderPrices() {
@@ -567,6 +614,7 @@
     updateOrderDynamics();
     renderPosCard();
     if (document.body.dataset.tab === 'record') {
+      renderFamilyBoard();
       renderRecord();
     }
   }
@@ -635,6 +683,338 @@
 
   $('#confirmCancel').addEventListener('click', closeModal);
   $('#confirmModal').addEventListener('click', (e) => { if (e.target.id === 'confirmModal') closeModal(); });
+
+  /* ───────────── 가족 계정 ───────────── */
+  const COMPANIES = () => window.KOSPI_COMPANIES || {};
+  const accById = id => KP.ACCOUNTS.find(a => a.id === id) || KP.activeAccount();
+  const MEDALS = ['🥇', '🥈', '🥉', '4️⃣'];
+
+  function renderWho() {
+    const a = KP.activeAccount();
+    $('#whoEmoji').textContent = a.emoji;
+    $('#whoName').textContent = a.name;
+    $('#whoSub').textContent = KP.hasPin(a.id) ? 'PIN 잠금' : '계정';
+    $('#whoLock').classList.toggle('hidden', !KP.hasPin(a.id));
+  }
+
+  function afterSwitch() {
+    const first = KP.state.positions[0];
+    if (first && KP.info(first.symbol)) S.sym = first.symbol;
+    S.side = 'BUY';
+    S.type = 'MARKET';
+    if ($('#qty')) $('#qty').value = 1;
+    if ($('#slPrice')) $('#slPrice').value = '';
+    if ($('#tpPrice')) $('#tpPrice').value = '';
+    $('#chartReadout').classList.add('hidden');
+    renderWho();
+    renderAll();
+  }
+
+  function acctCardsHTML() {
+    const rows = KP.familySummary();
+    const activeId = KP.activeAccount().id;
+    return `<div class="acct-grid">` + KP.ACCOUNTS.map(a => {
+      const r = rows.find(x => x.id === a.id) || { equity: KP.SEED, returnPct: 0 };
+      const on = a.id === activeId;
+      return `<button type="button" class="acct-card ${on ? 'on' : ''}" data-acct="${a.id}">
+        <span class="ae">${a.emoji}</span>
+        <span class="an"><b>${esc(a.name)}</b><small>${on ? '사용 중' : (KP.hasPin(a.id) ? '🔒 PIN 잠금' : 'PIN 없음')}</small></span>
+        <span class="av"><b>${F.num(Math.round(r.equity))}</b><small class="${F.cls(r.returnPct)}">${F.pct(r.returnPct)}</small></span>
+      </button>`;
+    }).join('') + `</div>`;
+  }
+
+  function keypadHTML() {
+    const A = S.acct || { pin: '', err: '' };
+    const dots = [0, 1, 2, 3].map(i => `<i class="${A.pin.length > i ? 'on' : ''}"></i>`).join('');
+    return `<div class="pin-box">
+      <div class="pin-dots">${dots}</div>
+      <div class="pin-keys">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-pin="${n}">${n}</button>`).join('')}
+        <button type="button" data-pin="del" class="pk-fn" aria-label="지우기">⌫</button>
+        <button type="button" data-pin="0">0</button>
+        <button type="button" data-pin="cancel" class="pk-fn">취소</button>
+      </div>
+      ${A.err ? `<p class="pin-err">${esc(A.err)}</p>` : ''}
+    </div>`;
+  }
+
+  function openAccountModal(opts) {
+    S.acct = Object.assign({ mode: 'pick', target: null, pin: '', first: null, stage: 1, err: '' }, opts || {});
+    renderAccountModal();
+    $('#accountModal').classList.remove('hidden');
+  }
+
+  function closeAccountModal() {
+    $('#accountModal').classList.add('hidden');
+    S.acct = null;
+  }
+
+  function renderAccountModal() {
+    const A = S.acct;
+    if (!A) return;
+    const body = $('#acctBody');
+    const note = $('#acctNote');
+    const a = KP.activeAccount();
+    note.classList.remove('hidden');
+
+    if (A.mode === 'pick') {
+      $('#acctTitle').textContent = '누구세요?';
+      note.textContent = '가족마다 계좌가 따로 있어요. 내 계정을 고르면 내 잔고만 바뀝니다.';
+      body.innerHTML = acctCardsHTML() + `
+        <div class="acct-tools">
+          <button type="button" class="btn tiny" data-acct-act="pin">${KP.hasPin(a.id) ? '🔑 내 PIN 바꾸기' : '🔒 내 계정에 PIN 걸기'}</button>
+          ${KP.hasPin(a.id) ? `<button type="button" class="btn tiny ghost" data-acct-act="unpin">PIN 풀기</button>` : ''}
+          ${KP.hasPin(a.id) ? `<button type="button" class="btn tiny ghost" data-acct-act="locknow">지금 잠그기</button>` : ''}
+          <button type="button" class="btn tiny ghost" data-acct-act="rank">🏆 가족 랭킹</button>
+        </div>
+        <p class="fine">PIN을 건 계정은 PIN을 넣어야 들어갈 수 있어요. PIN이 없어도 다른 계정 자산은 바뀌지 않습니다.</p>`;
+      return;
+    }
+
+    const target = A.target ? accById(A.target) : a;
+    if (A.mode === 'pin' || A.mode === 'lock') {
+      $('#acctTitle').textContent = `${target.emoji} ${target.name} 계정`;
+      note.textContent = A.mode === 'lock'
+        ? 'PIN 4자리를 넣으면 들어갈 수 있어요.'
+        : `${target.name} 계정은 PIN이 걸려 있어요. PIN을 넣어 주세요.`;
+      body.innerHTML = keypadHTML();
+      return;
+    }
+    if (A.mode === 'set') {
+      $('#acctTitle').textContent = `${a.emoji} ${a.name} PIN 만들기`;
+      note.textContent = A.stage === 1 ? '새로 쓸 숫자 4자리를 눌러 주세요.' : '확인을 위해 같은 숫자를 한 번 더 눌러 주세요.';
+      body.innerHTML = keypadHTML();
+      return;
+    }
+    if (A.mode === 'clear' || A.mode === 'verify') {
+      $('#acctTitle').textContent = A.mode === 'clear' ? 'PIN 풀기' : 'PIN 바꾸기';
+      note.textContent = `${a.name} 계정의 지금 쓰는 PIN 4자리를 넣어 주세요.`;
+      body.innerHTML = keypadHTML();
+      return;
+    }
+  }
+
+  function pinPress(k) {
+    const A = S.acct;
+    if (!A) return;
+    if (k === 'cancel') {
+      if (A.mode === 'set' || A.mode === 'clear') { A.mode = 'pick'; A.pin = ''; A.first = null; A.stage = 1; A.err = ''; renderAccountModal(); }
+      else closeAccountModal();
+      return;
+    }
+    if (k === 'del') { A.pin = A.pin.slice(0, -1); A.err = ''; renderAccountModal(); return; }
+    if (!/^[0-9]$/.test(k) || A.pin.length >= 4) return;
+    A.pin += k;
+    A.err = '';
+    renderAccountModal();
+    if (A.pin.length === 4) setTimeout(finishPin, 110);
+  }
+
+  function finishPin() {
+    const A = S.acct;
+    if (!A) return;
+    const pin = A.pin;
+    const a = KP.activeAccount();
+
+    if (A.mode === 'pin' || A.mode === 'lock') {
+      const id = A.target || a.id;
+      if (!KP.checkPin(id, pin)) {
+        A.pin = ''; A.err = 'PIN이 맞지 않아요. 다시 눌러 주세요.'; renderAccountModal(); return;
+      }
+      const res = KP.setAccount(id);
+      if (!res.ok) { A.pin = ''; A.err = res.msg; renderAccountModal(); return; }
+      A.pin = ''; A.err = '';
+      $('#lockScreen').classList.add('hidden');
+      afterSwitch();
+      closeAccountModal();
+      const acc = accById(id);
+      toast(`${acc.emoji} ${acc.name} 계정`, `${acc.name} 계정 잔고로 시작합니다.`);
+      return;
+    }
+
+    if (A.mode === 'clear' || A.mode === 'verify') {
+      if (!KP.checkPin(a.id, pin)) {
+        A.pin = ''; A.err = 'PIN이 맞지 않아요. 다시 눌러 주세요.'; renderAccountModal(); return;
+      }
+      A.pin = ''; A.first = null; A.stage = 1;
+      if (A.mode === 'verify') { A.mode = 'set'; A.err = ''; renderAccountModal(); return; }
+      const r = KP.clearPin(a.id, pin);
+      if (!r.ok) { A.err = r.msg; renderAccountModal(); return; }
+      A.mode = 'pick'; A.err = '';
+      renderWho(); renderRecord(); renderAccountModal();
+      toast('PIN 해제', `${a.name} 계정 잠금을 풀었습니다.`);
+      return;
+    }
+
+    if (A.mode === 'set') {
+      if (A.stage === 1) { A.first = pin; A.pin = ''; A.stage = 2; renderAccountModal(); return; }
+      if (A.first !== pin) {
+        A.pin = ''; A.first = null; A.stage = 1; A.err = '두 번 입력한 PIN이 달라요. 처음부터 다시 해 주세요.'; renderAccountModal(); return;
+      }
+      const r = KP.setPin(a.id, pin);
+      A.pin = ''; A.err = ''; A.first = null; A.stage = 1;
+      if (!r.ok) { A.err = r.msg; renderAccountModal(); return; }
+      renderWho(); renderRecord();
+      closeAccountModal();
+      toast('PIN 설정 완료', `${a.name} 계정에 잠금을 걸었습니다. 다음부터 PIN을 넣어야 들어와요.`);
+      return;
+    }
+  }
+
+  function chooseAccount(id) {
+    const a = accById(id);
+    if (KP.activeAccount().id === id) {
+      toast('이미 사용 중', `${a.name} 계정으로 보고 있어요.`);
+      return;
+    }
+    if (KP.hasPin(id)) {
+      S.acct = { mode: 'pin', target: id, pin: '', first: null, stage: 1, err: '' };
+      renderAccountModal();
+      return;
+    }
+    const r = KP.setAccount(id);
+    if (!r.ok) { toast('계정을 바꿀 수 없어요', r.msg, 'err'); return; }
+    afterSwitch();
+    closeAccountModal();
+    toast(`${a.emoji} ${a.name} 계정`, '이제 이 계정 잔고로 매매합니다.');
+  }
+
+  function showLockScreen() {
+    const rows = KP.familySummary();
+    $('#lockAccounts').innerHTML = KP.ACCOUNTS.map(a => {
+      const r = rows.find(x => x.id === a.id);
+      return `<button type="button" class="lock-acc" data-lock-acct="${a.id}">
+        <span class="ae">${a.emoji}</span>
+        <b>${esc(a.name)}</b>
+        <small>${KP.hasPin(a.id) ? '🔒 PIN 필요' : (r ? F.num(Math.round(r.equity)) + '원' : '바로 들어가기')}</small>
+      </button>`;
+    }).join('');
+    const a = KP.activeAccount();
+    $('#lockSub').textContent = KP.hasPin(a.id)
+      ? `${a.name} 계정에 잠금이 걸려 있어요. PIN을 넣거나 다른 가족 계정을 골라 주세요.`
+      : '계정을 골라 주세요.';
+    $('#lockScreen').classList.remove('hidden');
+  }
+
+  /* ───────────── 가족 랭킹 (읽기 전용) ───────────── */
+  function rankHTML() {
+    const rows = KP.familySummary();
+    const meId = KP.activeAccount().id;
+    const me = rows.find(x => x.id === meId);
+    return `<div class="rank-list">` + rows.map((r, i) => `
+      <div class="rank-row ${r.id === meId ? 'me' : ''}">
+        <span class="rk">${MEDALS[i] || (i + 1)}</span>
+        <span class="rn"><b>${r.emoji} ${esc(r.name)}${r.id === meId ? ' <span class="badge sm">내 계정</span>' : ''}</b>
+          <small>원칙 준수 ${r.compliancePct == null ? '—' : r.compliancePct.toFixed(0) + '%'} · 거래 ${r.trades}회${r.hasPin ? ' · 🔒' : ''}</small></span>
+        <span class="rv"><b>${F.num(Math.round(r.equity))}</b>
+          <small class="${F.cls(r.returnPct)}">${F.pct(r.returnPct)} · ${F.signed(Math.round(r.profit))}원</small></span>
+      </div>`).join('') + `</div>
+      <p class="rank-note">지금 내 순위는 <b>${me ? me.rank : '-'}위</b> · 1,000만 원 시작 기준</p>`;
+  }
+
+  function renderFamilyBoard() {
+    const el = $('#familyBoard');
+    if (el) el.innerHTML = rankHTML();
+    const rbody = $('#rankBody');
+    if (rbody) rbody.innerHTML = rankHTML();
+  }
+
+  /* ───────────── 기업 소개 ───────────── */
+  function openCompany(sym) {
+    const s = KP.info(sym);
+    const c = COMPANIES()[sym];
+    if (!s || !c) { toast('기업 소개가 없어요', '이 종목은 아직 소개 카드가 없습니다.', 'warn'); return; }
+    const q = KP.quote(sym);
+    S.companySym = sym;
+    $('#coBody').innerHTML = `
+      <div class="co-head">
+        <span class="co-emoji" aria-hidden="true">${c.emoji || '🏢'}</span>
+        <div class="co-head-t">
+          <h3>${esc(s.name)} <span class="code">${esc(s.code)}</span></h3>
+          <p>${esc(c.tagline || '')}</p>
+          ${q ? `<div class="co-price">${F.price(q.price, sym)} <span class="${F.cls(q.changePct)}">${F.pct(q.changePct)}</span> <small>${q.live ? '실시간(지연)' : '기준 종가'}</small></div>` : ''}
+        </div>
+      </div>
+      <section class="co-sec">
+        <h4><span>①</span> 어떤 회사인가요?</h4>
+        <p class="co-p">${esc(c.what)}</p>
+        <div class="co-life">${(c.life || []).map(x => `<span>${esc(x)}</span>`).join('')}</div>
+      </section>
+      <section class="co-sec">
+        <h4><span>②</span> 앞으로 어떤 점이 기대되나요?</h4>
+        <p class="co-p">${esc(c.future)}</p>
+        <div class="co-risk"><b>⚠ 조심할 점</b><p>${esc(c.risk)}</p></div>
+      </section>
+      <section class="co-sec">
+        <h4><span>③</span> 같이 알아두면 좋은 주식 개념</h4>
+        <div class="co-concept">
+          <b>${esc(c.concept.term)}</b>
+          <p>${esc(c.concept.body)}</p>
+          <div class="co-eg">예를 들어 · ${esc(c.concept.example)}</div>
+        </div>
+      </section>
+      <p class="fine">공부를 도우려고 쓴 설명입니다. 사라고 권하는 글이 아니고, 가격은 연습용 기준 종가예요.</p>`;
+    $('#coChartBtn').dataset.sym = sym;
+    $('#coModal').classList.remove('hidden');
+  }
+
+  function renderCompanyBook() {
+    const book = $('#coBook');
+    if (book) {
+      book.innerHTML = KP.stocks().map(s => {
+        const c = COMPANIES()[s.sym] || {};
+        return `<button type="button" class="co-book-item" data-intro="${s.sym}">
+          <span class="cb-e" aria-hidden="true">${c.emoji || '🏢'}</span>
+          <span class="cb-t"><b>${esc(s.name)}</b><small>${esc(c.tagline || s.code)}</small></span>
+        </button>`;
+      }).join('');
+    }
+    const cl = $('#conceptList');
+    if (cl) {
+      cl.innerHTML = (window.KOSPI_CONCEPTS || []).map(t => `
+        <div class="term">
+          <button type="button"><span><span class="lb">${t.emoji} ${esc(t.term)}</span></span><span class="muted">▾</span></button>
+          <div class="body">${esc(t.body)}<span class="cur">예: ${esc(t.example)}</span></div>
+        </div>`).join('');
+    }
+  }
+
+  /* ───────────── 종목 검색 ───────────── */
+  const SEARCH_HINTS = ['반도체', '배터리', '자동차', '플랫폼', '바이오', '은행', '배당'];
+
+  function searchRows() {
+    return KP.stocks().map(s => {
+      const c = COMPANIES()[s.sym] || {};
+      const concept = c.concept ? c.concept.term + ' ' + c.concept.body : '';
+      const hay = [s.name, s.code, c.tagline || '', c.what || '', c.future || '', (c.keywords || []).join(' '), concept].join(' ').toLowerCase();
+      return { sym: s.sym, name: s.name, code: s.code, hay, c };
+    });
+  }
+
+  function renderSearch() {
+    const input = $('#symSearch');
+    if (!input) return;
+    const q = (input.value || '').trim().toLowerCase();
+    $('#btnSearchClear').classList.toggle('hidden', !q);
+    const ul = $('#searchResults');
+    if (!q) {
+      ul.classList.add('hidden');
+      ul.innerHTML = '';
+      $('#searchHints').classList.remove('hidden');
+      return;
+    }
+    $('#searchHints').classList.add('hidden');
+    const rows = searchRows().filter(r => r.hay.includes(q));
+    ul.classList.remove('hidden');
+    ul.innerHTML = rows.length ? rows.map(r => {
+      const qt = KP.quote(r.sym);
+      return `<li><button type="button" class="si-main" data-intro="${r.sym}">
+          <b>${esc(r.name)}</b><small>${esc(r.c.tagline || r.code)}</small></button>
+        <span class="si-side"><b>${qt ? F.price(qt.price, r.sym) : '—'}</b>
+          <small class="${qt ? F.cls(qt.changePct) : ''}">${qt ? F.pct(qt.changePct) : ''}</small></span></li>`;
+    }).join('') : '<li class="empty">맞는 종목이 없어요. "반도체", "배터리", "은행"처럼 넣어 보세요.</li>';
+  }
 
   /* ───────────── 주문 실행 ───────────── */
   async function submitOrder() {
@@ -997,9 +1377,82 @@
     $('#dataClose').addEventListener('click', () => $('#dataModal').classList.add('hidden'));
     $('#dataModal').addEventListener('click', (e) => { if (e.target.id === 'dataModal') $('#dataModal').classList.add('hidden'); });
 
+    /* 가족 계정 */
+    $('#btnWho').addEventListener('click', () => openAccountModal({ mode: 'pick' }));
+    $('#acctClose').addEventListener('click', closeAccountModal);
+    $('#accountModal').addEventListener('click', (e) => { if (e.target.id === 'accountModal') closeAccountModal(); });
+    $('#acctBody').addEventListener('click', (e) => {
+      const card = e.target.closest('[data-acct]');
+      if (card) { chooseAccount(card.dataset.acct); return; }
+      const key = e.target.closest('[data-pin]');
+      if (key) { pinPress(key.dataset.pin); return; }
+      const act = e.target.closest('[data-acct-act]');
+      if (!act) return;
+      const a = KP.activeAccount();
+      if (act.dataset.acctAct === 'pin') openAccountModal({ mode: KP.hasPin(a.id) ? 'verify' : 'set' });
+      if (act.dataset.acctAct === 'unpin') openAccountModal({ mode: 'clear' });
+      if (act.dataset.acctAct === 'locknow') { closeAccountModal(); showLockScreen(); }
+      if (act.dataset.acctAct === 'rank') { renderFamilyBoard(); $('#rankModal').classList.remove('hidden'); }
+    });
+    $('#lockAccounts').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-lock-acct]');
+      if (!b) return;
+      const id = b.dataset.lockAcct;
+      if (KP.hasPin(id)) { openAccountModal({ mode: 'lock', target: id }); return; }
+      const r = KP.setAccount(id);
+      if (!r.ok) { toast('들어갈 수 없어요', r.msg, 'err'); return; }
+      $('#lockScreen').classList.add('hidden');
+      afterSwitch();
+    });
+    $('#lockRank').addEventListener('click', () => { renderFamilyBoard(); $('#rankModal').classList.remove('hidden'); });
+    $('#rankClose').addEventListener('click', () => $('#rankModal').classList.add('hidden'));
+    $('#rankModal').addEventListener('click', (e) => { if (e.target.id === 'rankModal') $('#rankModal').classList.add('hidden'); });
+    $('#btnPin').addEventListener('click', () => {
+      const a = KP.activeAccount();
+      openAccountModal({ mode: KP.hasPin(a.id) ? 'verify' : 'set' });
+    });
+
+    /* 기업 소개 */
+    const introClick = (e) => {
+      const t = e.target.closest('[data-intro]');
+      if (!t) return false;
+      openCompany(t.dataset.intro);
+      return true;
+    };
+    $('#btnCompany').addEventListener('click', () => openCompany(S.sym));
+    $('#btnCompanyChart').addEventListener('click', () => openCompany(S.sym));
+    $('#symName').addEventListener('click', () => openCompany(S.sym));
+    $('#coClose').addEventListener('click', () => $('#coModal').classList.add('hidden'));
+    $('#coModal').addEventListener('click', (e) => { if (e.target.id === 'coModal') $('#coModal').classList.add('hidden'); });
+    $('#coChartBtn').addEventListener('click', () => {
+      const sym = $('#coChartBtn').dataset.sym;
+      $('#coModal').classList.add('hidden');
+      if (sym && KP.info(sym)) { S.sym = sym; renderAll(); setTab('chart'); }
+    });
+    document.addEventListener('click', (e) => { introClick(e); });
+
+    /* 종목 검색 */
+    $('#searchHints').innerHTML = SEARCH_HINTS.map(h => `<button type="button" data-hint="${h}">${h}</button>`).join('');
+    $('#searchHints').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-hint]');
+      if (!b) return;
+      $('#symSearch').value = b.dataset.hint;
+      renderSearch();
+    });
+    $('#symSearch').addEventListener('input', renderSearch);
+    $('#btnSearchClear').addEventListener('click', () => { $('#symSearch').value = ''; renderSearch(); });
+    $('#chartReadout').addEventListener('click', (e) => {
+      if (e.target.closest('#roClose')) { $('#chartReadout').classList.add('hidden'); return; }
+    });
+    $('#conceptList').addEventListener('click', (e) => {
+      const term = e.target.closest('.term');
+      if (term) term.classList.toggle('open');
+    });
+
     $('#watchlist').addEventListener('click', (e) => {
       const li = e.target.closest('li[data-sym]');
       if (!li) return;
+      if (e.target.closest('.nm')) { openCompany(li.dataset.sym); return; }
       S.sym = li.dataset.sym;
       if (KP.isIndex(S.sym) || KP.isFx(S.sym)) {
         renderAll(); toast('차트만 볼 수 있어요', '지수·환율은 매매 대상이 아니라서 차트와 뉴스만 볼 수 있습니다.');
@@ -1208,6 +1661,9 @@
         $('#confirmModal').classList.add('hidden');
         $('#guideModal').classList.add('hidden');
         $('#dataModal').classList.add('hidden');
+        $('#coModal').classList.add('hidden');
+        $('#rankModal').classList.add('hidden');
+        if (!$('#accountModal').classList.contains('hidden')) closeAccountModal();
       }
     });
   }
@@ -1247,6 +1703,9 @@
     setInterval(renderClock, 1000);
     renderAll();
     renderMode();
+
+    // PIN이 걸린 계정으로 열리면 잠금 화면부터
+    if (KP.hasPin(KP.activeAccount().id)) showLockScreen();
 
     // 저장된 보유 종목이 있으면 그 종목을 먼저 보여준다
     const firstPos = KP.state.positions[0];

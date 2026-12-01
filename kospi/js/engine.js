@@ -7,8 +7,18 @@
 const KP = (() => {
   const DATA = window.KOSPI_DATA || { meta: {}, symbols: [], news: {} };
   const SEED = 10000000;
-  const LS_KEY = 'kospi.paper.web.v1';
+  const LEGACY_KEY = 'kospi.paper.web.v1';
+  const FAMILY_KEY = 'kospi_family_v1';
   const FEE = { commission: 0.00015, tax: 0.0015 };
+
+  /* 가족 4계정 — localStorage 키를 완전히 분리한다 */
+  const ACCOUNTS = [
+    { id: 'mom', name: '엄마', emoji: '👩', key: 'kospi_paper_v1_mom' },
+    { id: 'dad', name: '아빠', emoji: '👨', key: 'kospi_paper_v1_dad' },
+    { id: 'somi', name: '솜이', emoji: '👧', key: 'kospi_paper_v1_somi' },
+    { id: 'jjuni', name: '쭈니', emoji: '🧒', key: 'kospi_paper_v1_jjuni' },
+  ];
+  const DEFAULT_ACCOUNT = 'dad';
 
   /* ───────────── 포맷 ───────────── */
   const info = sym => DATA.symbols.find(s => s.sym === sym) || null;
@@ -219,9 +229,10 @@ const KP = (() => {
   }
 
   /* ───────────── 저장소 ───────────── */
-  function blank() {
+  function blank(id) {
     return {
-      v: 1,
+      v: 2,
+      owner: id || null,
       account: { cash: SEED, initial: SEED, createdAt: Date.now() },
       positions: [], orders: [], trades: [], journal: [], alerts: [],
       seq: 1,
@@ -231,32 +242,118 @@ const KP = (() => {
   }
 
   let state = null;
+  let family = null;
 
-  function load() {
+  const accById = id => ACCOUNTS.find(a => a.id === id) || null;
+  const accKey = id => (accById(id) || accById(DEFAULT_ACCOUNT)).key;
+
+  function readJson(key) {
     try {
-      const raw = localStorage.getItem(LS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.account) {
-          state = Object.assign(blank(), parsed);
-          state.settings = Object.assign(blank().settings, parsed.settings || {});
-          return state;
-        }
-      }
-    } catch (e) { console.warn('저장된 기록을 읽지 못했습니다', e); }
-    state = blank();
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { console.warn('저장된 기록을 읽지 못했습니다', key, e); return null; }
+  }
+  function writeJson(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); return true; }
+    catch (e) { console.warn('저장 실패', key, e); return false; }
+  }
+
+  /* 4자리 잠금 PIN — 가족끼리 쓰는 간단한 잠금입니다(금고 수준의 보안은 아닙니다) */
+  function pinHash(id, pin) {
+    let h = 2166136261 ^ 0x5f3a;
+    const s = 'kospi/' + id + '/' + pin;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+
+  function loadFamily() {
+    const f = readJson(FAMILY_KEY);
+    family = (f && typeof f === 'object') ? f : { v: 1, active: DEFAULT_ACCOUNT, pins: {} };
+    if (!family.pins || typeof family.pins !== 'object') family.pins = {};
+    if (!accById(family.active)) family.active = DEFAULT_ACCOUNT;
+    return family;
+  }
+  function saveFamily() { if (family) writeJson(FAMILY_KEY, family); }
+  const hasPin = id => !!(family && family.pins && family.pins[id]);
+  function checkPin(id, pin) {
+    if (!hasPin(id)) return true;
+    return family.pins[id] === pinHash(id, String(pin || ''));
+  }
+  function setPin(id, pin) {
+    if (!/^\d{4}$/.test(String(pin || ''))) return { ok: false, msg: '숫자 4자리를 입력해 주세요.' };
+    if (!accById(id)) return { ok: false, msg: '없는 계정입니다.' };
+    family.pins[id] = pinHash(id, String(pin));
+    saveFamily();
+    return { ok: true };
+  }
+  function clearPin(id, pin) {
+    if (!hasPin(id)) return { ok: true };
+    if (!checkPin(id, pin)) return { ok: false, msg: 'PIN이 맞지 않습니다.' };
+    delete family.pins[id];
+    saveFamily();
+    return { ok: true };
+  }
+
+  function stateFrom(raw, id) {
+    if (!raw || typeof raw !== 'object' || !raw.account) return null;
+    const s = Object.assign(blank(id), raw);
+    s.v = 2;
+    s.owner = id;
+    s.settings = Object.assign(blank(id).settings, raw.settings || {});
+    for (const k of ['positions', 'orders', 'trades', 'journal', 'alerts']) {
+      if (!Array.isArray(s[k])) s[k] = [];
+    }
+    if (typeof s.seq !== 'number' || !isFinite(s.seq)) s.seq = 1;
+    return s;
+  }
+
+  function loadAccount(id) {
+    const s = stateFrom(readJson(accKey(id)), id);
+    if (s) return s;
+    const fresh = blank(id);
+    writeJson(accKey(id), fresh);
+    return fresh;
+  }
+
+  function save() {
+    if (!state) return false;
+    return writeJson(accKey(state.owner || (family && family.active) || DEFAULT_ACCOUNT), state);
+  }
+
+  function initStorage() {
+    loadFamily();
+    // 옛 단일 계정 데이터는 '아빠' 계정으로 이어받는다 (원본 키는 지우지 않고 남겨 둔다)
+    const legacy = readJson(LEGACY_KEY);
+    if (legacy && legacy.account && !readJson(accKey('dad'))) {
+      legacy.owner = 'dad';
+      legacy.v = 2;
+      writeJson(accKey('dad'), legacy);
+    }
+    // 네 계정 모두 자리를 만들어 두어 랭킹에 처음부터 보이게 한다
+    for (const a of ACCOUNTS) if (!readJson(a.key)) writeJson(a.key, blank(a.id));
+    state = loadAccount(family.active);
     save();
     return state;
   }
 
-  function save() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
-    catch (e) { console.warn('저장 실패', e); }
+  function setAccount(id) {
+    const a = accById(id);
+    if (!a) return { ok: false, msg: '없는 계정입니다.' };
+    if (state) save();
+    state = loadAccount(id);
+    family.active = id;
+    saveFamily();
+    save();
+    return { ok: true, account: a };
+  }
+
+  function activeAccount() {
+    return accById((family && family.active) || DEFAULT_ACCOUNT) || ACCOUNTS[1];
   }
 
   function resetAccount() {
-    const keep = { journal: state.journal, settings: state.settings };
-    state = blank();
+    const keep = { journal: state.journal, settings: state.settings, owner: state.owner };
+    state = blank(keep.owner);
     state.journal = keep.journal || [];
     state.settings = keep.settings;
     save();
@@ -346,15 +443,17 @@ const KP = (() => {
 
   function position(sym) { return state.positions.find(p => p.symbol === sym) || null; }
 
-  function totalEquity() {
-    let eq = state.account.cash;
-    for (const p of state.positions) {
+  function totalEquity(obj) {
+    const o = obj || state;
+    let eq = o.account.cash;
+    for (const p of o.positions) {
       const q = quote(p.symbol);
       const price = q ? q.price : p.avg;
       eq += price * p.qty;
     }
     return eq;
   }
+  const equityOf = totalEquity;
 
   function positionView(p) {
     const q = quote(p.symbol);
@@ -532,14 +631,16 @@ const KP = (() => {
   }
 
   /* ───────────── 통계 ───────────── */
-  function stats() {
-    const sells = state.trades.filter(t => t.side === 'SELL');
+  function statsOf(obj) {
+    const o = obj || state;
+    const trades = o.trades || [];
+    const sells = trades.filter(t => t.side === 'SELL');
     const wins = sells.filter(t => (t.pnl || 0) > 0);
     const realized = sells.reduce((a, t) => a + (t.pnl || 0), 0);
-    const evalTrades = state.trades.filter(t => t.compliant != null);
+    const evalTrades = trades.filter(t => t.compliant != null);
     const compliant = evalTrades.filter(t => t.compliant).length;
     const tagRows = TAGS.map(tag => {
-      const rows = state.trades.filter(t => (t.tags || []).includes(tag));
+      const rows = trades.filter(t => (t.tags || []).includes(tag));
       const srows = rows.filter(t => t.side === 'SELL');
       const w = srows.filter(t => (t.pnl || 0) > 0).length;
       return {
@@ -548,19 +649,47 @@ const KP = (() => {
         pnl: srows.reduce((a, t) => a + (t.pnl || 0), 0),
       };
     });
-    const pos = state.positions.map(positionView);
+    const pos = (o.positions || []).map(positionView);
     const evalPnl = pos.reduce((a, p) => a + p.pnl, 0);
-    const equity = totalEquity();
+    const equity = totalEquity(o);
+    const initial = (o.account && o.account.initial) || SEED;
     return {
-      equity, cash: state.account.cash, initial: state.account.initial,
+      equity, cash: o.account.cash, initial,
       evalPnl, realized,
-      totalReturn: (equity / state.account.initial - 1) * 100,
+      totalReturn: (equity / initial - 1) * 100,
       pos, sells: sells.length, wins: wins.length,
       winrate: sells.length ? wins.length / sells.length * 100 : null,
       evaluated: evalTrades.length, compliant,
       compliancePct: evalTrades.length ? compliant / evalTrades.length * 100 : null,
       tags: tagRows,
+      tradeCount: trades.length,
     };
+  }
+
+  function stats() { return statsOf(state); }
+
+  /* 가족 랭킹용 — 다른 계정은 저장소에서 읽기만 한다(수정하지 않음) */
+  function familySummary() {
+    const rows = ACCOUNTS.map(a => {
+      const isCurrent = !!(state && state.owner === a.id);
+      const obj = isCurrent ? state : stateFrom(readJson(a.key), a.id);
+      const src = obj || blank(a.id);
+      const st = statsOf(src);
+      return {
+        id: a.id, name: a.name, emoji: a.emoji,
+        equity: st.equity, initial: st.initial,
+        profit: st.equity - st.initial,
+        returnPct: st.initial ? (st.equity / st.initial - 1) * 100 : 0,
+        compliancePct: st.compliancePct,
+        trades: st.tradeCount,
+        positions: (src.positions || []).length,
+        hasPin: hasPin(a.id),
+        isActive: isCurrent,
+      };
+    });
+    rows.sort((x, y) => (y.equity - x.equity) || (y.returnPct - x.returnPct));
+    rows.forEach((r, i) => { r.rank = i + 1; });
+    return rows;
   }
 
   function addJournal({ symbol, kind, title, memo, tags }) {
@@ -748,18 +877,20 @@ const KP = (() => {
   function tmReset() { state.tm = null; save(); }
 
   /* ───────────── 초기화 ───────────── */
-  load();
+  initStorage();
 
   return {
-    DATA, SEED, FEE, LS_KEY, TAGS, GUIDE_TERMS,
+    DATA, SEED, FEE, LEGACY_KEY, FAMILY_KEY, ACCOUNTS, DEFAULT_ACCOUNT, TAGS, GUIDE_TERMS,
     get state() { return state; },
+    get family() { return family; },
+    activeAccount, setAccount, hasPin, checkPin, setPin, clearPin,
     fmt, sma, rsi, series, guide, info, isIndex, isFx, stocks, digits, lastNonNull,
     quote, allQuotes, simTick, setLive, liveMap: live, drift, realizedVol,
-    position, positionView, totalEquity, stats, feeOf,
+    position, positionView, totalEquity, equityOf, stats, statsOf, familySummary, feeOf,
     buy, sell, placeLimit, cancelOrder, evaluateOrdersAndStops, setRisk, alert,
     addJournal, removeJournal, stopVsAverage,
     tm: { start: tmStart, advance: tmAdvance, order: tmOrder, view: tmView, reset: tmReset, available: tmAvailable, log: tmLog },
-    save, resetAccount, load,
+    save, resetAccount, load: initStorage,
     newsFor(sym) { return (DATA.news && (DATA.news[sym] || DATA.news.market)) || []; },
     marketNews() { return (DATA.news && DATA.news.market) || []; },
     naverUrl(sym) {
