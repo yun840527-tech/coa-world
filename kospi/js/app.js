@@ -232,27 +232,41 @@
   }
 
   function drawChart() {
-    const s = KP.series(S.sym, S.range, S.interval);
+    /* 전 기간(약 600봉)을 넘겨주고, 차트가 '보이는 구간'만 그린다.
+       → 확대·축소(핀치·휠·버튼)와 좌우 드래그로 과거를 볼 수 있다. */
+    const s = KP.seriesAll(S.sym, S.interval);
     if (!s) return;
     const q = KP.quote(S.sym);
     const vw = window.innerWidth;
     chart.cv.dataset.h = vw < 420 ? 330 : (vw < 720 ? 340 : 380);
     chart.setData(s, {
+      viewCount: KP.rangeCount(S.range, S.interval),
       price: q ? q.price : null,
       priceColor: q && q.live ? tc('#34d399', '#059669') : tc('#e7f5ef', '#0f172a'),
       lines: currentPosLines(),
       showMA60: KP.state.settings.showMA60,
       onPick: renderReadout,
       onClear: () => { const el = $('#chartReadout'); if (el) el.classList.add('hidden'); },
+      /* 보이는 구간이 바뀔 때마다: 구간 표시 + 범례(마지막으로 보이는 봉 기준) */
+      onView: (v) => { renderChartNote(v); renderLegend(s, v.end); },
     });
-    renderLegend(s);
+  }
+
+  /* 지금 차트가 보여주는 구간 (최신인지, 과거로 밀었는지) */
+  function renderChartNote(v) {
+    const el = $('#chartNote');
+    if (!el) return;
+    if (!v || !v.from) { el.textContent = ''; return; }
+    el.innerHTML = `<span class="win${v.atLatest ? '' : ' past'}">${v.atLatest ? '최신 구간' : '과거 구간'}</span>` +
+      `<span>${F.date(v.from, true)} ~ ${F.date(v.to, true)} · ${v.count}/${v.total}봉</span>` +
+      (v.atLatest ? '' : `<span class="muted">오른쪽으로 밀면 최신</span>`);
   }
 
   /* 모바일에서 손가락에 가리지 않도록 차트 위 고정 정보판에 값을 보여준다 */
   function renderReadout(i) {
     const box = $('#chartReadout');
     if (!box) return;
-    const s = KP.series(S.sym, S.range, S.interval);
+    const s = chart.data || KP.seriesAll(S.sym, S.interval);
     if (!s || i == null || i < 0 || i >= s.candles.length) { box.classList.add('hidden'); return; }
     const c = s.candles[i];
     const prev = i > 0 ? s.candles[i - 1][4] : c[1];
@@ -280,12 +294,19 @@
     box.classList.remove('hidden');
   }
 
-  function renderLegend(s) {
+  /* 범례 — 차트에 마지막으로 보이는 봉(end) 기준 값 */
+  function renderLegend(s, end) {
+    const at = (arr) => {
+      if (!arr) return null;
+      const last = Math.min(end == null ? arr.length - 1 : end, arr.length - 1);
+      for (let i = last; i >= 0; i--) if (arr[i] != null) return arr[i];
+      return null;
+    };
     const ma = (k, label, color) => {
-      const v = KP.lastNonNull(s[k] || []);
+      const v = at(s[k] || []);
       return `<span><i style="background:${color}"></i>${label} ${v == null ? '—' : F.num(v, KP.digits(S.sym))}</span>`;
     };
-    const r = KP.lastNonNull(s.rsi14 || []);
+    const r = at(s.rsi14 || []);
     $('#legend').innerHTML =
       ma('ma5', 'MA5', tc('#f7c948', '#d97706')) + ma('ma20', 'MA20', tc('#5eb0f5', '#2563eb')) +
       (KP.state.settings.showMA60 ? ma('ma60', 'MA60', tc('#c084fc', '#9333ea')) : '') +
@@ -1637,6 +1658,16 @@
       S.range = b.dataset.range;
       $$('#rangeSeg button').forEach(x => x.classList.toggle('active', x === b));
       drawChart();
+      /* 기간 버튼 = 그 기간 기본 봉 수로, 최신 구간에서 깔끔하게 리셋 */
+      chart.resetView(KP.rangeCount(S.range, S.interval));
+    });
+    $('#zoomSeg').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-zoom]');
+      if (!b) return;
+      const act = b.dataset.zoom;
+      if (act === 'in') chart.zoomBy(1.35, 1);        // 확대 — 오른쪽(최신) 끝을 기준으로
+      else if (act === 'out') chart.zoomBy(1 / 1.35, 1); // 축소
+      else if (act === 'latest') chart.resetView(KP.rangeCount(S.range, S.interval)); // 원위치
     });
     $('#intervalSeg').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-interval]');

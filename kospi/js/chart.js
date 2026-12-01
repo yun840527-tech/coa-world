@@ -4,6 +4,10 @@
    - 폰(360~390px)에서도 가격 눈금·날짜·이평선·RSI가 겹치지 않게 그립니다.
    - 터치로 짚으면 차트 위 고정 정보판(opts.onPick)으로 값을 보냅니다.
      (손가락에 툴팁이 가리지 않도록) 마우스는 기존처럼 떠 있는 툴팁을 씁니다.
+   - 전 기간 데이터를 받아 두고 '보이는 구간(view)'만 그립니다.
+     · 두 손가락 핀치 / 마우스 휠 / +/- 버튼 = 확대·축소 (보이는 봉 수 조절)
+     · 좌우 드래그(스와이프) = 과거·최신 구간으로 이동 (패닝)
+     · 짧게 짚기(탭) = 그 봉의 값 정보판. 미는 동작과 짚는 동작을 거리로 구분합니다.
    ========================================================================== */
 (function () {
   /* 테마 팔레트 — html.theme-light 가 붙으면 라이트 팔레트로 그립니다.
@@ -21,6 +25,7 @@
       candleUpFill: '#0c1714',      // 상승(양봉) 몸통은 배경색으로 비워 그린다
       hoverFill: '#0d1b17', hoverLine: '#2c4a40', hoverText: '#cfe9df',
       priceLine: '#e7f5ef',
+      edgeFade: 'rgba(246,70,93,.12)',   // 더 볼 봉이 있다는 표시(왼쪽: 과거)
     },
     light: {
       bg: '#ffffff',
@@ -34,6 +39,7 @@
       candleUpFill: '#ffffff',
       hoverFill: '#ffffff', hoverLine: '#94a3b8', hoverText: '#0f172a',
       priceLine: '#0f172a',
+      edgeFade: 'rgba(224,36,47,.10)',
     },
   };
   const COL = {};
@@ -59,6 +65,8 @@
     return L > 0.5 ? '#0b1220' : '#ffffff';
   }
 
+  const MIN_CANDLES = 15;   // 최대로 확대했을 때 보이는 봉 수
+
   class PriceChart {
     constructor(canvas, tipEl) {
       this.cv = canvas;
@@ -66,7 +74,8 @@
       this.tip = tipEl;
       this.data = null;
       this.opts = {};
-      this.hover = -1;
+      this.hover = -1;          // data.candles 의 절대 인덱스
+      this.view = { count: 0, end: -1 };   // 보이는 구간: [end-count+1 .. end]
       this.box = { l: 4, r: 52, t: 6, b: 0 };
       this.dpr = 1;
       this.touching = false;
@@ -79,24 +88,158 @@
       }
     }
 
+    /* ───────────── 보이는 구간(view) ───────────── */
+    count() { return this.data && this.data.candles ? this.data.candles.length : 0; }
+
+    /* 확대 하한 — 기본 15봉. 단 기간 기본값이 그보다 적으면(주봉 1M=5봉 등) 그 값까지 */
+    minCount(total) {
+      const base = this.opts && this.opts.viewCount ? Math.round(this.opts.viewCount) : total;
+      return Math.max(2, Math.min(MIN_CANDLES, base || total, total));
+    }
+
+    clampView() {
+      const n = this.count();
+      if (!n) { this.view.count = 0; this.view.end = -1; return; }
+      const minC = this.minCount(n);
+      const c = Math.max(minC, Math.min(n, Math.round(this.view.count || n)));
+      let e = Math.round(this.view.end);
+      if (!isFinite(e) || e < 0) e = n - 1;
+      this.view.count = c;
+      this.view.end = Math.max(c - 1, Math.min(n - 1, e));
+    }
+
+    /* 보이는 첫 봉(o) / 끝 봉(e) / 봉 수(n) */
+    vis() {
+      const total = this.count();
+      if (!total) return { o: 0, e: -1, n: 0, total: 0 };
+      this.clampView();
+      const n = this.view.count;
+      const e = this.view.end;
+      return { o: e - n + 1, e, n, total };
+    }
+
+    viewInfo() {
+      const v = this.vis();
+      const d = this.data;
+      return {
+        from: v.n ? d.candles[v.o][0] : null,
+        to: v.n ? d.candles[v.e][0] : null,
+        count: v.n, total: v.total, start: v.o, end: v.e,
+        atLatest: v.n > 0 && v.e >= v.total - 1,
+      };
+    }
+
+    afterView() {
+      if (typeof this.opts.onView === 'function') this.opts.onView(this.viewInfo());
+      this.draw();
+    }
+
+    /* 보이는 봉 수를 count 로 (frac 위치의 봉을 anchorAbs 에 고정) */
+    setCount(count, frac, anchorAbs) {
+      const total = this.count();
+      if (!total) return;
+      const minC = this.minCount(total);
+      const c = Math.max(minC, Math.min(total, Math.round(count)));
+      const f = Math.max(0, Math.min(1, frac == null ? 1 : frac));
+      const before = this.vis();
+      const anchor = anchorAbs == null ? (before.n ? before.o + (before.n - 1) * f : total - 1) : anchorAbs;
+      this.view.count = c;
+      this.view.end = Math.max(c - 1, Math.min(total - 1, Math.round(anchor + (1 - f) * (c - 1))));
+      this.hover = -1;
+      this.hideTip();
+      this.afterView();
+    }
+
+    setEnd(end) {
+      const total = this.count();
+      if (!total) return;
+      const c = this.view.count || total;
+      const e = Math.max(c - 1, Math.min(total - 1, Math.round(end)));
+      if (e === this.view.end) return;
+      this.view.end = e;
+      this.hover = -1;
+      this.hideTip();
+      this.afterView();
+    }
+
+    /* factor > 1 = 확대(봉 수 줄임), frac = 기준 위치(0=왼쪽, 1=오른쪽) */
+    zoomBy(factor, frac) {
+      const v = this.vis();
+      if (!v.n) return;
+      const f = Math.max(0, Math.min(1, frac == null ? 1 : frac));
+      const anchor = v.o + (v.n - 1) * f;
+      this.setCount(v.n / factor, f, anchor);
+    }
+
+    /* 기간 버튼: 기본 봉 수로, 최신 구간에서 시작 */
+    resetView(count) {
+      const total = this.count();
+      if (!total) return;
+      const c = Math.round(count || total);
+      this.view.count = Math.max(2, Math.min(total, c));
+      this.view.end = total - 1;
+      this.hover = -1;
+      this.hideTip();
+      if (typeof this.opts.onClear === 'function') this.opts.onClear();
+      this.afterView();
+    }
+
+    /* 현재 보이는 봉 수 유지한 채 최신 구간으로 */
+    toLatest() {
+      const total = this.count();
+      if (!total) return;
+      this.view.end = total - 1;
+      this.hover = -1;
+      this.hideTip();
+      if (typeof this.opts.onClear === 'function') this.opts.onClear();
+      this.afterView();
+    }
+
+    /* ───────────── 입력 ───────────── */
+    indexAt(clientX) {
+      if (!this.plot || !this.data) return -1;
+      const r = this.cv.getBoundingClientRect();
+      const x = clientX - r.left;
+      const k = Math.floor((x - this.plot.x0) / this.plot.slot);
+      if (k < 0 || k >= this.plot.n) return -1;
+      return this.plot.o + k;
+    }
+
+    fracAt(clientX) {
+      if (!this.plot) return 1;
+      const r = this.cv.getBoundingClientRect();
+      const x = clientX - r.left;
+      const w = Math.max(1, this.plot.x1 - this.plot.x0);
+      return Math.max(0, Math.min(1, (x - this.plot.x0) / w));
+    }
+
     bind() {
-      const locate = (ev) => {
-        if (!this.data || !this.plot) return -1;
-        const r = this.cv.getBoundingClientRect();
-        const x = ev.clientX - r.left;
-        const n = this.data.candles.length;
-        const i = Math.floor((x - this.plot.x0) / this.plot.slot);
-        return (i >= 0 && i < n) ? i : -1;
+      const cv = this.cv;
+      const pts = new Map();
+      let mode = 'idle';   // idle | press | pan | pinch | swallow
+      let press = null;    // {x, y, t}
+      let pan = null;      // {x, end}
+      let pinch = null;    // {dist, count, frac, anchor}
+
+      const now = () => (window.performance && performance.now ? performance.now() : Date.now());
+      const spread = () => {
+        const a = Array.from(pts.values());
+        if (a.length < 2) return 1;
+        return Math.max(1, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y));
+      };
+      const midX = () => {
+        const a = Array.from(pts.values());
+        return a.length < 2 ? a[0].x : (a[0].x + a[1].x) / 2;
       };
 
-      const pick = (ev, evType) => {
-        const i = locate(ev);
+      /* 마우스: 가리키는 즉시 값 표시 / 터치: 짚은 봉에 십자선만 옮긴다 */
+      const hoverAt = (ev) => {
+        const i = this.indexAt(ev.clientX);
         if (i !== this.hover) { this.hover = i; this.draw(); }
-        const touch = evType === 'touch' || ev.pointerType === 'touch';
+        const touch = ev.pointerType === 'touch';
         if (i >= 0) {
           if (touch) {
             this.hideTip();
-            if (typeof this.opts.onPick === 'function') this.opts.onPick(i);
           } else {
             this.showTip(i, ev);
             if (typeof this.opts.onPick === 'function') this.opts.onPick(i);
@@ -104,56 +247,164 @@
         } else if (!touch) {
           this.hideTip();
         }
+        return i;
       };
 
-      this.cv.addEventListener('pointerdown', (ev) => {
+      cv.addEventListener('pointerdown', (ev) => {
+        if (!this.data) return;
+        pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* 무시 */ }
+
         if (ev.pointerType === 'touch') {
           this.touching = true;
-          try { this.cv.setPointerCapture(ev.pointerId); } catch (e) { /* 무시 */ }
-          pick(ev, 'touch');
-        } else {
-          pick(ev, 'mouse');
-        }
-      });
-
-      this.cv.addEventListener('pointermove', (ev) => {
-        if (ev.pointerType === 'touch') {
-          if (this.touching) pick(ev, 'touch');
+          if (pts.size >= 2) {
+            /* 두 손가락 — 핀치 줌 시작 (가운데 봉을 기준으로 고정) */
+            const v = this.vis();
+            const f = this.fracAt(midX());
+            pinch = { dist: spread(), count: v.n, frac: f, anchor: v.o + (v.n - 1) * f };
+            mode = 'pinch';
+            this.hover = -1;
+            this.hideTip();
+            this.draw();
+            return;
+          }
+          mode = 'press';
+          press = { x: ev.clientX, y: ev.clientY, t: now() };
+          hoverAt(ev);          // 십자선만 따라오게
           return;
         }
-        pick(ev, 'mouse');
+
+        /* 마우스·펜 */
+        mode = 'press';
+        press = { x: ev.clientX, y: ev.clientY, t: now() };
+        hoverAt(ev);
       });
 
-      const end = (ev) => {
-        if (ev.pointerType === 'touch') {
-          this.touching = false;
-          try { this.cv.releasePointerCapture(ev.pointerId); } catch (e) { /* 무시 */ }
-          // 짚은 봉과 정보판은 남겨 두어 값을 읽을 수 있게 한다
+      cv.addEventListener('pointermove', (ev) => {
+        if (!this.data) return;
+        if (pts.has(ev.pointerId)) pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+        if (mode === 'pinch' && pinch) {
+          if (pts.size >= 2) {
+            const factor = spread() / pinch.dist;   // 벌리면 확대
+            this.setCount(pinch.count / factor, pinch.frac, pinch.anchor);
+          }
+          return;
         }
+
+        if (mode === 'press' && press) {
+          const dx = ev.clientX - press.x;
+          const dy = ev.clientY - press.y;
+          /* 가로로 확실히 밀면 패닝 — 세로 스크롤(pan-y)은 건드리지 않는다 */
+          if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+            mode = 'pan';
+            pan = { x: ev.clientX, end: this.view.end };
+            this.hover = -1;
+            this.hideTip();
+            this.draw();
+            if (typeof this.opts.onClear === 'function') this.opts.onClear();
+          } else if (ev.pointerType !== 'touch') {
+            hoverAt(ev);
+          }
+          return;
+        }
+
+        if (mode === 'pan' && pan) {
+          const slot = (this.plot && this.plot.slot) || 1;
+          this.setEnd(pan.end - Math.round((ev.clientX - pan.x) / slot));
+          return;
+        }
+
+        if (ev.pointerType !== 'touch' && mode !== 'swallow') hoverAt(ev);
+      });
+
+      const finish = (ev, canceled) => {
+        const wasPinch = mode === 'pinch';
+        pts.delete(ev.pointerId);
+        try { cv.releasePointerCapture(ev.pointerId); } catch (e) { /* 무시 */ }
+
+        if (wasPinch) {
+          pinch = null;
+          press = null;
+          pan = null;
+          mode = pts.size ? 'swallow' : 'idle';
+          this.touching = pts.size > 0;
+          return;
+        }
+        if (mode === 'pan') {
+          mode = 'idle';
+          pan = null;
+          this.touching = false;
+          return;
+        }
+        if (mode === 'press' && press && !canceled && ev.pointerType === 'touch') {
+          /* 짧게 짚기(탭) — 그 봉의 정보판을 띄운다 */
+          const tap = Math.abs(ev.clientX - press.x) < 10 && Math.abs(ev.clientY - press.y) < 10
+            && (now() - press.t) < 700;
+          mode = 'idle';
+          press = null;
+          this.touching = false;
+          if (tap) {
+            const i = this.indexAt(ev.clientX);
+            if (i >= 0) {
+              this.hover = i;
+              this.hideTip();
+              this.draw();
+              if (typeof this.opts.onPick === 'function') this.opts.onPick(i);
+            }
+          }
+          return;
+        }
+        mode = 'idle';
+        press = null;
+        pan = null;
+        this.touching = false;
+        if (canceled && ev.pointerType !== 'touch') { this.hover = -1; this.hideTip(); this.draw(); }
       };
-      this.cv.addEventListener('pointerup', end);
-      this.cv.addEventListener('pointercancel', (ev) => {
+
+      cv.addEventListener('pointerup', (ev) => finish(ev, false));
+      cv.addEventListener('pointercancel', (ev) => {
+        pts.delete(ev.pointerId);
+        mode = 'idle';
+        press = null;
+        pan = null;
+        pinch = null;
         this.touching = false;
         if (ev.pointerType !== 'touch') { this.hover = -1; this.hideTip(); this.draw(); }
       });
-      this.cv.addEventListener('pointerleave', (ev) => {
-        if (ev.pointerType === 'mouse') { this.hover = -1; this.hideTip(); this.draw(); }
+      cv.addEventListener('pointerleave', (ev) => {
+        if (ev.pointerType === 'mouse' && mode === 'idle') { this.hover = -1; this.hideTip(); this.draw(); }
       });
+
+      /* 마우스 휠 = 확대·축소 (커서 위치 기준) */
+      cv.addEventListener('wheel', (ev) => {
+        if (!this.data) return;
+        ev.preventDefault();
+        const step = ev.deltaMode === 1 ? 18 : (ev.deltaMode === 2 ? 120 : 1);
+        const d = Math.max(-160, Math.min(160, ev.deltaY * step));
+        const factor = Math.exp(-d * 0.0022);
+        this.zoomBy(factor, this.fracAt(ev.clientX));
+      }, { passive: false });
     }
 
     setData(data, opts = {}) {
       const prev = this.data;
-      const same = !!(prev && data && prev.symbol === data.symbol && prev.range === data.range
-        && prev.interval === data.interval && prev.candles && data.candles
+      const same = !!(prev && data && prev.symbol === data.symbol && prev.interval === data.interval
+        && prev.candles && data.candles
         && prev.candles.length === data.candles.length);
       this.data = data;
       this.opts = opts;
+      const total = this.count();
       if (!same) {
         this.hover = -1;
         this.hideTip();
+        this.view.count = Math.max(1, Math.min(total, Math.round(opts.viewCount || total) || total));
+        this.view.end = total - 1;
         if (typeof this.opts.onClear === 'function') this.opts.onClear();
       }
+      this.clampView();
       this.resize();
+      if (typeof this.opts.onView === 'function') this.opts.onView(this.viewInfo());
     }
 
     clearPick() {
@@ -177,6 +428,7 @@
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       applyTheme();
       this.W = w; this.H = h; this.dpr = dpr;
+      this.clampView();
       this.draw();
     }
 
@@ -221,23 +473,35 @@
       const d = this.data;
       if (!d || !d.candles || !d.candles.length) return;
       const sym = d.symbol;
-      const n = d.candles.length;
+      const v = this.vis();
+      const n = v.n, o = v.o, e = v.e;      // 보이는 구간만 그린다
+      if (!n) return;
       const compact = W < 460;
 
-      /* ── 1) 값 범위 먼저 계산 (축 이름 폭을 재려면 필요) ── */
+      /* ── 1) 값 범위 먼저 계산 (보이는 구간 + 그 구간의 이평선) ── */
       let lo = Infinity, hi = -Infinity;
-      for (const c of d.candles) { if (c[3] < lo) lo = c[3]; if (c[2] > hi) hi = c[2]; }
+      for (let i = o; i <= e; i++) {
+        const c = d.candles[i];
+        if (c[3] < lo) lo = c[3];
+        if (c[2] > hi) hi = c[2];
+      }
       const extra = [];
-      if (d.ma5) d.ma5.forEach(v => { if (v != null) extra.push(v); });
-      if (d.ma20) d.ma20.forEach(v => { if (v != null) extra.push(v); });
-      if (d.ma60) d.ma60.forEach(v => { if (v != null) extra.push(v); });
-      for (const o of (this.opts.lines || [])) if (o.price) extra.push(o.price);
-      if (this.opts.price) extra.push(this.opts.price);
-      for (const v of extra) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      const pushRange = (arr) => {
+        if (!arr) return;
+        for (let i = o; i <= e; i++) { const x = arr[i]; if (x != null) extra.push(x); }
+      };
+      pushRange(d.ma5); pushRange(d.ma20); pushRange(d.ma60);
+      for (const x of extra) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
       if (!isFinite(lo) || !isFinite(hi)) { lo = 0; hi = 1; }
       if (hi === lo) { hi *= 1.01; lo *= 0.99; }
       const pad = (hi - lo) * 0.07;
       lo -= pad; hi += pad;
+
+      /* 현재가·내 포지션 선은 보이는 구간 안에 있을 때만 그린다.
+         (과거를 볼 때 먼 미래의 현재가가 세로 눈금을 늘어지게 하지 않도록) */
+      const inBand = (p) => p != null && isFinite(p) && p >= lo && p <= hi;
+      const curPrice = inBand(this.opts.price) ? this.opts.price : null;
+      const bandLines = (this.opts.lines || []).filter(ln => ln.price && inBand(ln.price));
 
       /* ── 2) 폰트 / 오른쪽 눈금 폭을 숫자 길이에 맞춰 잡는다 ── */
       const fs = compact ? 9 : 9.5;
@@ -246,10 +510,10 @@
       const gridN = compact ? 3 : 4;   // 눈금 줄 수 (compact: 3개 = 위·중간·아래)
       let labelW = 0;
       for (let g = 0; g < gridN; g++) {
-        const v = lo + (hi - lo) * g / (gridN - 1);
-        labelW = Math.max(labelW, ctx.measureText(KP.fmt.num(v, KP.digits(sym))).width);
+        const val = lo + (hi - lo) * g / (gridN - 1);
+        labelW = Math.max(labelW, ctx.measureText(KP.fmt.num(val, KP.digits(sym))).width);
       }
-      if (this.opts.price) labelW = Math.max(labelW, ctx.measureText(KP.fmt.price(this.opts.price, sym)).width + 8);
+      if (curPrice) labelW = Math.max(labelW, ctx.measureText(KP.fmt.price(curPrice, sym)).width + 8);
       const axisR = Math.max(44, Math.min(Math.round(W * 0.30), Math.ceil(labelW) + 9));
 
       const axisH = 16;
@@ -262,29 +526,30 @@
       const volTop = priceBot + 6, volBot = volTop + volH;
       const rsiTop = volBot + 8, rsiBot = rsiTop + rsiH - 4;
       const slot = (pl.x1 - pl.x0) / n;
-      this.plot = { ...pl, slot };
+      this.plot = { ...pl, slot, n, o, e };
       this.box.r = axisR;
 
-      const y = v => priceBot - (v - lo) / (hi - lo) * (priceBot - priceTop);
+      const y = val => priceBot - (val - lo) / (hi - lo) * (priceBot - priceTop);
       this.yScale = y;
+      const X = i => pl.x0 + slot * (i - o) + slot / 2;   // 절대 인덱스 → x
 
       /* ── 3) 그리드 + 가격 눈금 ── */
       for (let g = 0; g < gridN; g++) {
-        const v = lo + (hi - lo) * g / (gridN - 1);
-        const yy = Math.round(y(v)) + .5;
+        const val = lo + (hi - lo) * g / (gridN - 1);
+        const yy = Math.round(y(val)) + .5;
         ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(pl.x0, yy); ctx.lineTo(pl.x1, yy); ctx.stroke();
         ctx.fillStyle = COL.axis;
-        ctx.fillText(KP.fmt.num(v, KP.digits(sym)), pl.x1 + 5, Math.max(priceTop + 8, Math.min(priceBot, yy + 3)));
+        ctx.fillText(KP.fmt.num(val, KP.digits(sym)), pl.x1 + 5, Math.max(priceTop + 8, Math.min(priceBot, yy + 3)));
       }
 
       /* ── 4) 캔들 ── */
       const bw = Math.max(1, Math.min(12, slot * 0.66));
-      for (let i = 0; i < n; i++) {
+      for (let i = o; i <= e; i++) {
         const c = d.candles[i];
         const up = c[4] >= c[1];
         const color = up ? COL.up : COL.down;
-        const x = Math.round(pl.x0 + slot * i + slot / 2) + .5;
+        const x = Math.round(X(i)) + .5;
         ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x, y(c[2])); ctx.lineTo(x, y(c[3])); ctx.stroke();
         const yo = y(c[1]), yc = y(c[4]);
@@ -302,11 +567,11 @@
         if (!arr) return;
         ctx.beginPath();
         let started = false;
-        for (let i = 0; i < n; i++) {
-          const v = arr[i];
-          if (v == null) { started = false; continue; }
-          const x = pl.x0 + slot * i + slot / 2;
-          if (!started) { ctx.moveTo(x, y(v)); started = true; } else ctx.lineTo(x, y(v));
+        for (let i = o; i <= e; i++) {
+          const val = arr[i];
+          if (val == null) { started = false; continue; }
+          const x = X(i);
+          if (!started) { ctx.moveTo(x, y(val)); started = true; } else ctx.lineTo(x, y(val));
         }
         ctx.strokeStyle = color; ctx.lineWidth = wdt; ctx.stroke();
       };
@@ -317,8 +582,7 @@
       }
 
       /* ── 6) 내 포지션 / 현재가 수평선 ── */
-      for (const ln of (this.opts.lines || [])) {
-        if (!ln.price) continue;
+      for (const ln of bandLines) {
         const yy = Math.round(y(ln.price)) + .5;
         ctx.strokeStyle = ln.color; ctx.lineWidth = 1;
         ctx.setLineDash([4, 3]);
@@ -335,14 +599,14 @@
       }
 
       /* ── 7) 현재가 (연습/실시간) ── */
-      if (this.opts.price) {
-        const yy = Math.round(y(this.opts.price)) + .5;
+      if (curPrice) {
+        const yy = Math.round(y(curPrice)) + .5;
         const pCol = this.opts.priceColor || COL.priceLine;
         ctx.strokeStyle = pCol;
         ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(pl.x0, yy); ctx.lineTo(pl.x1, yy); ctx.stroke();
         ctx.setLineDash([]);
-        const tag = KP.fmt.price(this.opts.price, sym);
+        const tag = KP.fmt.price(curPrice, sym);
         ctx.fillStyle = pCol;
         const tw = ctx.measureText(tag).width + 8;
         const boxW = Math.min(axisR - 3, tw);
@@ -352,15 +616,15 @@
         ctx.fillText(tag.length > 12 ? tag.slice(0, 12) : tag, pl.x1 + 4, boxY + 10);
       }
 
-      /* ── 8) 거래량 ── */
+      /* ── 8) 거래량 (보이는 구간 기준 눈금) ── */
       let vmax = 0;
-      for (const c of d.candles) vmax = Math.max(vmax, c[5] || 0);
+      for (let i = o; i <= e; i++) vmax = Math.max(vmax, d.candles[i][5] || 0);
       if (vmax > 0) {
-        for (let i = 0; i < n; i++) {
+        for (let i = o; i <= e; i++) {
           const c = d.candles[i];
           const hh = (c[5] || 0) / vmax * (volBot - volTop);
           ctx.fillStyle = c[4] >= c[1] ? COL.volUp : COL.volDown;
-          ctx.fillRect(pl.x0 + slot * i + (slot - bw) / 2, volBot - hh, bw, hh);
+          ctx.fillRect(pl.x0 + slot * (i - o) + (slot - bw) / 2, volBot - hh, bw, hh);
         }
       }
       ctx.strokeStyle = COL.grid;
@@ -371,7 +635,7 @@
       /* ── 9) RSI ── */
       ctx.strokeStyle = COL.grid;
       ctx.beginPath(); ctx.moveTo(pl.x0, rsiTop + .5); ctx.lineTo(pl.x1, rsiTop + .5); ctx.stroke();
-      const ry = v => rsiBot - (v / 100) * (rsiBot - rsiTop);
+      const ry = val => rsiBot - (val / 100) * (rsiBot - rsiTop);
       [30, 70].forEach(lv => {
         ctx.strokeStyle = lv === 70 ? COL.guideUp : COL.guideDown;
         ctx.setLineDash([3, 3]);
@@ -382,11 +646,11 @@
       if (d.rsi14) {
         ctx.beginPath();
         let st = false;
-        for (let i = 0; i < n; i++) {
-          const v = d.rsi14[i];
-          if (v == null) { st = false; continue; }
-          const x = pl.x0 + slot * i + slot / 2;
-          if (!st) { ctx.moveTo(x, ry(v)); st = true; } else ctx.lineTo(x, ry(v));
+        for (let i = o; i <= e; i++) {
+          const val = d.rsi14[i];
+          if (val == null) { st = false; continue; }
+          const x = X(i);
+          if (!st) { ctx.moveTo(x, ry(val)); st = true; } else ctx.lineTo(x, ry(val));
         }
         ctx.strokeStyle = COL.rsi; ctx.lineWidth = 1.2; ctx.stroke();
       }
@@ -398,10 +662,10 @@
       const maxTicks = compact ? 3 : Math.max(2, Math.min(6, Math.floor((pl.x1 - pl.x0) / 78)));
       let lastRight = -Infinity;
       for (let k = 0; k < maxTicks; k++) {
-        const i = Math.round((n - 1) * k / (maxTicks - 1));
+        const i = o + Math.round((n - 1) * k / (maxTicks - 1));
         const lbl = KP.fmt.date(d.candles[i][0]);
         const tw = ctx.measureText(lbl).width;
-        let x = pl.x0 + slot * i + slot / 2;
+        let x = X(i);
         x = Math.max(pl.x0 + tw / 2, Math.min(pl.x1 - tw / 2, x));
         if (x - tw / 2 < lastRight + 8) continue;
         ctx.fillStyle = COL.tick;
@@ -410,10 +674,29 @@
       }
       ctx.textAlign = 'left';
 
+      /* ── 10-1) 더 볼 봉이 있다는 표시 (왼쪽=과거, 오른쪽=최신) ── */
+      if (o > 0) {
+        const g = ctx.createLinearGradient(pl.x0, 0, pl.x0 + 20, 0);
+        g.addColorStop(0, COL.edgeFade); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(pl.x0, priceTop, 20, rsiBot - priceTop);
+        ctx.fillStyle = COL.axis; ctx.textAlign = 'left';
+        ctx.fillText('‹', pl.x0 + 2, priceTop + 12);
+      }
+      if (e < v.total - 1) {
+        const g = ctx.createLinearGradient(pl.x1, 0, pl.x1 - 20, 0);
+        g.addColorStop(0, COL.edgeFade); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(pl.x1 - 20, priceTop, 20, rsiBot - priceTop);
+        ctx.fillStyle = COL.axis; ctx.textAlign = 'right';
+        ctx.fillText('›', pl.x1 - 3, priceTop + 12);
+        ctx.textAlign = 'left';
+      }
+
       /* ── 11) 십자선 + 선택 봉의 종가 ── */
-      if (this.hover >= 0 && this.hover < n) {
+      if (this.hover >= o && this.hover <= e) {
         const i = this.hover;
-        const x = Math.round(pl.x0 + slot * i + slot / 2) + .5;
+        const x = Math.round(X(i)) + .5;
         ctx.strokeStyle = COL.cross;
         ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(x, priceTop); ctx.lineTo(x, rsiBot); ctx.stroke();

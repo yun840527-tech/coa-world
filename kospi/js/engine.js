@@ -139,7 +139,15 @@ const KP = (() => {
     return out;
   }
 
-  const RANGE_DAYS = { '1M': 22, '3M': 64, '6M': 128, '1Y': 400 };
+  /* 기간 버튼의 기본 봉 수 — 차트에서 확대·축소를 하면 이 값에서 시작한다.
+     1Y는 250봉(약 1년 거래일). 전체(600봉)보다 좁아서 늘 '전체 보기'로 시작하지는 않는다. */
+  const RANGE_DAYS = { '1M': 22, '3M': 64, '6M': 128, '1Y': 250 };
+
+  /* 기간·봉 종류의 기본 캔들 수 (주봉이면 1/5) */
+  function rangeCount(range = '3M', interval = '1D') {
+    const n = RANGE_DAYS[range] || 64;
+    return interval === '1W' ? Math.ceil(n / 5) : n;
+  }
 
   function series(sym, range = '3M', interval = '1D', upto = null) {
     const s = info(sym);
@@ -147,12 +155,26 @@ const KP = (() => {
     let candles = s.candles;
     if (upto != null) candles = candles.slice(0, upto + 1);
     if (interval === '1W') candles = weekly(candles);
-    const n = RANGE_DAYS[range] || 64;
-    const won = interval === '1W' ? Math.ceil(n / 5) : n;
+    const won = rangeCount(range, interval);
     candles = candles.slice(Math.max(0, candles.length - won));
     const closes = candles.map(c => c[4]);
     return {
       symbol: sym, range, interval, candles,
+      ma5: sma(closes, 5), ma20: sma(closes, 20), ma60: sma(closes, 60),
+      rsi14: rsi(closes, 14),
+      source: '기준 데이터 · ' + ((DATA.meta.sources || {}).candles || '네이버 금융'),
+    };
+  }
+
+  /* 전 기간 시리즈 — 차트가 이 위에서 확대·축소/좌우 이동을 한다.
+     지표(MA·RSI)도 전 기간으로 계산해 두어 좌우로 밀어도 경계에서 끊기지 않는다. */
+  function seriesAll(sym, interval = '1D') {
+    const s = info(sym);
+    if (!s || !s.candles || !s.candles.length) return null;
+    const candles = interval === '1W' ? weekly(s.candles) : s.candles;
+    const closes = candles.map(c => c[4]);
+    return {
+      symbol: sym, range: 'ALL', interval, candles,
       ma5: sma(closes, 5), ma20: sma(closes, 20), ma60: sma(closes, 60),
       rsi14: rsi(closes, 14),
       source: '기준 데이터 · ' + ((DATA.meta.sources || {}).candles || '네이버 금융'),
@@ -1017,7 +1039,7 @@ const KP = (() => {
     get state() { return state; },
     get family() { return family; },
     activeAccount, setAccount, hasPin, checkPin, setPin, clearPin,
-    fmt, sma, rsi, series, guide, info, isIndex, isFx, stocks, digits, lastNonNull,
+    fmt, sma, rsi, series, seriesAll, rangeCount, RANGE_DAYS, guide, info, isIndex, isFx, stocks, digits, lastNonNull,
     MARKET, marketStatus, nextOpenAt, tradeable, kstParts,
     quote, allQuotes, simTick, setLive, liveMap: live, drift, realizedVol,
     position, positionView, totalEquity, equityOf, stats, statsOf, familySummary, feeOf,

@@ -7,7 +7,7 @@
 <meta name="description" content="코스피 가상 모의투자 학습 터미널 — 가족 4개 계정(엄마·아빠·솜이·쭈니), 1천만 원 가상 시드, 손절·익절 연습, 가족 랭킹, 기업 소개. 실제 주문·결제 없음.">
 <title>코스피 가상 모의투자 · 우리 가족 학습 터미널</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23070d0b'/><path d='M12 44l12-14 8 8 10-16 8 6' stroke='%2334d399' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='50' cy='28' r='4' fill='%23f6465d'/></svg>">
-<link rel="stylesheet" href="css/style.css?v=20261201j">
+<link rel="stylesheet" href="css/style.css?v=20261201k">
 <script>
 /* 라이트 테마 — 솜이쭈니 앱이 ?theme=light 로 열면 흰 배경 테마로 그립니다.
    (파라미터가 없거나 다른 값이면 기존 다크 테마 그대로) 첫 페인트 전에 클래스를 붙여 깜빡임을 막습니다. */
@@ -144,11 +144,18 @@
 
     <div class="card chart-card">
       <div class="toolbar">
-        <div class="seg range-seg" id="rangeSeg" role="tablist" aria-label="기간">
-          <button data-range="1M">1M</button>
-          <button data-range="3M" class="active">3M</button>
-          <button data-range="6M">6M</button>
-          <button data-range="1Y">1Y</button>
+        <div class="toolbar-main">
+          <div class="seg range-seg" id="rangeSeg" role="tablist" aria-label="기간">
+            <button data-range="1M">1M</button>
+            <button data-range="3M" class="active">3M</button>
+            <button data-range="6M">6M</button>
+            <button data-range="1Y">1Y</button>
+          </div>
+          <div class="seg zoom-seg" id="zoomSeg" aria-label="차트 확대·축소">
+            <button type="button" data-zoom="out" aria-label="차트 축소" title="축소 (더 넓게 보기)">−</button>
+            <button type="button" data-zoom="in" aria-label="차트 확대" title="확대 (더 가까이 보기)">+</button>
+            <button type="button" data-zoom="latest" id="zoomLatest" title="최신 구간으로 되돌리기">최신</button>
+          </div>
         </div>
         <div class="toolbar-side">
           <div class="seg" id="intervalSeg" aria-label="봉">
@@ -164,7 +171,8 @@
         <div class="chart-tip hidden" id="chartTip"></div>
       </div>
       <div class="legend" id="legend"></div>
-      <p class="fine">차트를 손가락으로 짚으면 그날의 시·고·저·종가와 지표를 위쪽에 한눈에 보여드려요.</p>
+      <div class="chart-note" id="chartNote" aria-live="polite"></div>
+      <p class="fine">차트를 <b>좌우로 밀면</b> 과거 차트가 나와요 · <b>두 손가락(마우스 휠)</b>으로 확대·축소 · <b>짚으면</b> 그날 시·고·저·종가와 지표를 위쪽에 보여드려요.</p>
     </div>
 
     <div class="card" id="posCard"></div>
@@ -477,10 +485,10 @@
 
 <div class="toasts" id="toasts"></div>
 
-<script src="js/data.js?v=20261201j"></script>
-<script src="js/companies.js?v=20261201j"></script>
-<script src="js/engine.js?v=20261201j"></script>
-<script src="js/chart.js?v=20261201j"></script>
-<script src="js/app.js?v=20261201j"></script>
+<script src="js/data.js?v=20261201k"></script>
+<script src="js/companies.js?v=20261201k"></script>
+<script src="js/engine.js?v=20261201k"></script>
+<script src="js/chart.js?v=20261201k"></script>
+<script src="js/app.js?v=20261201k"></script>
 </body>
 </html>

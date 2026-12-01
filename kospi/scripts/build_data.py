@@ -30,6 +30,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_OUT = os.path.join(os.path.dirname(HERE), "js", "data.js")
 OUT = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUT
 
+# 받아 둘 과거 기간(달력일). 900일 ≈ 600거래일(약 2.4년) —
+# 차트를 넓게 축소하거나 주봉으로 봐도 2년 넘는 흐름이 보인다.
+DATA_DAYS = 900
+
 # (심볼, 네이버 코드, 이름, 종류) — 앱의 기업 소개(companies.js)와 짝을 맞춘 11종목
 STOCKS = [
     ("^KS11", "KOSPI", "코스피", "index"),
@@ -73,6 +77,13 @@ def get(url, timeout=25):
         return r.read().decode("utf-8", "replace")
 
 
+def num(v):
+    """정수 가격은 정수로(194800.0 → 194800) — data.js 를 조금이라도 가볍게."""
+    f = float(v)
+    i = int(round(f))
+    return i if abs(f - i) < 1e-9 else round(f, 2)
+
+
 def naver_daily(code, start, end):
     """네이버 일별 시세 → [[ms, 시가, 고가, 저가, 종가, 거래량], ...]"""
     url = ("https://api.finance.naver.com/siseJson.naver?symbol=" + urllib.parse.quote(code)
@@ -92,8 +103,8 @@ def naver_daily(code, start, end):
         try:
             d = datetime.strptime(str(arr[0]), "%Y%m%d").replace(tzinfo=KST)
             c = float(arr[4])
-            rows.append([int(d.timestamp() * 1000), float(arr[1]), float(arr[2]), float(arr[3]), c,
-                         float(arr[5] or 0)])
+            rows.append([int(d.timestamp() * 1000), num(arr[1]), num(arr[2]), num(arr[3]), num(c),
+                         num(arr[5] or 0)])
         except Exception:
             continue
     rows.sort(key=lambda r: r[0])
@@ -109,7 +120,8 @@ def fx_daily(start, end):
         if not v:
             continue
         ts = int(datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=KST).timestamp() * 1000)
-        rows.append([ts, round(v, 2), round(v, 2), round(v, 2), round(v, 2), 0])
+        p = num(round(v, 2))
+        rows.append([ts, p, p, p, p, 0])
     return rows
 
 
@@ -181,14 +193,15 @@ def news(query, limit=8):
 def main():
     now = datetime.now(KST)
     end = now.strftime("%Y%m%d")
-    start = (now - timedelta(days=400)).strftime("%Y%m%d")
+    since = now - timedelta(days=DATA_DAYS)
+    start = since.strftime("%Y%m%d")
     symbols = []
     last_dates = []
 
     for sym, code, name, kind in STOCKS:
         try:
             if kind == "fx":
-                rows = fx_daily((now - timedelta(days=400)).strftime("%Y-%m-%d"), now.strftime("%Y-%m-%d"))
+                rows = fx_daily(since.strftime("%Y-%m-%d"), now.strftime("%Y-%m-%d"))
             else:
                 rows = naver_daily(code, start, end)
             if len(rows) < 30:
@@ -222,6 +235,7 @@ def main():
             "sources": {"candles": "네이버 금융 일별 시세", "fx": "Frankfurter (ECB 일별 고시)",
                         "news": "Google News 한국어 RSS"},
             "note": "실제 공개 데이터를 내려받아 페이지에 내장한 기준 데이터입니다. 실시간 시세가 아닙니다.",
+            "historyDays": DATA_DAYS,
             "errors": errors or None,
             "warnings": warnings or None,
         },

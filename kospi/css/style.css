@@ -247,9 +247,27 @@ a { color: var(--accent); }
 /* ── 차트 ─────────────────────────────────────────────── */
 .chart-card { padding-bottom: 10px; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.toolbar-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .toolbar-side { display: flex; align-items: center; gap: 6px; }
 .range-seg { flex: 0 1 auto; }
 .range-seg button { min-width: 38px; }
+/* 확대(−)·축소(+)·최신 — 작고 누르기 편하게 */
+.zoom-seg { flex: 0 0 auto; }
+.zoom-seg button {
+  min-width: 32px; padding: 5px 7px; font-family: var(--mono);
+  font-size: 15px; font-weight: 700; line-height: 1;
+}
+.zoom-seg button#zoomLatest { font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 5px 9px; }
+.chart-note {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 7px; font-size: 10.5px; color: var(--dim2); font-family: var(--mono);
+}
+.chart-note .win {
+  padding: 1px 6px; border-radius: 6px; font-family: inherit; font-weight: 700;
+  background: rgba(52, 211, 153, .14); color: var(--accent);
+}
+.chart-note .win.past { background: rgba(247, 201, 72, .16); color: var(--warn, #d9a320); }
+.chart-note .muted { font-size: 10.5px; }
 .chart-wrap { position: relative; width: 100%; touch-action: pan-y; }
 .chart-wrap canvas { display: block; width: 100%; touch-action: pan-y; }
 .chart-tip {
@@ -792,7 +810,11 @@ input[type="range"]::-webkit-slider-thumb {
 @media (max-width: 719px) {
   .seg button { min-height: 38px; padding: 0 12px; font-size: 13px; }
   .range-seg { gap: 2px; padding: 3px; }
+  .zoom-seg { gap: 2px; padding: 3px; }
+  .zoom-seg button { min-height: 38px; min-width: 38px; padding: 0 8px; font-size: 17px; }
+  .zoom-seg button#zoomLatest { font-size: 12.5px; padding: 0 10px; }
   .toolbar { gap: 6px; margin-bottom: 9px; }
+  .toolbar-main { gap: 5px; }
   .toolbar-side { gap: 5px; }
   .toolbar .btn.tiny { min-height: 38px; font-size: 12.5px; padding: 0 10px; }
   .sh-actions .btn.tiny { min-height: 32px; }
