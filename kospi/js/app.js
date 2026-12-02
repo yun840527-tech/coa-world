@@ -29,6 +29,21 @@
     companySym: null,
   };
 
+  /* ───────────── 실시간 시세 상태 ─────────────
+     KRX 장중에만 자동으로 돌린다. 실패해도 멈추지 않고 직전 시세 → 내장 종가 순으로 폴백한다. */
+  const LIVE = {
+    interval: 45000,   // 자동 갱신 간격 (30~60초)
+    timer: null,       // 자동 갱신 타이머
+    running: false,    // 지금 조회 중인가
+    at: 0,             // 마지막으로 시세를 받은 시각
+    ok: false,         // 마지막 조회 성공 여부
+    err: '',           // 마지막 실패 사유
+    count: 0,          // 이번에 갱신된 종목 수
+    source: '',        // 마지막 데이터 출처
+    fxAt: 0,           // 환율을 마지막으로 받은 시각 (5분에 한 번)
+    direct: null,      // 네이버 직접 호출 가능 여부 (null=아직 모름)
+  };
+
   /* ───────────── 공통 UI ───────────── */
   function toast(title, msg, kind = '') {
     const el = document.createElement('div');
@@ -88,6 +103,7 @@
     }).format(now);
     const ms = marketState();
     $('#clock').textContent = t.slice(0, 5) + ' ' + ms.label;
+    syncAutoLive();          // 장이 열리면 자동 갱신 시작, 닫히면 중지
   }
 
   function liveSymbols() {
@@ -96,23 +112,47 @@
 
   function renderMode(extra) {
     const meta = KP.DATA.meta || {};
+    const ms = marketState();
     const live = liveSymbols();
     const badge = $('#modeBadge');
     const text = $('#modeText');
     const bar = $('#modebar');
-    if (live.length) {
-      badge.textContent = '일부 실시간';
-      badge.classList.add('live');
-      bar.classList.add('live');
-      const names = live.map(s => (KP.info(s) || {}).name || s).slice(0, 3).join('·');
-      text.textContent = extra || `${names} 시세를 방금 확인했습니다(지연). 나머지 종목은 ${meta.dataDate} 기준 종가입니다.`;
+    if (!badge || !text || !bar) return;
+
+    const base = `기준 ${meta.dataDate || '—'} 종가`;
+    const isLive = live.length > 0;
+    let title = '';
+    let line = '';
+
+    if (extra) {
+      /* 버튼을 눌렀을 때 같은 임시 안내 */
+      title = LIVE.running ? '연결 중' : (isLive ? '실시간 연동' : (ms.open ? '기준 종가' : '장마감'));
+      line = extra;
+    } else if (LIVE.running && !isLive) {
+      title = '연결 중';
+      line = '실시간 시세를 처음 받아오는 중입니다…';
+    } else if (isLive) {
+      if (!ms.open) {
+        title = '장마감';
+        line = `${clockText(LIVE.at)} 확인 시세 · ${ms.next ? '다음 장 ' + ms.next.label + '에 자동 갱신' : '장중에 자동 갱신'}`;
+      } else {
+        title = '실시간 연동';
+        line = `${clockText(LIVE.at)} 갱신 · ${live.length}개 시세 · ${Math.round(LIVE.interval / 1000)}초 자동`;
+        if (!LIVE.ok && LIVE.err) line = `${clockText(LIVE.at)} 시세 유지 · 다시 시도 중`;
+      }
+    } else if (ms.open) {
+      title = '기준 종가';
+      line = `${base} · 실시간 시세를 받지 못해 자동으로 다시 시도합니다.`;
     } else {
-      badge.textContent = '연습 데이터';
-      badge.classList.remove('live');
-      bar.classList.remove('live');
-      text.textContent = extra || `기준 ${meta.dataDate} 종가 · 실시간 시세 아님`;
-      $('#modeText').title = '브라우저 보안(CORS) 때문에 네이버·야후 실시간 시세를 직접 부를 수 없습니다. 실시간 버튼으로 확인할 수 있어요.';
+      title = '장마감';
+      line = `${base} · ${ms.next ? '다음 장 ' + ms.next.label + '에 자동 갱신' : '장중(평일 09:00~15:30)에 자동 갱신'}`;
     }
+
+    badge.textContent = title;
+    badge.classList.toggle('live', isLive);
+    bar.classList.toggle('live', isLive);
+    text.textContent = line;
+    text.title = LIVE.err ? '마지막 오류: ' + LIVE.err : (LIVE.source || '');
   }
 
   /* ───────────── 지수 스트립 ───────────── */
@@ -460,7 +500,7 @@
     if (!q) return;
     $('#symName').textContent = q.name;
     $('#symCode').textContent = q.code;
-    $('#priceMode').textContent = q.live ? '실시간(지연)' : (q.simulated ? '연습 흐름' : '기준 종가');
+    $('#priceMode').textContent = q.live ? '실시간(지연)' : '기준 종가';
     $('#priceMode').className = 'badge sm' + (q.live ? ' live' : '');
     $('#symPrice').textContent = F.price(q.price, S.sym);
     $('#symPrice').className = F.cls(q.changePct);
@@ -472,7 +512,7 @@
       `저 ${F.price(q.dayLow, S.sym)}`,
       `거래량 ${F.vol(q.volume)}`,
     ];
-    if (q.simulated) bits.push('연습 흐름');
+    if (q.live && q.liveAt) bits.push(clockText(q.liveAt) + ' 시세');
     $('#symMeta').innerHTML = bits.map(b => `<span>${esc(b)}</span>`).join('');
     if (LS.open) renderLsHead();          // 가로 크게보기 머리말도 같은 값으로
   }
@@ -754,7 +794,6 @@
         <span style="flex:1">${esc(a.message)}</span><span class="muted">${F.ago(a.at)}</span></li>`).join('')
       || '<li class="empty">알림이 없습니다.</li>';
 
-    $('#simToggle').checked = !!KP.state.settings.simOn;
     $('#ma60Toggle').checked = !!KP.state.settings.showMA60;
     if ($('#freeModeToggle2')) $('#freeModeToggle2').checked = !!KP.state.settings.freeMode;
     const pinOn = KP.hasPin(who.id);
@@ -1357,6 +1396,7 @@
     const ms = marketState();
     const free = !!KP.state.settings.freeMode;
     const reserved = S.type === 'MARKET' && !ms.open && !free;
+    const staleLive = ms.open && !q.live;   // 장중인데 실시간 시세가 아직/계속 없을 때
 
     const rows = `
       <div class="r"><span>종목</span><span>${esc(q.name)} (${esc(q.code)})</span></div>
@@ -1365,6 +1405,7 @@
       <div class="r"><span>수수료</span><span>${F.num(Math.round(fee.commission + fee.tax))}원</span></div>
       <div class="r"><span>${S.side === 'BUY' ? '필요 금액' : '받는 금액'}</span><span>${F.num(Math.round(S.side === 'BUY' ? amount + fee.commission : amount - fee.commission - fee.tax))}원</span></div>
       <div class="r"><span>손절 / 익절</span><span>${sl ? F.price(sl, S.sym) : '미설정'} / ${tp ? F.price(tp, S.sym) : '미설정'}</span></div>
+      ${staleLive ? `<div class="r"><span>주의</span><span class="warn">실시간 시세를 아직 받지 못했습니다. ${esc(q.baseDate)} 기준 종가 ${F.price(q.price, S.sym)}로 주문됩니다.</span></div>` : ''}
       ${reserved ? `<div class="r"><span>체결</span><span class="warn">장마감 → 예약 주문 (${ms.next ? ms.next.label : '다음 장'} 시작 시 체결 대기)</span></div>` : ''}
       ${p ? `<div class="r"><span>현재 보유</span><span>${F.num(p.qty)}주 · 평단 ${F.price(p.avg, S.sym)}</span></div>` : ''}`;
 
@@ -1374,6 +1415,7 @@
         { title: '손절가를 정했다', desc: sl ? `손절 ${F.price(sl, S.sym)} — 도달하면 자동 정리됩니다.` : '손절가가 비어 있습니다. -5%/-7% 버튼으로 먼저 정해보세요.' },
         { title: '비중이 적당하다', desc: `전체 ${F.num(Math.round(KP.totalEquity()))}원 중 ${(amount / KP.totalEquity() * 100).toFixed(1)}% 를 이 종목에 넣습니다.` },
       ];
+      if (staleLive) checks.push({ title: '기준 종가로 주문되는 것을 확인했다', desc: '실시간 시세가 도착하면 다시 주문하는 편이 실제 시장 가격에 가깝습니다.' });
       let ok = await openConfirm({
         title: '매수 전 3초 원칙 체크',
         rows, checks, okLabel: reserved ? '예약 매수 접수' : '매수 주문', countdown: 3,
@@ -1449,6 +1491,217 @@
     } finally { clearTimeout(t); }
   }
 
+  /* ───────────── 실시간 시세 (장중 자동 갱신) ─────────────
+     - KRX 장중(평일 09:00~15:30)에는 페이지를 열자마자 시세를 받아오고, 탭이 보이는 동안 45초마다 다시 받는다.
+       (탭이 가려져 있으면 호출하지 않고, 다시 보이면 바로 한 번 받아온다)
+     - 네이버 금융 실시간 조회 API를 r.jina.ai 읽기 프록시로 한 번에 여러 종목씩 받는다.
+       종목 11개 1회 + 지수 2개 1회 (+ 환율은 5분에 한 번) → 분당 3~4회 수준으로 호출을 아낀다.
+     - 실패해도 오류로 멈추지 않는다: 직전에 받은 시세 → 내장 종가(js/data.js) 순으로 폴백하고 다음 주기에 재시도.
+  */
+  const num = (v) => {
+    if (v == null) return null;
+    const t = String(v).replace(/,/g, '').trim();
+    const m = t.match(/-?\d+(?:\.\d+)?/);
+    if (!m) return null;
+    let n = Number(m[0]);
+    if (!isFinite(n)) return null;
+    if (/억/.test(t)) n *= 1e8;
+    else if (/만/.test(t)) n *= 1e4;
+    else if (/천/.test(t)) n *= 1e3;
+    return n;
+  };
+
+  function clockText(ts) {
+    if (!ts) return '--:--:--';
+    return new Intl.DateTimeFormat('ko-KR', {
+      timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+    }).format(new Date(ts));
+  }
+
+  /* r.jina.ai 는 JSON 앞에 안내문을 붙여 주므로 첫 '{' ~ 마지막 '}' 만 떼어 파싱한다 */
+  function fetchJsonLoose(url, ms) {
+    return fetchWithTimeout(url, ms).then(text => {
+      const a = text.indexOf('{');
+      const b = text.lastIndexOf('}');
+      if (a < 0 || b <= a) throw new Error('JSON 응답이 아닙니다');
+      return JSON.parse(text.slice(a, b + 1));
+    });
+  }
+
+  function symForItem(code) {
+    const c = String(code || '').toUpperCase();
+    if (c === 'KOSPI') return '^KS11';
+    if (c === 'KOSDAQ') return '^KQ11';
+    const s = KP.DATA.symbols.find(x => x.kind === 'stock' && String(x.code) === c);
+    return s ? s.sym : null;
+  }
+
+  async function fetchNaverRealtime(kind, codes) {
+    const base = 'https://polling.finance.naver.com/api/realtime/domestic/' + kind + '/' + codes.join(',');
+    const bust = '?cb=' + Date.now();          // r.jina.ai 캐시된 옛 시세를 피한다
+    try {
+      const data = await fetchJsonLoose('https://r.jina.ai/' + base + bust, 15000);
+      return { data, source: '네이버 금융 실시간' };
+    } catch (e) {
+      /* 프록시가 막혔을 때만, 한 번만 브라우저 직접 호출을 시도한다(CORS 허용 환경이면 성공).
+         한 번 막힌 환경에서는 다시 시도하지 않아 콘솔 오류를 반복해 만들지 않는다. */
+      if (LIVE.direct === false) throw e;
+      try {
+        const data = await fetchJsonLoose(base + bust, 8000);
+        LIVE.direct = true;
+        return { data, source: '네이버 금융 실시간' };
+      } catch (e2) {
+        LIVE.direct = false;
+        throw e;
+      }
+    }
+  }
+
+  function applyRealtimeRows(rows, source) {
+    let n = 0;
+    for (const r of rows || []) {
+      const sym = symForItem(r.itemCode);
+      if (!sym || !KP.info(sym)) continue;
+      const price = num(r.closePrice);
+      if (price == null || price <= 0) continue;
+      const change = num(r.compareToPreviousClosePrice);
+      const pct = num(r.fluctuationsRatio);
+      KP.setLive(sym, price, change == null ? null : price - change, source, {
+        change, changePct: pct,
+        open: num(r.openPrice), high: num(r.highPrice), low: num(r.lowPrice),
+        volume: num(r.accumulatedTradingVolume),
+      });
+      n++;
+    }
+    return n;
+  }
+
+  /* 환율 — 네이버 환율 고시(일별)를 5분에 한 번만 확인한다 */
+  async function fetchFxRealtime() {
+    const url = 'https://m.stock.naver.com/front-api/marketIndex/prices?category=exchange&reutersCode=FX_USDKRW';
+    const data = await fetchJsonLoose('https://r.jina.ai/' + url + '&cb=' + Date.now(), 12000);
+    const row = (data.result || [])[0];
+    if (!row) return 0;
+    const price = num(row.closePrice);
+    if (price == null) return 0;
+    const change = num(row.fluctuations);
+    KP.setLive('KRW=X', price, change == null ? null : price - change, '네이버 금융 환율', {
+      change, changePct: num(row.fluctuationsRatio),
+    });
+    LIVE.fxAt = Date.now();
+    return 1;
+  }
+
+  async function fetchAllRealtime(onProgress) {
+    const sources = new Set();
+    const jobs = [];
+    let n = 0;
+    let lastErr = null;
+
+    /* 종목·지수는 동시에 받는다(하나가 늦어도 다른 쪽 화면은 먼저 바뀐다) */
+    jobs.push(fetchNaverRealtime('stock', KP.stocks().map(s => s.code)).then(res => {
+      sources.add(res.source);
+      const k = applyRealtimeRows((res.data || {}).datas, res.source);
+      n += k;
+      if (k && onProgress) onProgress(n, Array.from(sources).join(', '));   // 종목부터 먼저 화면에
+      return k;
+    }));
+    jobs.push(fetchNaverRealtime('index', ['KOSPI', 'KOSDAQ']).then(res => {
+      sources.add(res.source);
+      const k = applyRealtimeRows((res.data || {}).datas, res.source);
+      n += k;
+      return k;
+    }));
+
+    if (!LIVE.fxAt || Date.now() - LIVE.fxAt > 300000) {
+      jobs.push(fetchFxRealtime().then(k => { if (k) sources.add('네이버 금융 환율'); return k; }));
+    }
+
+    const settled = await Promise.allSettled(jobs);
+    settled.forEach(r => { if (r.status === 'rejected') lastErr = lastErr || r.reason; });
+
+    /* 묶음 조회가 모두 막혔을 때 — 예전 방식으로 현재 종목·코스피만이라도 받아온다 */
+    if (!n) {
+      for (const t of [S.sym, '^KS11']) {
+        if (!KP.info(t)) continue;
+        const r = await probeSymbol(t);
+        if (r) { n++; sources.add(r.source); }
+      }
+      if (n) lastErr = null;
+    }
+
+    if (!n && lastErr) throw lastErr;
+    return { n, source: Array.from(sources).join(', ') };
+  }
+
+  /* 한 주기 조회 — 성공/실패를 LIVE 에 남기고 화면을 갱신한다 */
+  async function liveCycle(opts = {}) {
+    if (LIVE.running) return false;
+    if (!opts.force && document.hidden) return false;
+    if (!opts.allowClosed && !marketState().open) return false;
+    LIVE.running = true;
+    renderMode();
+    let ok = false;
+    try {
+      const r = await fetchAllRealtime((partial, source) => {
+        /* 종목 시세가 먼저 도착하면 지수·환율을 기다리지 않고 바로 화면에 반영한다 */
+        LIVE.ok = true; LIVE.err = ''; LIVE.at = Date.now(); LIVE.count = partial; LIVE.source = source;
+        renderPrices(); renderSummary(); renderMode();
+      });
+      if (r.n > 0) {
+        LIVE.ok = true; LIVE.err = ''; LIVE.at = Date.now(); LIVE.count = r.n;
+        LIVE.source = r.source;
+        renderPrices();          // 지수·관심종목·현재가·차트 기준선을 한 번에 갱신
+        renderSummary();         // '오늘의 시장 동향' 숫자도 같은 시세로 맞춘다
+        ok = true;
+      } else {
+        throw new Error('받은 시세가 없습니다');
+      }
+    } catch (e) {
+      /* 직전에 받은 시세가 있으면 그대로 두고, 없으면 내장 종가를 그대로 보여준다 */
+      LIVE.ok = false;
+      LIVE.err = String((e && e.message) || e || '조회 실패');
+    } finally {
+      LIVE.running = false;
+      renderMode();
+    }
+    return ok;
+  }
+
+  function startAutoLive() {
+    if (LIVE.timer) return;
+    LIVE.timer = setInterval(() => { liveCycle(); }, LIVE.interval);
+    liveCycle();                  // 페이지 진입 즉시 1회
+  }
+
+  function stopAutoLive() {
+    if (LIVE.timer) { clearInterval(LIVE.timer); LIVE.timer = null; }
+    renderMode();
+  }
+
+  /* 장이 열리고 닫히는 것을 1초 시계가 감지해 자동 갱신을 켜고 끈다 */
+  function syncAutoLive() {
+    const open = marketState().open;
+    if (open && !LIVE.timer) startAutoLive();
+    else if (!open && LIVE.timer) stopAutoLive();
+  }
+
+  /* 시간외에 수동으로 확인할 때도 쓴다 (종가 확인) */
+  async function probeLive() {
+    const btn = $('#btnLive');
+    if (LIVE.running) { toast('실시간 시세', '이미 시세를 받아오는 중입니다. 잠시만 기다려 주세요.'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    renderMode('실시간 시세를 확인하는 중입니다… (수 초 걸릴 수 있어요)');
+    const ok = await liveCycle({ force: true, allowClosed: true });
+    if (btn) { btn.disabled = false; btn.textContent = '실시간'; }
+    renderMode();
+    if (ok) {
+      toast('실시간 시세', `${LIVE.count}종목 시세를 ${clockText(LIVE.at)}에 확인했습니다.`);
+    } else {
+      toast('실시간 시세 실패', '지금은 시세를 받을 수 없어 기준 종가로 표시합니다. 잠시 뒤 자동으로 다시 시도합니다.', 'warn');
+    }
+  }
+
   async function probeSymbol(sym) {
     const info = KP.info(sym);
     if (!info) return null;
@@ -1482,32 +1735,6 @@
     const prev = rows.length > 1 ? rows[rows.length - 2] : last;
     KP.setLive(sym, last.c, prev.c, source);
     return { sym, source, price: last.c, date: last.date };
-  }
-
-  async function probeLive() {
-    const btn = $('#btnLive');
-    btn.disabled = true;
-    btn.textContent = '확인 중…';
-    renderMode('실시간 시세를 확인하는 중입니다… (수 초 걸릴 수 있어요)');
-    const targets = [S.sym, '^KS11', 'KRW=X'].filter(s => KP.info(s));
-    const done = [];
-    for (const t of targets) {
-      const r = await probeSymbol(t);
-      if (r) done.push(r);
-    }
-    btn.disabled = false;
-    btn.textContent = '실시간 시도';
-    if (done.length) {
-      const names = done.map(d => (KP.info(d.sym) || {}).name).join('·');
-      const srcs = Array.from(new Set(done.map(d => d.source))).join(', ');
-      renderAll();
-      toast('실시간 시세 확인', names + ' · ' + srcs, '');
-      renderMode(`${names} 시세를 방금 확인했습니다(지연). 나머지는 ${(KP.DATA.meta || {}).dataDate} 기준 종가입니다.`);
-      $('#modeText').title = srcs;
-    } else {
-      renderMode(`실시간 시세를 받을 수 없습니다 — 브라우저 보안(CORS)이 네이버·야후 호출을 막고 있어요. ${(KP.DATA.meta || {}).dataDate} 기준 종가로 계속 연습합니다.`);
-      toast('실시간 시세 실패', '브라우저에서 직접 호출이 막혀 있어 기준 데이터(2026-12-01 종가)로 연습합니다.', 'warn');
-    }
   }
 
   /* ───────────── 타임머신 ───────────── */
@@ -1698,13 +1925,13 @@
       if (b) setTab(b.dataset.goto);
     });
     $('#btnRefresh').addEventListener('click', () => {
-      KP.simTick();
       const filled = KP.evaluateOrdersAndStops();
       renderAll();
       sendRankSave(true);
       requestRankData();
+      if (marketState().open) liveCycle({ force: true });   // 장중이면 시세도 바로 새로 받는다
       if (filled.length) toast('자동 체결', filled.length + '건이 처리되었습니다.');
-      else toast('새로고침', '가격을 다시 계산했습니다.');
+      else toast('새로고침', '시세와 화면을 새로 고쳤습니다.');
     });
     $('#btnLive').addEventListener('click', probeLive);
     $('#btnDataInfo').addEventListener('click', () => $('#dataModal').classList.remove('hidden'));
@@ -1962,13 +2189,6 @@
     });
 
     // 설정
-    $('#simToggle').addEventListener('change', (e) => {
-      KP.state.settings.simOn = e.target.checked;
-      KP.save();
-      renderPrices();
-      toast(e.target.checked ? '연습 흐름 켜짐' : '가격 고정', e.target.checked ? '기준 종가에서 가상으로 움직입니다. 실제 시세가 아닙니다.' : '기준 종가로 고정했습니다.', 'warn');
-    });
-
     /* 야간·주말 자유 연습 모드 (기본 OFF — 실제 장마감을 따른다) */
     const setFreeMode = (on) => {
       KP.state.settings.freeMode = !!on;
@@ -2040,7 +2260,6 @@
 
   /* ───────────── 부팅 ───────────── */
   function loop() {
-    KP.simTick();
     const filled = KP.evaluateOrdersAndStops();
     renderPrices();
     renderMarketBar();
@@ -2087,8 +2306,8 @@
         <li><b>뉴스</b> — ${esc(src.news || 'Google News RSS')} 스냅샷. 제목·링크만 쓰고 본문은 가져오지 않습니다.</li>
         <li><b>수집 시각</b> — ${esc(meta.generated || '')}</li>
       </ul>
-      <p><b>실시간 시도</b> 버튼을 누르면 네이버 금융을 직접 호출해 보고, 막히면 읽기 프록시(r.jina.ai)를 한 번 거쳐 봅니다. 성공하면 그 종목만 '실시간(지연)'으로 표시하고, 실패하면 이 기준 데이터로 계속 연습합니다. <b>어떤 경우에도 기준 데이터를 실시간인 것처럼 표시하지 않습니다.</b></p>
-      <p>차트·현재가는 기본 설정에서 <b>실제 종가 그대로</b>입니다. 가상으로 움직이는 '연습 흐름'은 <b>기본값이 꺼져</b> 있고, 손절·익절을 움직이며 연습하고 싶을 때만 기록 → 설정에서 켜면 됩니다(켜면 화면에 '연습 흐름'으로 표시).</p>
+      <p><b>장중 자동 시세</b> — 평일 09:00~15:30(한국 시간)에는 페이지를 열면 자동으로 네이버 금융 실시간 시세를 받아오고, 탭이 보이는 동안 <b>45초마다</b> 다시 받아옵니다. 읽기 프록시(r.jina.ai)를 거쳐 종목 전체를 한 번에 받아오고, 성공하면 화면 위쪽에 <b>실시간 연동 · 갱신 시각</b>이 표시됩니다. 받아오지 못하면 <b>직전 시세 → 아래 기준 종가</b> 순서로 표시하고 다음 주기에 다시 시도합니다. <b>어떤 경우에도 기준 데이터를 실시간인 것처럼 표시하지 않습니다.</b></p>
+      <p>차트와 시세는 <b>실제 시장 데이터만</b> 씁니다. 시세를 임의로 움직이는 가상 '연습 흐름' 기능은 없앴습니다.</p>
       <p><b>장 시간</b>은 한국 시간(<b>Asia/Seoul</b>) 기준 <b>평일 09:00~15:30</b>만 '장중'입니다. 그 외(15:30 이후·09:00 이전·토/일·공휴일)는 <b>장마감</b>으로 처리해서, 시장가 주문을 넣으면 바로 체결되지 않고 <b>예약 주문</b>으로 미체결 목록에 쌓였다가 다음 장이 열릴 때 체결됩니다. 밤에 아이들과 바로 체결을 해보고 싶으면 주문 화면이나 설정의 <b>야간·주말 자유 연습 모드</b>를 켜세요(기본 꺼짐).</p>
       <p>모든 잔고·체결·일지는 이 브라우저의 localStorage에만 저장되고 서버로 보내지 않습니다. 실제 주문·결제 기능은 없습니다.</p>
     </div>`;
@@ -2113,6 +2332,10 @@
 
     setInterval(loop, 4000);
     renderPrices();
+    syncAutoLive();          // 장중이면 진입 즉시 실시간 시세부터 받아온다
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && marketState().open && Date.now() - LIVE.at > LIVE.interval) liveCycle();
+    });
 
     // 첫 렌더가 끝난 뒤 부모(솜이쭈니) 앱에 준비 완료를 알린다 → 부모가 로딩 오버레이를 정확히 끌 수 있게
     requestAnimationFrame(() => {

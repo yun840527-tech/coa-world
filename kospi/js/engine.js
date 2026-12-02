@@ -258,8 +258,8 @@ const KP = (() => {
       account: { cash: SEED, initial: SEED, createdAt: Date.now() },
       positions: [], orders: [], trades: [], journal: [], alerts: [],
       seq: 1,
-      /* simOn(연습 시세 흐름)은 실제 종가 그대로 보이도록 기본 OFF. freeMode(야간·주말 자유 연습)도 기본 OFF. */
-      settings: { autoRefresh: 'manual', simOn: false, showMA60: true, freeMode: false, realDefault: true },
+      /* 시세는 실제 시장 데이터만 쓴다(가상 '연습 흐름' 없음). freeMode(야간·주말 자유 연습 주문)는 기본 OFF. */
+      settings: { autoRefresh: 'auto', showMA60: true, freeMode: false },
       tm: null,
     };
   }
@@ -323,13 +323,10 @@ const KP = (() => {
     s.v = 2;
     s.owner = id;
     s.settings = Object.assign(blank(id).settings, raw.settings || {});
-    /* 2026-12-01 업데이트: '연습 흐름' 기본값이 OFF로 바뀌었다.
-       예전 저장소에 켜진 채로 남아 있으면 한 번만 꺼서, 실제 종가·실제 차트와 똑같이 보이게 한다.
-       (이후 사용자가 설정에서 다시 켜면 realDefault 표시가 있으므로 그 선택은 유지된다.) */
-    if (!raw.settings || raw.settings.realDefault !== true) {
-      s.settings.simOn = false;
-      s.settings.realDefault = true;
-    }
+    /* 2026-12-02 업데이트: 가상 '연습 흐름'(simOn)을 없앴다.
+       예전 저장소에 남아 있는 값은 지워서, 시세·차트가 실제 시장 데이터만 쓰이게 한다. */
+    delete s.settings.simOn;
+    delete s.settings.realDefault;
     for (const k of ['positions', 'orders', 'trades', 'journal', 'alerts']) {
       if (!Array.isArray(s[k])) s[k] = [];
     }
@@ -464,21 +461,7 @@ const KP = (() => {
   }
 
   /* ───────────── 시세 ───────────── */
-  const live = {};             // sym -> {price, prevClose, time, source}
-  const drift = {};            // sym -> 연습 흐름 변동률
-  const volCache = {};
-
-  function realizedVol(sym) {
-    if (volCache[sym] != null) return volCache[sym];
-    const s = info(sym);
-    if (!s || !s.candles || s.candles.length < 20) return volCache[sym] = 0.012;
-    const cl = s.candles.map(c => c[4]).slice(-21);
-    const rets = [];
-    for (let i = 1; i < cl.length; i++) rets.push(Math.log(cl[i] / cl[i - 1]));
-    const m = rets.reduce((a, b) => a + b, 0) / rets.length;
-    const v = Math.sqrt(rets.reduce((a, b) => a + (b - m) ** 2, 0) / rets.length);
-    return volCache[sym] = Math.min(0.06, Math.max(0.004, v));
-  }
+  const live = {};             // sym -> {price, prevClose, change, changePct, open, high, low, volume, time, source}
 
   function baseQuote(sym) {
     const s = info(sym);
@@ -493,16 +476,16 @@ const KP = (() => {
     if (!b) return null;
     const { s, last, prevClose } = b;
     const lv = live[sym];
-    const d = drift[sym] || 0;
-    const price = lv ? lv.price : (state.settings.simOn ? last[4] * (1 + d) : last[4]);
-    const pc = lv ? lv.prevClose : prevClose;
-    const change = price - pc;
+    const price = lv ? lv.price : last[4];
+    const pc = lv && lv.prevClose != null ? lv.prevClose : prevClose;
+    const change = lv && lv.change != null ? lv.change : price - pc;
+    const changePct = lv && lv.changePct != null ? lv.changePct : (pc ? change / pc * 100 : null);
+    const pick = (k, fallback) => (lv && lv[k] != null && isFinite(lv[k]) ? lv[k] : fallback);
     return {
       sym, name: s.name, code: s.code, kind: s.kind,
-      price, prevClose: pc, change, changePct: pc ? change / pc * 100 : null,
-      dayOpen: lv ? price : last[1], dayHigh: last[2], dayLow: last[3],
-      volume: last[5], baseClose: last[4], baseDate: DATA.meta.dataDate,
-      simulated: !!state.settings.simOn && !lv,
+      price, prevClose: pc, change, changePct,
+      dayOpen: pick('open', last[1]), dayHigh: pick('high', last[2]), dayLow: pick('low', last[3]),
+      volume: pick('volume', last[5]), baseClose: last[4], baseDate: DATA.meta.dataDate,
       live: !!lv, liveSource: lv ? lv.source : null, liveAt: lv ? lv.time : null,
     };
   }
@@ -513,23 +496,12 @@ const KP = (() => {
     return out;
   }
 
-  function simTick() {
-    if (!state.settings.simOn) return false;
-    let moved = false;
-    for (const s of DATA.symbols) {
-      if (live[s.sym]) continue;
-      const sig = realizedVol(s.sym);
-      const g = (Math.random() * 2 - 1) * sig * 0.55;
-      let d = (drift[s.sym] || 0) * 0.996 + g;
-      d = Math.max(-0.09, Math.min(0.09, d));
-      drift[s.sym] = d;
-      moved = true;
-    }
-    return moved;
-  }
-
-  function setLive(sym, price, prevClose, source) {
-    live[sym] = { price, prevClose: prevClose || price, time: Date.now(), source: source || '실시간' };
+  /* 실시간 시세를 넣는다 — extra 에는 open/high/low/volume/change/changePct 를 담을 수 있다. */
+  function setLive(sym, price, prevClose, source, extra) {
+    live[sym] = Object.assign(
+      { price, prevClose: prevClose == null ? price : prevClose, time: Date.now(), source: source || '실시간' },
+      extra || {}
+    );
   }
 
   /* ───────────── 수수료·체결 ───────────── */
@@ -1041,7 +1013,7 @@ const KP = (() => {
     activeAccount, setAccount, hasPin, checkPin, setPin, clearPin,
     fmt, sma, rsi, series, seriesAll, rangeCount, RANGE_DAYS, guide, info, isIndex, isFx, stocks, digits, lastNonNull,
     MARKET, marketStatus, nextOpenAt, tradeable, kstParts,
-    quote, allQuotes, simTick, setLive, liveMap: live, drift, realizedVol,
+    quote, allQuotes, setLive, liveMap: live,
     position, positionView, totalEquity, equityOf, stats, statsOf, familySummary, feeOf,
     buy, sell, placeMarket, placeLimit, cancelOrder, evaluateOrdersAndStops, openOrders, setRisk, alert,
     addJournal, removeJournal, stopVsAverage,
