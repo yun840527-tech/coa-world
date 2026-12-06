@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var QUEUE_KEY = 'coa-royal-quiz-queue-v1';
+  var QUEUE_KEY = 'coa-royal-quiz-queue-v2';
 
   function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
