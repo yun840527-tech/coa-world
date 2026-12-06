@@ -10,7 +10,7 @@
  *  - tense    : [동사원형, 시제형]
  */
 window.CoaEnBank = {
-  version: 2,
+  version: 3,
 
   words: {
     1: [
@@ -33,7 +33,14 @@ window.CoaEnBank = {
       ["sweater", "스웨터"], ["socks", "양말"], ["snowman", "눈사람"], ["ice", "얼음"],
       ["sofa", "소파"], ["door", "문"], ["window", "창문"], ["lamp", "램프"],
       ["mirror", "거울"], ["spoon", "숟가락"], ["pillow", "베개"], ["blanket", "담요"],
-      ["sit", "앉다"], ["stand", "서다"]
+      ["sit", "앉다"], ["stand", "서다"],
+      /* 2026-12-07 2주차 테마: 음식·과일·맛, 신체 부위·건강 기초, 스포츠·놀이 */
+      ["grape", "포도"], ["watermelon", "수박"], ["strawberry", "딸기"], ["cheese", "치즈"],
+      ["soup", "수프"], ["noodles", "국수"], ["pizza", "피자"], ["candy", "사탕"],
+      ["juice", "주스"], ["cookie", "쿠키"],
+      ["eye", "눈"], ["nose", "코"], ["mouth", "입"], ["hand", "손"],
+      ["tooth", "이"], ["face", "얼굴"],
+      ["soccer", "축구"], ["doll", "인형"]
     ],
     2: [
       ["school", "학교"], ["teacher", "선생님"], ["student", "학생"], ["pencil", "연필"],
@@ -55,7 +62,14 @@ window.CoaEnBank = {
       ["blackboard", "칠판"], ["whiteboard", "화이트보드"], ["chalk", "분필"], ["lunchbox", "도시락"],
       ["textbook", "교과서"], ["calendar", "달력"], ["minute", "분(시간)"], ["season", "계절"],
       ["Monday", "월요일"], ["Tuesday", "화요일"], ["Wednesday", "수요일"], ["Thursday", "목요일"],
-      ["Friday", "금요일"], ["Saturday", "토요일"], ["Sunday", "일요일"]
+      ["Friday", "금요일"], ["Saturday", "토요일"], ["Sunday", "일요일"],
+      /* 2026-12-07 2주차 테마: 직업과 꿈, 감정과 성격, 취미·악기·운동 */
+      ["doctor", "의사"], ["nurse", "간호사"], ["pilot", "조종사"], ["singer", "가수"],
+      ["artist", "화가"], ["scientist", "과학자"], ["farmer", "농부"], ["police officer", "경찰관"],
+      ["bored", "지루한"], ["scared", "무서운"], ["shy", "부끄러워하는"], ["hungry", "배고픈"],
+      ["friendly", "다정한"],
+      ["guitar", "기타"], ["violin", "바이올린"], ["drum", "드럼"], ["piano", "피아노"],
+      ["camera", "카메라"]
     ],
     3: [
       ["borrow", "빌리다"], ["lend", "빌려주다"], ["arrive", "도착하다"], ["leave", "떠나다"],
@@ -76,7 +90,14 @@ window.CoaEnBank = {
       ["map", "지도"], ["corner", "모퉁이"], ["crosswalk", "횡단보도"], ["traffic light", "신호등"],
       ["direction", "방향"], ["entrance", "입구"], ["exit", "출구"], ["platform", "승강장"],
       ["souvenir", "기념품"], ["distance", "거리"], ["schedule", "일정"], ["neighbor", "이웃"],
-      ["guide", "안내자"], ["fare", "요금"]
+      ["guide", "안내자"], ["fare", "요금"],
+      /* 2026-12-07 2주차 테마: 쇼핑·숫자·돈, 병원·증상, 우주·지구과학 */
+      ["price", "가격"], ["discount", "할인"], ["receipt", "영수증"], ["wallet", "지갑"],
+      ["coin", "동전"], ["customer", "손님"],
+      ["hundred", "100(백)"], ["thousand", "1000(천)"], ["percent", "퍼센트"],
+      ["fever", "열(체온)"], ["cough", "기침"], ["headache", "두통"], ["medicine", "약"],
+      ["ambulance", "구급차"],
+      ["planet", "행성"], ["earth", "지구"], ["rocket", "로켓"], ["astronaut", "우주비행사"]
     ],
     4: [
       ["improve", "향상시키다"], ["avoid", "피하다"], ["refuse", "거절하다"], ["suggest", "제안하다"],
@@ -97,7 +118,11 @@ window.CoaEnBank = {
       ["put off", "미루다"], ["come up with", "떠올리다"], ["run out of", "다 써 버리다"], ["climate", "기후"],
       ["recycle", "재활용하다"], ["habitat", "서식지"], ["endangered", "멸종 위기의"], ["carbon", "탄소"],
       ["solar", "태양의"], ["drought", "가뭄"], ["species", "종(생물)"], ["sustainable", "지속 가능한"],
-      ["oxygen", "산소"], ["glacier", "빙하"]
+      ["oxygen", "산소"], ["glacier", "빙하"], ["smartphone", "스마트폰"], ["website", "웹사이트"], ["password", "비밀번호"], ["email", "이메일"],
+      ["upload", "업로드하다"], ["download", "다운로드하다"], ["notification", "알림"],
+      ["hashtag", "해시태그"], ["privacy", "개인정보 보호"], ["subscribe", "구독하다"],
+      ["trust", "신뢰"], ["greet", "인사하다"], ["introduce", "소개하다"], ["compliment", "칭찬하다"],
+      ["manner", "예절"], ["neighbor", "이웃"], ["relationship", "관계"], ["interrupt", "말을 자르다"]
     ]
   },
 
@@ -105,25 +130,29 @@ window.CoaEnBank = {
     1: [
       ["cat", "cats"], ["dog", "dogs"], ["apple", "apples"], ["book", "books"],
       ["car", "cars"], ["bird", "birds"], ["ball", "balls"], ["hat", "hats"],
-      ["tree", "trees"], ["star", "stars"], ["egg", "eggs"], ["flower", "flowers"]
+      ["tree", "trees"], ["star", "stars"], ["egg", "eggs"], ["flower", "flowers"],
+      ["grape", "grapes"], ["cookie", "cookies"]
     ],
     2: [
       ["box", "boxes"], ["bus", "buses"], ["baby", "babies"], ["city", "cities"],
       ["story", "stories"], ["friend", "friends"], ["class", "classes"], ["dish", "dishes"],
       ["watch", "watches"], ["child", "children"], ["man", "men"], ["woman", "women"],
-      ["mouse", "mice"], ["foot", "feet"]
+      ["mouse", "mice"], ["foot", "feet"],
+      ["guitar", "guitars"], ["violin", "violins"]
     ],
     3: [
       ["tooth", "teeth"], ["fish", "fish"], ["sheep", "sheep"], ["leaf", "leaves"],
       ["knife", "knives"], ["wolf", "wolves"], ["family", "families"], ["country", "countries"],
       ["party", "parties"], ["hero", "heroes"], ["potato", "potatoes"], ["person", "people"],
-      ["deer", "deer"], ["half", "halves"]
+      ["deer", "deer"], ["half", "halves"],
+      ["coin", "coins"], ["planet", "planets"]
     ],
     4: [
       ["analysis", "analyses"], ["crisis", "crises"], ["criterion", "criteria"], ["medium", "media"],
       ["bacterium", "bacteria"], ["datum", "data"], ["axis", "axes"], ["thesis", "theses"],
       ["photo", "photos"], ["piano", "pianos"], ["roof", "roofs"], ["belief", "beliefs"],
-      ["knife", "knives"], ["phenomenon", "phenomena"]
+      ["knife", "knives"], ["phenomenon", "phenomena"],
+      ["email", "emails"], ["hashtag", "hashtags"]
     ]
   },
 
@@ -131,23 +160,27 @@ window.CoaEnBank = {
     1: [
       ["big", "small"], ["hot", "cold"], ["happy", "sad"], ["up", "down"],
       ["in", "out"], ["day", "night"], ["boy", "girl"], ["open", "close"],
-      ["long", "short"], ["fast", "slow"]
+      ["long", "short"], ["fast", "slow"],
+      ["sweet", "sour"]
     ],
     2: [
       ["tall", "short"], ["old", "young"], ["new", "old"], ["clean", "dirty"],
       ["easy", "hard"], ["early", "late"], ["strong", "weak"], ["full", "empty"],
       ["wet", "dry"], ["loud", "quiet"], ["heavy", "light"], ["rich", "poor"],
-      ["wide", "narrow"], ["deep", "shallow"], ["thick", "thin"], ["sharp", "blunt"]
+      ["wide", "narrow"], ["deep", "shallow"], ["thick", "thin"], ["sharp", "blunt"],
+      ["excited", "bored"]
     ],
     3: [
       ["begin", "end"], ["buy", "sell"], ["win", "lose"], ["push", "pull"],
       ["remember", "forget"], ["borrow", "lend"], ["arrive", "leave"], ["safe", "dangerous"],
-      ["careful", "careless"], ["brave", "afraid"], ["polite", "rude"], ["healthy", "sick"]
+      ["careful", "careless"], ["brave", "afraid"], ["polite", "rude"], ["healthy", "sick"],
+      ["expensive", "cheap"]
     ],
     4: [
       ["increase", "decrease"], ["accept", "refuse"], ["include", "exclude"], ["ancient", "modern"],
       ["generous", "selfish"], ["confident", "shy"], ["possible", "impossible"], ["same", "different"],
-      ["public", "private"], ["success", "failure"], ["advantage", "disadvantage"], ["peace", "war"]
+      ["public", "private"], ["success", "failure"], ["advantage", "disadvantage"], ["peace", "war"],
+      ["online", "offline"]
     ]
   },
 
@@ -167,7 +200,11 @@ window.CoaEnBank = {
       { s: "It is ___ book.", a: "a", w: ["an", "the", "those"] },
       { s: "Put on your ___.", a: "coat", w: ["cup", "spoon", "door"] },
       { s: "My ___ is on the bed.", a: "blanket", w: ["door", "ice", "spoon"] },
-      { s: "The ___ is cold.", a: "ice", w: ["door", "lamp", "spoon"] }
+      { s: "The ___ is cold.", a: "ice", w: ["door", "lamp", "spoon"] },
+      { s: "Wash your ___ before you eat.", a: "hands", w: ["tooth", "soup", "pizza"] },
+      { s: "I play ___ with my friends.", a: "soccer", w: ["pizza", "juice", "tooth"] },
+      { s: "My ___ hurts. I ate too much candy.", a: "tooth", w: ["hand", "pizza", "doll"] },
+      { s: "This soup is ___ and delicious.", a: "hot", w: ["long", "big", "fast"] }
     ],
     2: [
       { s: "He ___ to school every day.", a: "goes", w: ["go", "going", "went"] },
@@ -186,7 +223,11 @@ window.CoaEnBank = {
       { s: "They ___ happy last night.", a: "were", w: ["was", "are", "is"] },
       { s: "We have a test ___ Friday.", a: "on", w: ["in", "at", "to"] },
       { s: "___ is the first day of the week.", a: "Sunday", w: ["Monday", "Friday", "Tuesday"] },
-      { s: "The teacher writes on the ___.", a: "blackboard", w: ["lunchbox", "ruler", "glue"] }
+      { s: "The teacher writes on the ___.", a: "blackboard", w: ["lunchbox", "ruler", "glue"] },
+      { s: "She ___ to be a doctor.", a: "wants", w: ["want", "wanting", "wanted"] },
+      { s: "I want to ___ a pilot.", a: "be", w: ["am", "is", "are"] },
+      { s: "He can play the ___ very well.", a: "guitar", w: ["doctor", "farmer", "bored"] },
+      { s: "My sister is ___ of big dogs.", a: "scared", w: ["bored", "hungry", "shy"] }
     ],
     3: [
       { s: "She ___ a book every night.", a: "reads", w: ["read", "reading", "readed"] },
@@ -203,7 +244,11 @@ window.CoaEnBank = {
       { s: "He is interested ___ science.", a: "in", w: ["on", "at", "for"] },
       { s: "I want ___ a doctor.", a: "to be", w: ["be", "being", "been"] },
       { s: "She has been ___ English for three years.", a: "studying", w: ["study", "studied", "studies"] },
-      { s: "The cake ___ by my mom.", a: "was made", w: ["made", "makes", "is make"] }
+      { s: "The cake ___ by my mom.", a: "was made", w: ["made", "makes", "is make"] },
+      { s: "How ___ is this shirt?", a: "much", w: ["many", "long", "old"] },
+      { s: "I have a bad ___.", a: "headache", w: ["receipt", "wallet", "planet"] },
+      { s: "You should take this ___ twice a day.", a: "medicine", w: ["coin", "discount", "rocket"] },
+      { s: "The ___ took him to the hospital.", a: "ambulance", w: ["customer", "astronaut", "percent"] }
     ],
     4: [
       { s: "Neither of the answers ___ correct.", a: "is", w: ["are", "were", "be"] },
@@ -223,7 +268,13 @@ window.CoaEnBank = {
       { s: "Not only ___ she sing, but she also dances.", a: "can", w: ["she can", "does", "is"] },
       { s: "Please ___ the lights before you leave.", a: "turn off", w: ["turn on", "turn up", "turn down"] },
       { s: "The team ___ a new idea.", a: "came up with", w: ["came up", "came across", "came over"] },
-      { s: "We should ___ plastic bottles.", a: "recycle", w: ["recycles", "recycled", "recycling"] }
+      { s: "We should ___ plastic bottles.", a: "recycle", w: ["recycles", "recycled", "recycling"] },
+      /* 2026-12-07 2주차: 비교·최상급·현재완료 문맥 빈칸 */
+      { s: "This is the ___ phone I have ever used.", a: "best", w: ["better", "good", "well"] },
+      { s: "She has ___ finished her homework.", a: "already", w: ["yet", "ago", "since"] },
+      { s: "My laptop is ___ than yours.", a: "faster", w: ["fast", "fastest", "more fast"] },
+      { s: "Have you ever ___ to Jeju Island?", a: "been", w: ["go", "went", "going"] },
+      { s: "He has lived here ___ 2019.", a: "since", w: ["for", "in", "at"] }
     ]
   },
 
@@ -238,7 +289,9 @@ window.CoaEnBank = {
       { s: "I wake up ___ seven.", a: "at", w: ["in", "on", "to"] },
       { s: "My birthday is ___ May.", a: "in", w: ["on", "at", "to"] },
       { s: "The cup is ___ the table.", a: "on", w: ["in", "under", "to"] },
-      { s: "The cat is ___ the sofa.", a: "under", w: ["on", "in", "at"] }
+      { s: "The cat is ___ the sofa.", a: "under", w: ["on", "in", "at"] },
+      { s: "My hat is ___ my head.", a: "on", w: ["in", "under", "at"] },
+      { s: "The kite is ___ the sky.", a: "in", w: ["on", "under", "at"] }
     ],
     2: [
       { s: "I get up ___ seven o'clock.", a: "at", w: ["in", "on", "to"] },
@@ -252,7 +305,9 @@ window.CoaEnBank = {
       { s: "The shop is next ___ the bank.", a: "to", w: ["at", "in", "on"] },
       { s: "I am afraid ___ spiders.", a: "of", w: ["from", "to", "with"] },
       { s: "The teacher is ___ the classroom.", a: "in", w: ["on", "at", "to"] },
-      { s: "Our class starts ___ nine o'clock.", a: "at", w: ["in", "on", "by"] }
+      { s: "Our class starts ___ nine o'clock.", a: "at", w: ["in", "on", "by"] },
+      { s: "He is good ___ drawing pictures.", a: "at", w: ["in", "on", "for"] },
+      { s: "The concert starts ___ seven o'clock.", a: "at", w: ["in", "on", "by"] }
     ],
     3: [
       { s: "He is interested ___ history.", a: "in", w: ["on", "at", "for"] },
@@ -267,7 +322,9 @@ window.CoaEnBank = {
       { s: "Don't worry ___ the test.", a: "about", w: ["of", "for", "on"] },
       { s: "The bank is ___ the corner.", a: "on", w: ["in", "at", "to"] },
       { s: "Go ___ this street and turn left.", a: "along", w: ["on", "in", "at"] },
-      { s: "The bus stops ___ the station.", a: "at", w: ["on", "in", "to"] }
+      { s: "The bus stops ___ the station.", a: "at", w: ["on", "in", "to"] },
+      { s: "I paid 5,000 won ___ this book.", a: "for", w: ["at", "on", "to"] },
+      { s: "The price ___ this bag is high.", a: "of", w: ["for", "in", "at"] }
     ],
     4: [
       { s: "The decision depends ___ the weather.", a: "on", w: ["in", "at", "for"] },
@@ -281,7 +338,9 @@ window.CoaEnBank = {
       { s: "He is capable ___ solving the problem.", a: "of", w: ["to", "in", "for"] },
       { s: "In addition ___ the price, the service was bad.", a: "to", w: ["of", "for", "at"] },
       { s: "We must protect the earth ___ pollution.", a: "from", w: ["of", "for", "with"] },
-      { s: "Many species are ___ danger of dying out.", a: "in", w: ["on", "at", "for"] }
+      { s: "Many species are ___ danger of dying out.", a: "in", w: ["on", "at", "for"] },
+      { s: "I found the answer ___ the internet.", a: "on", w: ["in", "at", "to"] },
+      { s: "Please turn ___ your phone during the class.", a: "off", w: ["on", "up", "down"] }
     ]
   },
 
@@ -298,7 +357,10 @@ window.CoaEnBank = {
       ["나는 여섯 살이야.", "I am six years old."],
       ["정말 고마워.", "Thank you so much."],
       ["장갑을 껴.", "Put on your gloves."],
-      ["소파에 앉아.", "Sit on the sofa."]
+      ["소파에 앉아.", "Sit on the sofa."],
+      ["나는 수박을 좋아해.", "I like watermelon."],
+      ["손을 씻어.", "Wash your hands."],
+      ["우리 같이 축구하자.", "Let's play soccer!"]
     ],
     2: [
       ["나는 아침 일곱 시에 일어나.", "I get up at seven in the morning."],
@@ -314,7 +376,10 @@ window.CoaEnBank = {
       ["그는 피아노를 잘 쳐.", "He plays the piano well."],
       ["우리는 가족과 저녁을 먹어.", "We have dinner with our family."],
       ["가위를 빌려줄래?", "Can I borrow your scissors?"],
-      ["다음 주 화요일에 시험이 있어.", "We have a test next Tuesday."]
+      ["다음 주 화요일에 시험이 있어.", "We have a test next Tuesday."],
+      ["나는 의사가 되고 싶어.", "I want to be a doctor."],
+      ["그녀는 기타를 잘 쳐.", "She plays the guitar well."],
+      ["나는 그림 그리기를 좋아해.", "I like drawing pictures."]
     ],
     3: [
       ["나는 숙제를 끝냈어.", "I finished my homework."],
@@ -331,7 +396,10 @@ window.CoaEnBank = {
       ["우리는 같은 반이야.", "We are in the same class."],
       ["실례합니다, 기차역이 어디예요?", "Excuse me, where is the train station?"],
       ["지하철로 가는 게 더 빨라요.", "Taking the subway is faster."],
-      ["이 버스가 박물관에 가나요?", "Does this bus go to the museum?"]
+      ["이 버스가 박물관에 가나요?", "Does this bus go to the museum?"],
+      ["이 가방은 얼마예요?", "How much is this bag?"],
+      ["그는 열이 나요.", "He has a fever."],
+      ["지구는 해 주위를 돌아.", "The earth goes around the sun."]
     ],
     4: [
       ["나는 그가 정직하다고 생각해.", "I think he is honest."],
@@ -348,7 +416,11 @@ window.CoaEnBank = {
       ["그 영화는 나에게 깊은 인상을 줬어.", "The movie left a deep impression on me."],
       ["환경을 보호하려면 플라스틱 사용을 줄여야 해.", "We should reduce plastic use to protect the environment."],
       ["그는 힘든 상황에서도 포기하지 않았어.", "He did not give up even in a difficult situation."],
-      ["기후 변화는 전 세계적인 문제야.", "Climate change is a global problem."]
+      ["기후 변화는 전 세계적인 문제야.", "Climate change is a global problem."],
+      /* 2026-12-07 2주차: 디지털·관계·예절 문장 */
+      ["나는 그 웹사이트에 가입했어.", "I signed up for the website."],
+      ["온라인에서는 조심해야 해.", "You should be careful online."],
+      ["그는 나에게 자신을 소개했어.", "He introduced himself to me."]
     ]
   },
 
@@ -357,19 +429,22 @@ window.CoaEnBank = {
     2: [
       ["go", "went"], ["eat", "ate"], ["drink", "drank"], ["run", "ran"],
       ["see", "saw"], ["come", "came"], ["make", "made"], ["take", "took"],
-      ["give", "gave"], ["write", "wrote"]
+      ["give", "gave"], ["write", "wrote"],
+      ["sing", "sang"], ["swim", "swam"]
     ],
     3: [
       ["begin", "began"], ["buy", "bought"], ["catch", "caught"], ["teach", "taught"],
       ["think", "thought"], ["find", "found"], ["break", "broke"], ["choose", "chose"],
       ["drive", "drove"], ["speak", "spoke"], ["leave", "left"], ["meet", "met"],
-      ["tell", "told"], ["wear", "wore"]
+      ["tell", "told"], ["wear", "wore"],
+      ["pay", "paid"], ["spend", "spent"]
     ],
     4: [
       ["write", "written"], ["speak", "spoken"], ["take", "taken"], ["break", "broken"],
       ["choose", "chosen"], ["steal", "stolen"], ["forget", "forgotten"], ["begin", "begun"],
       ["drink", "drunk"], ["swim", "swum"], ["throw", "thrown"], ["give", "given"],
-      ["grow", "grown"], ["hide", "hidden"], ["ride", "ridden"]
+      ["grow", "grown"], ["hide", "hidden"], ["ride", "ridden"],
+      ["send", "sent"], ["teach", "taught"]
     ]
   }
 };
