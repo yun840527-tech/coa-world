@@ -60,7 +60,10 @@
       ['awake', '깨어 있는', 'sleepy', '졸린'],
       ['dark', '어두운', 'bright', '밝은'],
       ['thick', '두꺼운', 'thin', '얇은'],
-      ['soft', '부드러운', 'rough', '거친']
+      ['soft', '부드러운', 'rough', '거친'],
+      /* 2026-12-07 2주차: 맛·건강 표현 반대말 */
+      ['yummy', '맛있는', 'yucky', '맛없는'],
+      ['sick', '아픈', 'healthy', '건강한']
     ],
     /* 1 : 8~9세 */
     [
@@ -81,7 +84,9 @@
       ['sharp', '날카로운', 'blunt', '무딘'],
       ['wide', '넓은', 'narrow', '좁은'],
       ['sweet', '단', 'sour', '신'],
-      ['kind', '친절한', 'mean', '못된']
+      ['kind', '친절한', 'mean', '못된'],
+      /* 2026-12-07 2주차: 감정·성격 반대말 */
+      ['excited', '신이 난', 'bored', '지루한']
     ],
     /* 2 : 10~11세 */
     [
@@ -148,7 +153,10 @@
       ['Put on your coat.', '코트를 입어요', '🧥'],
       ['It is cold today.', '오늘은 추워요', '🥶'],
       ['Close the door, please.', '문을 닫아 주세요', '🚪'],
-      ['Sit down, please.', '앉아 주세요', '🪑']
+      ['Sit down, please.', '앉아 주세요', '🪑'],
+      /* 2026-12-07 2주차: 음식·건강·놀이 회화 */
+      ['Wash your hands.', '손을 씻어요', '🧼'],
+      ['It smells good.', '냄새가 좋아요', '👃']
     ],
     /* 1 */
     [
@@ -170,7 +178,12 @@
       ['May I borrow your ruler?', '자 좀 빌려도 될까요?', '📏'],
       ['What day is it today?', '오늘 무슨 요일이에요?', '📅'],
       ['Raise your hand.', '손을 들어요', '🙋'],
-      ['Line up, please.', '줄을 서 주세요', '🧍']
+      ['Line up, please.', '줄을 서 주세요', '🧍'],
+      /* 2026-12-07 2주차: 직업·감정·취미 회화 */
+      ['What do you want to be?', '장래 희망이 뭐예요?', '🌟'],
+      ['I want to be a scientist.', '나는 과학자가 되고 싶어요', '🔬'],
+      ['Don\'t be sad.', '슬퍼하지 마요', '🤗'],
+      ['I\'m good at drawing.', '나는 그림을 잘 그려요', '🎨']
     ],
     /* 2 */
     [
@@ -192,7 +205,13 @@
       ['Could you help me, please?', '저 좀 도와주시겠어요?', '🙏'],
       ['How do I get to the station?', '역에 어떻게 가요?', '🧭'],
       ['Would you like some tea?', '차 드실래요?', '🍵'],
-      ['Turn left at the corner.', '모퉁이에서 왼쪽으로 도세요', '⬅️']
+      ['Turn left at the corner.', '모퉁이에서 왼쪽으로 도세요', '⬅️'],
+      /* 2026-12-07 2주차: 쇼핑·병원 회화 */
+      ['How much is it?', '이거 얼마예요?', '💰'],
+      ['It\'s too expensive.', '너무 비싸요', '💸'],
+      ['I have a headache.', '머리가 아파요', '🤕'],
+      ['You should see a doctor.', '병원에 가 보세요', '🩺'],
+      ['Can I try this on?', '이거 입어 봐도 될까요?', '👕']
     ],
     /* 3 */
     [
@@ -214,7 +233,12 @@
       ['I couldn\'t agree more.', '전적으로 동의해요', '🙌'],
       ['Let me get back to you.', '나중에 다시 알려 드릴게요', '📩'],
       ['That\'s a fair point.', '타당한 지적이에요', '⚖️'],
-      ['It\'s worth a try.', '해 볼 만한 가치가 있어', '👍']
+      ['It\'s worth a try.', '해 볼 만한 가치가 있어', '👍'],
+      /* 2026-12-07 2주차: 관계·예절 상황별 표현 */
+      ['Would you mind if I opened the window?', '창문을 열어도 될까요?', '🪟'],
+      ['I\'m sorry for being late.', '늦어서 죄송해요', '🙇'],
+      ['Thank you for your help.', '도와주셔서 감사합니다', '🙏'],
+      ['That\'s very kind of you.', '정말 친절하시네요', '🫶']
     ]
   ];
 
@@ -246,7 +270,16 @@
       ['throw', '던지다', 'thrown', ['throwed', 'throws', 'throwing'], '과거분사형은?'],
       ['grow', '자라다', 'grown', ['growed', 'grows', 'growing'], '과거분사형은?'],
       ['hide', '숨다', 'hidden', ['hided', 'hides', 'hiding'], '과거분사형은?'],
-      ['ride', '타다', 'ridden', ['rided', 'rides', 'riding'], '과거분사형은?']
+      ['ride', '타다', 'ridden', ['rided', 'rides', 'riding'], '과거분사형은?'],
+      /* 2026-12-07 2주차: 비교급·최상급·현재완료 */
+      ['good', '좋은', 'better', ['gooder', 'best', 'well'], '비교급은?'],
+      ['bad', '나쁜', 'worst', ['worse', 'baddest', 'most bad'], '최상급은?'],
+      ['easy', '쉬운', 'easier', ['easyer', 'easiest', 'more easy'], '비교급은?'],
+      ['happy', '행복한', 'happiest', ['happier', 'happyer', 'most happy'], '최상급은?'],
+      ['large', '큰', 'largest', ['larger', 'largestest', 'most large'], '최상급은?'],
+      ['speak', '말하다', 'spoken', ['spoke', 'speaked', 'speaking'], '과거분사형은?'],
+      ['begin', '시작하다', 'begun', ['began', 'beginned', 'beginning'], '과거분사형은?'],
+      ['forget', '잊다', 'forgotten', ['forgot', 'forgetted', 'forgetting'], '과거분사형은?']
     ]
   ];
 
