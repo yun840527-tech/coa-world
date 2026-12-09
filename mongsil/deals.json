@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2026-12-09T16:24:00+09:00",
+  "updatedAt": "2026-12-09T17:50:00+09:00",
   "deals": [
+    {
+      "id": "deal-20261209-kitchenart-pan",
+      "title": "키친아트 오페라 계란말이팬 주황, 1개, 24cm",
+      "category": "생활·주방",
+      "discount": "81%",
+      "price": "7,220원",
+      "originPrice": "38,200원",
+      "rocket": true,
+      "note": "정가 38,200원 · 일반할인가 81%↓ · 로켓배송 내일(12/10) 도착 · 상품평 25.2만 · 알루미늄 재질(인덕션 사용 불가) · 골드박스 특가(12/10 오전 종료 예상)",
+      "link": "https://link.coupang.com/a/jk1kkedfuS",
+      "updatedAt": "2026-12-09T17:50:00+09:00"
+    },
+    {
+      "id": "deal-20261209-bouquet-garni",
+      "title": "부케가르니 젠틀 홈 드라이클리닝 전용세제 본품, 1L, 1개",
+      "category": "생활·주방",
+      "discount": "80%",
+      "price": "3,900원",
+      "originPrice": "20,000원",
+      "rocket": true,
+      "note": "정가 20,000원 · 일반할인가 80%↓ · 100ml당 390원 · 로켓배송 내일(12/10) 도착 · 상품평 4,314 · 골드박스 특가",
+      "link": "https://link.coupang.com/a/jk1lo6JzBk",
+      "updatedAt": "2026-12-09T17:50:00+09:00"
+    },
+    {
+      "id": "deal-20261209-persil",
+      "title": "퍼실 딥클린 초미세세탁 라벤더젤 맥스 드럼용 액체세제 본품, 2.5L, 1개",
+      "category": "생활·주방",
+      "discount": "65%",
+      "price": "11,000원",
+      "originPrice": "31,900원",
+      "rocket": true,
+      "note": "정가 31,900원 · 일반할인가 65%↓ · 100ml당 440원 · 드럼용 본품 2.5L · 로켓배송 내일(12/10) 도착 · 상품평 1.2만",
+      "link": "https://link.coupang.com/a/jk1mePleKa",
+      "updatedAt": "2026-12-09T17:50:00+09:00"
+    },
+    {
+      "id": "deal-20261209-pigeon-fabric",
+      "title": "피죤 강력탈취 섬유유연제 핑크로즈 본품, 3.1L, 4개 (총 12.4L)",
+      "category": "생활·주방",
+      "discount": "57%",
+      "price": "11,900원",
+      "originPrice": "28,200원",
+      "rocket": true,
+      "note": "정가 28,200원 · 일반할인가 57%↓ · 100ml당 96원 · 3.1L 4개(총 12.4L) · 로켓배송 내일(12/10) 도착 · 상품평 33만",
+      "link": "https://link.coupang.com/a/jk1m6nVDCS",
+      "updatedAt": "2026-12-09T17:50:00+09:00"
+    },
+    {
+      "id": "deal-20261209-kellogg-almond",
+      "title": "켈로그 아몬드 푸레이크 시리얼, 600g, 1개",
+      "category": "식품",
+      "discount": "46%",
+      "price": "4,990원",
+      "originPrice": "9,180원",
+      "rocket": true,
+      "note": "정가 9,180원 · 웰컴백 쿠폰할인 4,990원(46%↓·4일 남음) · 600g 1개 · 로켓배송 내일(12/10) 도착 · 상품평 10.6만",
+      "link": "https://link.coupang.com/a/jk1nYBn3n2",
+      "updatedAt": "2026-12-09T17:50:00+09:00"
+    },
     {
       "id": "deal-1209-5",
       "title": "필립스 슬림 보조배터리 고속충전 10000mAh 멀티단자, 블랙, DLP1812PB",
