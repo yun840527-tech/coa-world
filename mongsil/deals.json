@@ -1,0 +1,29 @@
+{
+  "updatedAt": "2026-12-09T15:44:00+09:00",
+  "deals": [
+    {
+      "id": "deal-1209-1230",
+      "title": "필립스 2200 전자동 에스프레소 커피머신 세트 EP2224/49 (캐시미어 그레이)",
+      "category": "가전·IT",
+      "discount": "50%",
+      "price": "291,460원",
+      "originPrice": "589,000원",
+      "rocket": true,
+      "note": "정가 589,000원 · 무료배송·무료반품 · 12/10 도착 · 전자동 새상품 중 최저가",
+      "link": "https://link.coupang.com/a/jkR7TewjFQ",
+      "updatedAt": "2026-12-09T15:40:00+09:00"
+    },
+    {
+      "id": "deal-1208-11",
+      "title": "닥터지 더모이스처 배리어디 인텐스 크림 100ml × 2개",
+      "category": "뷰티",
+      "discount": "69%",
+      "price": "23,440원",
+      "originPrice": "76,000원",
+      "rocket": true,
+      "note": "정가 76,000원 · 와우회원가 · 10ml당 1,172원 · 로켓배송",
+      "link": "https://link.coupang.com/a/jkR9Gq0wZU",
+      "updatedAt": "2026-12-08T11:00:00+09:00"
+    }
+  ]
+}
