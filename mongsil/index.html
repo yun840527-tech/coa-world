@@ -77,6 +77,21 @@
   .sec-title .dot{width:7px;height:7px;border-radius:50%;background:var(--coral);flex:none;box-shadow:0 0 0 4px var(--coral-soft)}
   .sec-sub{margin:7px 0 0;font-size:12.5px;color:var(--muted)}
 
+  /* ── 쿠팡 파트너스 고지 (상단) ── */
+  .partner-note{
+    display:flex;align-items:flex-start;gap:7px;
+    margin:11px 2px 0;padding:9px 11px;border-radius:12px;
+    background:var(--coral-soft);border:1px solid #ffd9cd;
+    font-size:11.2px;line-height:1.52;font-weight:500;letter-spacing:-.01em;
+    color:#8a5a49;text-align:left;
+  }
+  .partner-note .pn-mark{
+    flex:none;width:15px;height:15px;border-radius:50%;margin-top:1px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:#fff;color:var(--coral-deep);
+    font-size:10px;font-weight:800;font-style:normal;line-height:1;
+  }
+
   /* ── 필터 칩 ── */
   .chips{
     position:sticky;top:0;z-index:20;
@@ -190,6 +205,7 @@
       <div class="sec-head">
         <h2 class="sec-title" id="deals-title"><span class="dot"></span>실시간 50%↑ 역대급 특가</h2>
         <p class="sec-sub" id="updated">쿠팡에서 지금 제일 싸게 내려온 것만 골랐어요.</p>
+        <p class="partner-note" id="partner-note"><span class="pn-mark" aria-hidden="true">i</span>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
       </div>
 
       <nav class="chips" id="chips" aria-label="카테고리 필터"></nav>
