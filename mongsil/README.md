@@ -4,8 +4,12 @@
 라이브: https://yun840527-tech.github.io/coa-world/mongsil/
 
 ## 구조
-- `index.html` — 페이지 본체(디자인·필터·복사 버튼). 데이터는 아래 JSON을 fetch.
+- `index.html` — 페이지 본체(디자인·필터·복사 버튼·PDF 섹션). 데이터는 아래 JSON을 fetch.
 - `deals.json` — 특가 목록. **여기만 고치면 사이트에 바로 반영**됩니다(캐시 방지 쿼리 사용).
+- `pdfs/` — 피클 세팅 프롬프트 PDF 3종(A4 2장, 텍스트 복사 가능).
+  - `01-ssalmeok-dashboard.pdf` · `02-contest-board.pdf` · `03-experience-group.pdf`
+  - 상단 "피클 세팅 프롬프트 무료 배포 (PDF 3종)" 섹션에서 다운로드/미리보기로 연결됩니다.
+  - 원본 생성기는 워크스페이스 `work/mongsil-pdf/`(HTML+CSS+Playwright 인쇄). 고칠 때는 그쪽에서 다시 뽑아 이 폴더에 덮어씁니다.
 
 ## deals.json 항목
 ```json
