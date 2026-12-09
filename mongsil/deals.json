@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2026-12-09T15:44:00+09:00",
+  "updatedAt": "2026-12-09T16:24:00+09:00",
   "deals": [
+    {
+      "id": "deal-1209-5",
+      "title": "필립스 슬림 보조배터리 고속충전 10000mAh 멀티단자, 블랙, DLP1812PB",
+      "category": "가전·IT",
+      "discount": "63%",
+      "price": "15,900원",
+      "originPrice": "43,900원",
+      "rocket": true,
+      "note": "정가 43,900원 · PD 고속충전 10000mAh 멀티단자 슬림형 · 로켓배송 내일(12/10) 도착",
+      "link": "https://link.coupang.com/a/jkVsuhYYhN",
+      "updatedAt": "2026-12-09T16:24:00+09:00"
+    },
+    {
+      "id": "deal-1209-4",
+      "title": "아몬드브리즈 뉴트리플러스 프로틴, 190ml, 24개",
+      "category": "식품",
+      "discount": "68%",
+      "price": "11,480원",
+      "originPrice": "36,000원",
+      "rocket": true,
+      "note": "정가 36,000원 · 190ml 24팩, 팩당 약 478원 · 로켓배송 내일(12/10) 도착 · 상품평 10.7만",
+      "link": "https://link.coupang.com/a/jkVqo2FrBk",
+      "updatedAt": "2026-12-09T16:24:00+09:00"
+    },
+    {
+      "id": "deal-1209-3",
+      "title": "코카콜라 오리지널, 300ml, 24개",
+      "category": "식품",
+      "discount": "47%",
+      "price": "13,650원",
+      "originPrice": "25,900원",
+      "rocket": true,
+      "note": "정가 25,900원 · 300ml 24캔, 캔당 약 570원 · 로켓배송 내일(12/10) 도착 · 한정수량(84% 판매됨)",
+      "link": "https://link.coupang.com/a/jkVlq9P6jI",
+      "updatedAt": "2026-12-09T16:24:00+09:00"
+    },
+    {
+      "id": "deal-1209-2",
+      "title": "코멧 순백 3겹 라벤더 바닐라 롤화장지, 30m, 30개입, 1개",
+      "category": "생활·주방",
+      "discount": "69%",
+      "price": "5,990원",
+      "originPrice": "19,900원",
+      "rocket": true,
+      "note": "정가 19,900원 · 30롤, 1롤당 약 200원 · 로켓배송 내일(12/10) 도착 · 상품평 96.8만",
+      "link": "https://link.coupang.com/a/jkVjHuhpzo",
+      "updatedAt": "2026-12-09T16:24:00+09:00"
+    },
+    {
+      "id": "deal-1209-1",
+      "title": "베베숲 오리진 유아물티슈 캡형, 50g, 100매, 10개",
+      "category": "생활·주방",
+      "discount": "58%",
+      "price": "7,400원",
+      "originPrice": "17,900원",
+      "rocket": true,
+      "note": "정가 17,900원 · 100매 10팩(총 1,000매), 1매당 7원 · 로켓배송 내일(12/10) 도착 · 상품평 10.8만",
+      "link": "https://link.coupang.com/a/jkVflqWk5Q",
+      "updatedAt": "2026-12-09T16:24:00+09:00"
+    },
     {
       "id": "deal-1209-1230",
       "title": "필립스 2200 전자동 에스프레소 커피머신 세트 EP2224/49 (캐시미어 그레이)",
