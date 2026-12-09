@@ -7,7 +7,7 @@
 <meta name="description" content="12월 31일 전에 챙길 연말 건강검진·스케일링, 연말정산 세액공제, 실손·자동차보험 갱신 체크리스트를 무료 PDF로 받아 가세요. 오늘 50% 이상 생필품 특가도 같이 모았어요.">
 <meta name="theme-color" content="#fbf5ee">
 <meta property="og:title" content="몽실 · 연말 생활비 &amp; 보험 알짜 모음">
-<meta property="og:description" content="12월 31일에 사라지는 것들, PDF 3종으로 정리했어요. 오늘 50%↑ 생필품 특가도 함께.">
+<meta property="og:description" content="12월 31일에 사라지는 것들, PDF 3종으로 정리했어요. 오늘 제일 싼 생필품 특가도 함께.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <style>
@@ -234,7 +234,7 @@
   <header class="hero">
     <div class="cloud" aria-hidden="true">☁️</div>
     <p class="eyebrow">Mongsil's year-end picks</p>
-    <h1>12월 31일 전에 챙길 것들,<br><span class="accent">오늘 50%↑ 생필품 특가</span></h1>
+    <h1>12월 31일 전에 챙길 것들,<br><span class="accent">오늘 제일 싼 생필품 특가</span></h1>
     <p class="intro">연말에 놓치면 그냥 사라지는 것들만 모았어요.<br>무료 자료 3종 받아 가고, 특가도 같이 챙겨요.</p>
     <a class="threads" href="https://www.threads.com/@mongsil.good" target="_blank" rel="noopener">
       @mongsil.good <span class="at">스레드에서 보기</span> <span aria-hidden="true">→</span>
@@ -304,7 +304,7 @@
 
     <section aria-labelledby="deals-title">
       <div class="sec-head">
-        <h2 class="sec-title" id="deals-title"><span class="dot"></span>오늘 50%↑ 생필품 특가</h2>
+        <h2 class="sec-title" id="deals-title"><span class="dot"></span><span id="deals-head">오늘 생필품 특가</span></h2>
         <p class="sec-sub" id="updated">쿠팡에서 지금 제일 싸게 내려온 것만 골랐어요.</p>
         <p class="partner-note" id="partner-note"><span class="pn-mark" aria-hidden="true">i</span>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
       </div>
@@ -376,6 +376,7 @@
   var $count = document.getElementById("count");
   var $stamp = document.getElementById("stamp");
   var $updated = document.getElementById("updated");
+  var $dealsHead = document.getElementById("deals-head");
   var $toast = document.getElementById("toast");
   var toastTimer = null;
 
@@ -524,6 +525,11 @@
   function apply(payload, stale) {
     state.deals = payload && Array.isArray(payload.deals) ? payload.deals : [];
     $stamp.textContent = payload && payload.updatedAt ? formatStamp(payload.updatedAt) : "";
+    var maxPct = state.deals.reduce(function (max, deal) {
+      var n = parseInt(String(deal.discount || "").replace(/[^0-9]/g, ""), 10);
+      return isNaN(n) ? max : Math.max(max, n);
+    }, 0);
+    $dealsHead.textContent = maxPct ? "오늘 최대 " + maxPct + "% 생필품 특가" : "오늘 생필품 특가";
     $updated.textContent = stale
       ? "최신 목록을 못 불러와서 마지막으로 담아둔 특가를 보여드려요."
       : "쿠팡에서 지금 제일 싸게 내려온 것만 골랐어요.";
