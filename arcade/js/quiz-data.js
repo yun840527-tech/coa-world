@@ -238,7 +238,14 @@
       ['Would you mind if I opened the window?', '창문을 열어도 될까요?', '🪟'],
       ['I\'m sorry for being late.', '늦어서 죄송해요', '🙇'],
       ['Thank you for your help.', '도와주셔서 감사합니다', '🙏'],
-      ['That\'s very kind of you.', '정말 친절하시네요', '🫶']
+      ['That\'s very kind of you.', '정말 친절하시네요', '🫶'],
+      /* 2026-12-14 3주차 테마: 식당 주문·생활 회화 표현 */
+      ['Break the ice.', '어색한 분위기를 풀다', '🧊'],
+      ['It\'s a piece of cake.', '식은 죽 먹기예요', '🍰'],
+      ['I\'m feeling under the weather.', '몸이 좀 안 좋아요', '🤒'],
+      ['Let\'s hit the books.', '공부하러 가자', '📚'],
+      ['It costs an arm and a leg.', '값이 어마어마해요', '💸'],
+      ['We are on the same page.', '우리 생각이 같아요', '📄']
     ]
   ];
 
@@ -286,7 +293,7 @@
   /* ============================================================
      중복 방지 큐 (localStorage)
      ============================================================ */
-  var QUEUE_KEY = 'coa-arcade-quiz-queue-v1';
+  var QUEUE_KEY = 'coa-arcade-quiz-queue-v2';
   var qmem = null;
 
   function qstore() {
