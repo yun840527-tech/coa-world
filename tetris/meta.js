@@ -638,8 +638,8 @@
     let d = store.decks[key];
     if (!d || d.sig !== sig || !Array.isArray(d.queue)) d = { sig, queue: [], last: null, cycle: 0 };
     if (!d.queue.length) {
-      const ids = pool.map((p) => p.id);
-      shuffle(ids);
+      // 섞은 결과를 반드시 큐에 넣는다(예전에는 반환값을 버려 은행 순서 그대로 출제됐다)
+      const ids = shuffle(pool.map((p) => p.id));
       // 바퀴 경계에서 직전 문제가 곧바로 다시 나오지 않게
       if (d.last && ids.length > 1 && ids[0] === d.last) {
         const t = ids[0]; ids[0] = ids[1]; ids[1] = t;
