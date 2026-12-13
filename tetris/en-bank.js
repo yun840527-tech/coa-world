@@ -1,5 +1,5 @@
 /* 🐶 코아 블럭 — 영어 문제 은행
- * 나이 4단계(5~7 / 8~9 / 10~11 / 12~13세)별 150~180문제.
+ * 나이 4단계(5~7 / 8~9 / 10~11 / 12~13세)별 280~320문제.
  * meta.js의 영어 출제기가 이 데이터로 문제를 만들고, localStorage 큐로 중복을 막는다.
  *  - words    : [영어, 한국어]
  *  - plural   : [단수, 복수]
@@ -10,7 +10,7 @@
  *  - tense    : [동사원형, 시제형]
  */
 window.CoaEnBank = {
-  version: 3,
+  version: 4,
 
   words: {
     1: [
@@ -40,7 +40,28 @@ window.CoaEnBank = {
       ["juice", "주스"], ["cookie", "쿠키"],
       ["eye", "눈"], ["nose", "코"], ["mouth", "입"], ["hand", "손"],
       ["tooth", "이"], ["face", "얼굴"],
-      ["soccer", "축구"], ["doll", "인형"]
+      ["soccer", "축구"], ["doll", "인형"],
+      /* 2026-12-14 3주차 테마: 가족·집안일, 동물 서식지·곤충, 쉬운 요리·주방 */
+      ["aunt", "이모·고모"],
+      ["napkin", "냅킨"],
+      ["hive", "벌집"],
+      ["uncle", "삼촌"],
+      ["kettle", "주전자"],
+      ["web", "거미줄"],
+      ["cousin", "사촌"],
+      ["tray", "쟁반"],
+      ["nest", "둥지"],
+      ["twin", "쌍둥이"],
+      ["sink", "싱크대"],
+      ["den", "굴"],
+      ["grandma", "할머니"],
+      ["pot", "냄비"],
+      ["pond", "연못"],
+      ["grandpa", "할아버지"],
+      ["plate", "접시"],
+      ["farm", "농장"],
+      ["broom", "빗자루"],
+      ["knife", "칼"]
     ],
     2: [
       ["school", "학교"], ["teacher", "선생님"], ["student", "학생"], ["pencil", "연필"],
@@ -69,7 +90,28 @@ window.CoaEnBank = {
       ["bored", "지루한"], ["scared", "무서운"], ["shy", "부끄러워하는"], ["hungry", "배고픈"],
       ["friendly", "다정한"],
       ["guitar", "기타"], ["violin", "바이올린"], ["drum", "드럼"], ["piano", "피아노"],
-      ["camera", "카메라"]
+      ["camera", "카메라"],
+      /* 2026-12-14 3주차 테마: 교통수단·탈것, 자연·지형, 기본 요리 동작·레시피 */
+      ["helicopter", "헬리콥터"],
+      ["valley", "계곡"],
+      ["chop", "다지다"],
+      ["ferry", "여객선"],
+      ["cliff", "절벽"],
+      ["peel", "껍질을 벗기다"],
+      ["scooter", "킥보드"],
+      ["plain", "평야"],
+      ["pour", "붓다"],
+      ["van", "승합차"],
+      ["swamp", "늪"],
+      ["slice", "얇게 썰다"],
+      ["tractor", "트랙터"],
+      ["coast", "해안"],
+      ["fry", "튀기다"],
+      ["fire truck", "소방차"],
+      ["hill", "언덕"],
+      ["grill", "석쇠에 굽다"],
+      ["police car", "경찰차"],
+      ["rock", "바위"]
     ],
     3: [
       ["borrow", "빌리다"], ["lend", "빌려주다"], ["arrive", "도착하다"], ["leave", "떠나다"],
@@ -97,7 +139,28 @@ window.CoaEnBank = {
       ["hundred", "100(백)"], ["thousand", "1000(천)"], ["percent", "퍼센트"],
       ["fever", "열(체온)"], ["cough", "기침"], ["headache", "두통"], ["medicine", "약"],
       ["ambulance", "구급차"],
-      ["planet", "행성"], ["earth", "지구"], ["rocket", "로켓"], ["astronaut", "우주비행사"]
+      ["planet", "행성"], ["earth", "지구"], ["rocket", "로켓"], ["astronaut", "우주비행사"],
+      /* 2026-12-14 3주차 테마: 날씨와 자연재해, 성격·태도 형용사 심화, 식당 주문·생활 회화 */
+      ["flood", "홍수"],
+      ["selfish", "이기적인"],
+      ["menu", "메뉴판"],
+      ["typhoon", "태풍"],
+      ["outgoing", "사교적인"],
+      ["order", "주문하다"],
+      ["blizzard", "폭설"],
+      ["cheerful", "쾌활한"],
+      ["waiter", "종업원"],
+      ["hail", "우박"],
+      ["gentle", "온화한"],
+      ["bill", "계산서"],
+      ["heatwave", "폭염"],
+      ["impatient", "성급한"],
+      ["straw", "빨대"],
+      ["tornado", "토네이도"],
+      ["modest", "겸손한"],
+      ["appetizer", "전채 요리"],
+      ["landslide", "산사태"],
+      ["punctual", "시간을 잘 지키는"]
     ],
     4: [
       ["improve", "향상시키다"], ["avoid", "피하다"], ["refuse", "거절하다"], ["suggest", "제안하다"],
@@ -122,7 +185,28 @@ window.CoaEnBank = {
       ["upload", "업로드하다"], ["download", "다운로드하다"], ["notification", "알림"],
       ["hashtag", "해시태그"], ["privacy", "개인정보 보호"], ["subscribe", "구독하다"],
       ["trust", "신뢰"], ["greet", "인사하다"], ["introduce", "소개하다"], ["compliment", "칭찬하다"],
-      ["manner", "예절"], ["neighbor", "이웃"], ["relationship", "관계"], ["interrupt", "말을 자르다"]
+      ["manner", "예절"], ["neighbor", "이웃"], ["relationship", "관계"], ["interrupt", "말을 자르다"],
+      /* 2026-12-14 3주차 테마: 문화·역사·사회 어휘, 관용 표현·뉘앙스 심화 */
+      ["empire", "제국"],
+      ["glimpse", "언뜻 봄"],
+      ["dynasty", "왕조"],
+      ["reluctant", "꺼리는"],
+      ["revolution", "혁명"],
+      ["eager", "열망하는"],
+      ["independence", "독립"],
+      ["unanimous", "만장일치의"],
+      ["colony", "식민지"],
+      ["plausible", "그럴듯한"],
+      ["treaty", "조약"],
+      ["inevitable", "불가피한"],
+      ["monarch", "군주"],
+      ["meticulous", "꼼꼼한"],
+      ["rebellion", "반란"],
+      ["versatile", "다재다능한"],
+      ["artifact", "유물"],
+      ["cynical", "냉소적인"],
+      ["excavate", "발굴하다"],
+      ["nostalgic", "향수를 느끼는"]
     ]
   },
 
@@ -248,7 +332,14 @@ window.CoaEnBank = {
       { s: "How ___ is this shirt?", a: "much", w: ["many", "long", "old"] },
       { s: "I have a bad ___.", a: "headache", w: ["receipt", "wallet", "planet"] },
       { s: "You should take this ___ twice a day.", a: "medicine", w: ["coin", "discount", "rocket"] },
-      { s: "The ___ took him to the hospital.", a: "ambulance", w: ["customer", "astronaut", "percent"] }
+      { s: "The ___ took him to the hospital.", a: "ambulance", w: ["customer", "astronaut", "percent"] },
+      /* 2026-12-14 3주차 테마: 조동사·부정문·의문문 문맥 */
+      { s: "___ I open the window? It is hot.", a: "May", w: ["Am", "Is", "Are"] },
+      { s: "You ___ eat so much candy. It is bad for your teeth.", a: "shouldn't", w: ["should", "can", "may"] },
+      { s: "___ you like something to drink?", a: "Would", w: ["Am", "Is", "Are"] },
+      { s: "She ___ like spicy food, but I do.", a: "doesn't", w: ["don't", "isn't", "not"] },
+      { s: "___ we have the bill, please?", a: "Could", w: ["Am", "Is", "Are"] },
+      { s: "He ___ come to the party yesterday because of the typhoon.", a: "couldn't", w: ["can't", "mustn't", "doesn't"] }
     ],
     4: [
       { s: "Neither of the answers ___ correct.", a: "is", w: ["are", "were", "be"] },
@@ -274,7 +365,14 @@ window.CoaEnBank = {
       { s: "She has ___ finished her homework.", a: "already", w: ["yet", "ago", "since"] },
       { s: "My laptop is ___ than yours.", a: "faster", w: ["fast", "fastest", "more fast"] },
       { s: "Have you ever ___ to Jeju Island?", a: "been", w: ["go", "went", "going"] },
-      { s: "He has lived here ___ 2019.", a: "since", w: ["for", "in", "at"] }
+      { s: "He has lived here ___ 2019.", a: "since", w: ["for", "in", "at"] },
+      /* 2026-12-14 3주차 테마: 수동태·관계대명사 문맥 */
+      { s: "The old bridge ___ by the flood last night.", a: "was destroyed", w: ["destroyed", "is destroying", "has destroy"] },
+      { s: "This is the village ___ the traditional festival is held.", a: "where", w: ["which", "who", "when"] },
+      { s: "The manuscript ___ in the cave was written in the 14th century.", a: "found", w: ["finding", "was found", "finds"] },
+      { s: "The scientist ___ discovered the fossil became famous.", a: "who", w: ["which", "whose", "where"] },
+      { s: "New laws ___ by the government every year.", a: "are made", w: ["make", "is made", "making"] },
+      { s: "The book, ___ was published last year, sold millions of copies.", a: "which", w: ["who", "where", "when"] }
     ]
   },
 
@@ -420,7 +518,11 @@ window.CoaEnBank = {
       /* 2026-12-07 2주차: 디지털·관계·예절 문장 */
       ["나는 그 웹사이트에 가입했어.", "I signed up for the website."],
       ["온라인에서는 조심해야 해.", "You should be careful online."],
-      ["그는 나에게 자신을 소개했어.", "He introduced himself to me."]
+      ["그는 나에게 자신을 소개했어.", "He introduced himself to me."],
+      /* 2026-12-14 3주차 테마: 관용 표현 문장 */
+      ["그는 스트레스를 풀려고 산책을 했어.", "He took a walk to let off steam."],
+      ["그 소식은 전화위복이었어.", "The news was a blessing in disguise."],
+      ["그녀는 늦게까지 공부했어.", "She burned the midnight oil."]
     ]
   },
 
