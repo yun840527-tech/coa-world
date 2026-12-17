@@ -540,10 +540,11 @@
     state.deals = payload && Array.isArray(payload.deals) ? payload.deals : [];
     $stamp.textContent = payload && payload.updatedAt ? formatStamp(payload.updatedAt) : "";
     var maxPct = state.deals.reduce(function (max, deal) {
-      var n = parseInt(String(deal.discount || "").replace(/[^0-9]/g, ""), 10);
+      var n = parseFloat(String(deal.discount || "").replace(/[^0-9.]/g, ""));
       return isNaN(n) ? max : Math.max(max, n);
     }, 0);
-    $dealsHead.textContent = maxPct ? "오늘 최대 " + maxPct + "% 생필품 특가" : "오늘 생필품 특가";
+    var maxPctText = maxPct ? String(Math.round(maxPct * 10) / 10) : "";
+    $dealsHead.textContent = maxPct ? "오늘 최대 " + maxPctText + "% 생필품 특가" : "오늘 생필품 특가";
     $updated.textContent = stale
       ? "최신 목록을 못 불러와서 마지막으로 담아둔 특가를 보여드려요."
       : "쿠팡에서 지금 제일 싸게 내려온 것만 골랐어요.";
