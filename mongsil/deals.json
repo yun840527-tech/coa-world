@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2026-12-19T08:10:00+09:00",
+  "updatedAt": "2026-12-19T08:15:00+09:00",
   "deals": [
+    {
+      "id": "deal-20261219-gb328677319",
+      "title": "쿠팡 베이직 천연펄프 3겹 롤 화장지",
+      "category": "생활·화장지",
+      "discount": "골드박스",
+      "price": "11,890원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/19 08:09 KST 조회·노출순위 1위·API 카테고리 생활용품)에서 선별: API 표기 11,890원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/19 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jAXmXjKZ7A·lptag=AF4278748·상품번호 328677319·itemId 1051091399·vendorItemId 5517808550 일치 확인) · 상품페이지 실확인 불가: 12/19 08:10 KST 쿠팡 골드박스 페이지 '사용권한이 없습니다'(HTTP 403·IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 328677319",
+      "link": "https://link.coupang.com/a/jAXmXjKZ7A",
+      "updatedAt": "2026-12-19T08:15:00+09:00"
+    },
+    {
+      "id": "deal-20261219-gb9517837745",
+      "title": "매일두유 99.9 서리태",
+      "category": "식품·두유",
+      "discount": "골드박스",
+      "price": "16,560원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/19 08:09 KST 조회·노출순위 2위·API 카테고리 식품)에서 선별: API 표기 16,560원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/19 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jAXmXm4loq·lptag=AF4278748·상품번호 9517837745·itemId 28369947512·vendorItemId 95322345846 일치 확인) · 상품페이지 실확인 불가: 12/19 08:10 KST 쿠팡 골드박스 페이지 '사용권한이 없습니다'(HTTP 403·IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 9517837745",
+      "link": "https://link.coupang.com/a/jAXmXm4loq",
+      "updatedAt": "2026-12-19T08:15:00+09:00"
+    },
+    {
+      "id": "deal-20261219-gb9037653959",
+      "title": "헤인느 먼지없는 프리미엄 호텔 수건",
+      "category": "생활·수건",
+      "discount": "골드박스",
+      "price": "28,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/19 08:09 KST 조회·노출순위 8위·API 카테고리 생활용품)에서 선별: API 표기 28,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/19 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jAXmXqvzKS·lptag=AF4278748·상품번호 9037653959·itemId 26515129834·vendorItemId 93489573436 일치 확인) · 상품페이지 실확인 불가: 12/19 08:10 KST 쿠팡 골드박스 페이지 '사용권한이 없습니다'(HTTP 403·IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 9037653959",
+      "link": "https://link.coupang.com/a/jAXmXqvzKS",
+      "updatedAt": "2026-12-19T08:15:00+09:00"
+    },
+    {
+      "id": "deal-20261219-gb6980895530",
+      "title": "일리윤 세라마이드 아토 집중 바디크림 무향",
+      "category": "뷰티·바디",
+      "discount": "골드박스",
+      "price": "23,450원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/19 08:09 KST 조회·노출순위 12위·API 카테고리 뷰티)에서 선별: API 표기 23,450원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/19 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jAXmXtGXFQ·lptag=AF4278748·상품번호 6980895530·itemId 25382376847·vendorItemId 92376359552 일치 확인) · 상품페이지 실확인 불가: 12/19 08:10 KST 쿠팡 골드박스 페이지 '사용권한이 없습니다'(HTTP 403·IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 6980895530",
+      "link": "https://link.coupang.com/a/jAXmXtGXFQ",
+      "updatedAt": "2026-12-19T08:15:00+09:00"
+    },
+    {
+      "id": "deal-20261219-gb6139033070",
+      "title": "곰곰 구운 쥐포채",
+      "category": "식품·건어물",
+      "discount": "골드박스",
+      "price": "12,890원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/19 08:09 KST 조회·노출순위 14위·API 카테고리 식품)에서 선별: API 표기 12,890원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/19 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jAXmXw2lKm·lptag=AF4278748·상품번호 6139033070·itemId 11761292704·vendorItemId 79035111778 일치 확인) · 상품페이지 실확인 불가: 12/19 08:10 KST 쿠팡 골드박스 페이지 '사용권한이 없습니다'(HTTP 403·IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 6139033070",
+      "link": "https://link.coupang.com/a/jAXmXw2lKm",
+      "updatedAt": "2026-12-19T08:15:00+09:00"
+    },
     {
       "id": "deal-20261219-9009839092",
       "title": "이디야커피연구소 아이스 아메리카노, 1L, 6개",
