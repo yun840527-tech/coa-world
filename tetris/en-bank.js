@@ -1,5 +1,5 @@
 /* 🐶 코아 블럭 — 영어 문제 은행
- * 나이 4단계(5~7 / 8~9 / 10~11 / 12~13세)별 280~320문제.
+ * 나이 4단계(5~7 / 8~9 / 10~11 / 12~13세)별 330~380문제.
  * meta.js의 영어 출제기가 이 데이터로 문제를 만들고, localStorage 큐로 중복을 막는다.
  *  - words    : [영어, 한국어]
  *  - plural   : [단수, 복수]
@@ -10,7 +10,7 @@
  *  - tense    : [동사원형, 시제형]
  */
 window.CoaEnBank = {
-  version: 4,
+  version: 5,
 
   words: {
     1: [
@@ -61,7 +61,32 @@ window.CoaEnBank = {
       ["farm", "농장"],
       ["chopsticks", "젓가락"],
       ["broom", "빗자루"],
-      ["zoo", "동물원"]
+      ["zoo", "동물원"],
+      /* 2026-12-21 4주차 테마: 색깔·무늬·도형 기초, 장난감·놀이터, 바닷속·농장 동물 */
+      ["gray", "회색"],
+      ["swing", "그네"],
+      ["seahorse", "해마"],
+      ["gold", "금색"],
+      ["slide", "미끄럼틀"],
+      ["starfish", "불가사리"],
+      ["silver", "은색"],
+      ["seesaw", "시소"],
+      ["jellyfish", "해파리"],
+      ["shape", "모양"],
+      ["sandbox", "모래 놀이터"],
+      ["shrimp", "새우"],
+      ["circle", "동그라미"],
+      ["sand", "모래"],
+      ["lobster", "바닷가재"],
+      ["square", "정사각형"],
+      ["bucket", "양동이"],
+      ["squid", "오징어"],
+      ["triangle", "세모"],
+      ["shovel", "삽"],
+      ["shark", "상어"],
+      ["rectangle", "직사각형"],
+      ["rope", "밧줄"],
+      ["seal", "물개"]
     ],
     2: [
       ["school", "학교"], ["teacher", "선생님"], ["student", "학생"], ["pencil", "연필"],
@@ -111,7 +136,32 @@ window.CoaEnBank = {
       ["hill", "언덕"],
       ["grill", "석쇠에 굽다"],
       ["police car", "경찰차"],
-      ["rock", "바위"]
+      ["rock", "바위"],
+      /* 2026-12-21 4주차 테마: 동네·공공장소·건물, 음악·미술·만들기, 식물·꽃·나무 */
+      ["post office", "우체국"],
+      ["cello", "첼로"],
+      ["rose", "장미"],
+      ["police station", "경찰서"],
+      ["harp", "하프"],
+      ["tulip", "튤립"],
+      ["fire station", "소방서"],
+      ["saxophone", "색소폰"],
+      ["lily", "백합"],
+      ["city hall", "시청"],
+      ["recorder", "리코더"],
+      ["daisy", "데이지"],
+      ["bank", "은행"],
+      ["xylophone", "실로폰"],
+      ["violet", "제비꽃"],
+      ["bookstore", "서점"],
+      ["tambourine", "탬버린"],
+      ["orchid", "난초"],
+      ["supermarket", "슈퍼마켓"],
+      ["harmonica", "하모니카"],
+      ["pine tree", "소나무"],
+      ["cinema", "영화관"],
+      ["note", "음표"],
+      ["oak", "참나무"]
     ],
     3: [
       ["borrow", "빌리다"], ["lend", "빌려주다"], ["arrive", "도착하다"], ["leave", "떠나다"],
@@ -160,7 +210,30 @@ window.CoaEnBank = {
       ["modest", "겸손한"],
       ["appetizer", "전채 요리"],
       ["landslide", "산사태"],
-      ["punctual", "시간을 잘 지키는"]
+      ["punctual", "시간을 잘 지키는"],
+      /* 2026-12-21 4주차 테마: 전자제품·가전·생활기기, 환경보호·재활용·생태, 전화·약속·초대 생활 회화 */
+      ["tablet", "태블릿"],
+      ["reuse", "재사용하다"],
+      ["phone call", "전화 통화"],
+      ["laptop", "노트북"],
+      ["plastic", "플라스틱"],
+      ["dial", "전화를 걸다"],
+      ["printer", "프린터"],
+      ["bin", "쓰레기통"],
+      ["hang up", "전화를 끊다"],
+      ["scanner", "스캐너"],
+      ["bottle", "병"],
+      ["message", "메시지"],
+      ["speaker", "스피커"],
+      ["glass", "유리"],
+      ["appointment", "약속"],
+      ["headphones", "헤드폰"],
+      ["paper", "종이"],
+      ["invitation", "초대장"],
+      ["charger", "충전기"],
+      ["cardboard", "판지"],
+      ["guest", "초대받은 손님"],
+      ["battery", "배터리"]
     ],
     4: [
       ["improve", "향상시키다"], ["avoid", "피하다"], ["refuse", "거절하다"], ["suggest", "제안하다"],
@@ -206,7 +279,30 @@ window.CoaEnBank = {
       ["artifact", "유물"],
       ["cynical", "냉소적인"],
       ["excavate", "발굴하다"],
-      ["nostalgic", "향수를 느끼는"]
+      ["nostalgic", "향수를 느끼는"],
+      /* 2026-12-21 4주차 테마: 문학·예술·창작, 경제·소비·진로, 가정법·접속사·분사 문맥 추론 */
+      ["novel", "소설"],
+      ["income", "소득"],
+      ["fiction", "허구"],
+      ["expense", "지출"],
+      ["poetry", "시"],
+      ["budget", "예산"],
+      ["poem", "시 한 편"],
+      ["savings", "저축"],
+      ["poet", "시인"],
+      ["invest", "투자하다"],
+      ["playwright", "극작가"],
+      ["investment", "투자"],
+      ["plot", "줄거리"],
+      ["loan", "대출"],
+      ["character", "등장인물"],
+      ["debt", "빚"],
+      ["setting", "배경"],
+      ["interest", "이자"],
+      ["narrator", "화자"],
+      ["profit", "이익"],
+      ["chapter", "장"],
+      ["loss", "손실"]
     ]
   },
 
@@ -339,7 +435,14 @@ window.CoaEnBank = {
       { s: "___ you like something to drink?", a: "Would", w: ["Am", "Is", "Are"] },
       { s: "She ___ like spicy food, but I do.", a: "doesn't", w: ["don't", "isn't", "not"] },
       { s: "___ we have the bill, please?", a: "Could", w: ["Am", "Is", "Are"] },
-      { s: "He ___ come to the party yesterday because of the typhoon.", a: "couldn't", w: ["can't", "mustn't", "doesn't"] }
+      { s: "He ___ come to the party yesterday because of the typhoon.", a: "couldn't", w: ["can't", "mustn't", "doesn't"] },
+      /* 2026-12-21 4주차 테마: 전화·약속·초대 생활 회화 문맥 */
+      { s: "Can I ___ a message?", a: "take", w: ["make", "do", "get"] },
+      { s: "Could you ___ me back later?", a: "call", w: ["tell", "talk", "speak"] },
+      { s: "Are you ___ this Saturday?", a: "free", w: ["busy", "full", "empty"] },
+      { s: "She ___ me to her birthday party.", a: "invited", w: ["visited", "explained", "called"] },
+      { s: "Please leave a ___ after the beep.", a: "message", w: ["letter", "note", "call"] },
+      { s: "Thank you for ___ me to your home.", a: "inviting", w: ["invite", "invited", "invitation"] }
     ],
     4: [
       { s: "Neither of the answers ___ correct.", a: "is", w: ["are", "were", "be"] },
@@ -372,7 +475,18 @@ window.CoaEnBank = {
       { s: "The manuscript ___ in the cave was written in the 14th century.", a: "found", w: ["finding", "was found", "finds"] },
       { s: "The scientist ___ discovered the fossil became famous.", a: "who", w: ["which", "whose", "where"] },
       { s: "New laws ___ by the government every year.", a: "are made", w: ["make", "is made", "making"] },
-      { s: "The book, ___ was published last year, sold millions of copies.", a: "which", w: ["who", "where", "when"] }
+      { s: "The book, ___ was published last year, sold millions of copies.", a: "which", w: ["who", "where", "when"] },
+      /* 2026-12-21 4주차 테마: 가정법·접속사·분사 문맥 추론 */
+      { s: "If I ___ you, I would take that job.", a: "were", w: ["am", "is", "be"] },
+      { s: "If she ___ harder, she would have passed the exam.", a: "had studied", w: ["studied", "studies", "has studied"] },
+      { s: "I wish I ___ fly like a bird.", a: "could", w: ["can", "would", "will"] },
+      { s: "___ it rains tomorrow, the trip will be canceled.", a: "If", w: ["Although", "Because", "So"] },
+      { s: "The movie ___ yesterday was really moving.", a: "released", w: ["releasing", "was released", "releases"] },
+      { s: "___ from the top of the hill, the town looks beautiful.", a: "Seen", w: ["Seeing", "To see", "See"] },
+      { s: "The boy ___ by the window is my brother.", a: "sitting", w: ["sat", "sits", "to sit"] },
+      { s: "___ his young age, he knows a lot.", a: "Despite", w: ["Although", "Because", "However"] },
+      { s: "___ you work hard, you won't succeed.", a: "Unless", w: ["If", "Although", "Because"] },
+      { s: "He was tired, ___ he kept working.", a: "but", w: ["so", "because", "or"] }
     ]
   },
 
@@ -497,7 +611,12 @@ window.CoaEnBank = {
       ["이 버스가 박물관에 가나요?", "Does this bus go to the museum?"],
       ["이 가방은 얼마예요?", "How much is this bag?"],
       ["그는 열이 나요.", "He has a fever."],
-      ["지구는 해 주위를 돌아.", "The earth goes around the sun."]
+      ["지구는 해 주위를 돌아.", "The earth goes around the sun."],
+      /* 2026-12-21 4주차 테마: 전화·약속·초대 생활 문장 */
+      ["토요일에 우리 집에 놀러 올래?", "Would you like to come to my house on Saturday?"],
+      ["전화 끊고 다시 걸게.", "I will hang up and call you back."],
+      ["세 시에 도서관 앞에서 만나자.", "Let's meet in front of the library at three."],
+      ["초대해 줘서 고마워.", "Thank you for inviting me."]
     ],
     4: [
       ["나는 그가 정직하다고 생각해.", "I think he is honest."],
@@ -522,7 +641,12 @@ window.CoaEnBank = {
       /* 2026-12-14 3주차 테마: 관용 표현 문장 */
       ["그는 스트레스를 풀려고 산책을 했어.", "He took a walk to let off steam."],
       ["그 소식은 전화위복이었어.", "The news was a blessing in disguise."],
-      ["그녀는 늦게까지 공부했어.", "She burned the midnight oil."]
+      ["그녀는 늦게까지 공부했어.", "She burned the midnight oil."],
+      /* 2026-12-21 4주차 테마: 문학·예술·경제·진로 문장 */
+      ["그 소설은 19세기 런던을 배경으로 하고 있어.", "The novel is set in 19th-century London."],
+      ["그녀는 첫 시집을 출판했어.", "She published her first collection of poems."],
+      ["그는 돈을 모으려고 예산을 세웠어.", "He made a budget to save money."],
+      ["그 영화는 그 소설에서 영감을 받았어.", "The movie was inspired by the novel."]
     ]
   },
 
