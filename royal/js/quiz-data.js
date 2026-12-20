@@ -1,12 +1,12 @@
 /* ============================================================
    문제 출제 — 나이대(4단계)에 맞춘 영어·수학
    영어는 단어 하나를 '한 바퀴' 큐에 넣고 다 쓸 때까지 다시 내지 않는다.
-   (localStorage: coa-royal-quiz-queue-v3)
+   (localStorage: coa-royal-quiz-queue-v4)
    ============================================================ */
 (function () {
   'use strict';
 
-  var QUEUE_KEY = 'coa-royal-quiz-queue-v3';
+  var QUEUE_KEY = 'coa-royal-quiz-queue-v4';
 
   function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
