@@ -183,7 +183,14 @@
       ['What do you want to be?', '장래 희망이 뭐예요?', '🌟'],
       ['I want to be a scientist.', '나는 과학자가 되고 싶어요', '🔬'],
       ['Don\'t be sad.', '슬퍼하지 마요', '🤗'],
-      ['I\'m good at drawing.', '나는 그림을 잘 그려요', '🎨']
+      ['I\'m good at drawing.', '나는 그림을 잘 그려요', '🎨'],
+      /* 2026-12-21 4주차 테마: 동네·공공장소·음악·미술 생활 회화 */
+      ['Where is the post office?', '우체국이 어디에 있어요?', '🏤'],
+      ['The library is next to the park.', '도서관은 공원 옆에 있어요', '📚'],
+      ['Let\'s go to the museum.', '박물관에 가자', '🏛️'],
+      ['I play the piano every day.', '나는 매일 피아노를 쳐요', '🎹'],
+      ['Draw a flower with crayons.', '크레용으로 꽃을 그려요', '🖍️'],
+      ['The rose smells sweet.', '장미 향기가 좋아요', '🌹']
     ],
     /* 2 */
     [
@@ -211,7 +218,14 @@
       ['It\'s too expensive.', '너무 비싸요', '💸'],
       ['I have a headache.', '머리가 아파요', '🤕'],
       ['You should see a doctor.', '병원에 가 보세요', '🩺'],
-      ['Can I try this on?', '이거 입어 봐도 될까요?', '👕']
+      ['Can I try this on?', '이거 입어 봐도 될까요?', '👕'],
+      /* 2026-12-21 4주차 테마: 전화·약속·초대 생활 회화 */
+      ['Can I take a message?', '메시지를 남겨 드릴까요?', '📝'],
+      ['Hold on, please.', '잠깐만 기다려 주세요', '✋'],
+      ['Who\'s calling, please?', '실례지만 누구세요?', '📞'],
+      ['Are you free this Saturday?', '이번 토요일 시간 있어?', '📅'],
+      ['Would you like to come to my party?', '우리 파티에 올래?', '🎉'],
+      ['Let\'s meet at the park at three.', '세 시에 공원에서 만나자', '🌳']
     ],
     /* 3 */
     [
@@ -245,7 +259,14 @@
       ['I\'m feeling under the weather.', '몸이 좀 안 좋아요', '🤒'],
       ['Let\'s hit the books.', '공부하러 가자', '📚'],
       ['It costs an arm and a leg.', '값이 어마어마해요', '💸'],
-      ['We are on the same page.', '우리 생각이 같아요', '📄']
+      ['We are on the same page.', '우리 생각이 같아요', '📄'],
+      /* 2026-12-21 4주차 테마: 가정법·접속사·분사 문맥 표현 */
+      ['If I were you, I would apply for the job.', '내가 너라면 그 일에 지원할 거야', '💼'],
+      ['Although it was difficult, she never gave up.', '힘들었지만 그녀는 결코 포기하지 않았어', '💪'],
+      ['The book which I borrowed was very moving.', '내가 빌린 책은 매우 감동적이었어', '📚'],
+      ['The girl sitting by the window is my cousin.', '창가에 앉아 있는 소녀는 내 사촌이야', '🪟'],
+      ['He said that he would publish his first novel.', '그는 첫 소설을 출판하겠다고 말했어', '📖'],
+      ['I wish I had more time to read.', '책 읽을 시간이 더 있었으면 좋겠어', '⏳']
     ]
   ];
 
@@ -293,7 +314,7 @@
   /* ============================================================
      중복 방지 큐 (localStorage)
      ============================================================ */
-  var QUEUE_KEY = 'coa-arcade-quiz-queue-v2';
+  var QUEUE_KEY = 'coa-arcade-quiz-queue-v3';
   var qmem = null;
 
   function qstore() {
