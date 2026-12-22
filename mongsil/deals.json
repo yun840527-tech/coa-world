@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2026-12-23T08:05:00+09:00",
+  "updatedAt": "2026-12-23T08:10:00+09:00",
   "deals": [
+    {
+      "id": "deal-20261223-gb9769483950",
+      "title": "KitKat F1 초콜릿 3p",
+      "category": "식품·간식",
+      "discount": "골드박스",
+      "price": "11,940원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/23 08:08 KST 조회·노출순위 1위·API 카테고리 식품)에서 선별: API 표기 11,940원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/23 08:08 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jHARxGAc1s·lptag=AF4278748·상품번호 9769483950·itemId 29259366970·vendorItemId 96177250419 일치 확인·단축링크 302 리다이렉트에 lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/23 08:08 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 9769483950",
+      "link": "https://link.coupang.com/a/jHARxGAc1s",
+      "updatedAt": "2026-12-23T08:10:00+09:00"
+    },
+    {
+      "id": "deal-20261223-gb8610798007",
+      "title": "센카 퍼펙트 휩 프레시 클렌징 폼",
+      "category": "뷰티·세안",
+      "discount": "골드박스",
+      "price": "17,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/23 08:08 KST 조회·노출순위 2위·API 카테고리 뷰티)에서 선별: API 표기 17,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/23 08:08 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jHARxKmP0e·lptag=AF4278748·상품번호 8610798007·itemId 19459667881·vendorItemId 85656229794 일치 확인·단축링크 302 리다이렉트에 lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/23 08:08 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 8610798007",
+      "link": "https://link.coupang.com/a/jHARxKmP0e",
+      "updatedAt": "2026-12-23T08:10:00+09:00"
+    },
+    {
+      "id": "deal-20261223-gb2140167813",
+      "title": "스카치브라이트 베이직 제로 스크래치 스펀지 수세미",
+      "category": "주방·수세미",
+      "discount": "골드박스",
+      "price": "10,100원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/23 08:08 KST 조회·노출순위 8위·API 카테고리 주방용품)에서 선별: API 표기 10,100원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/23 08:08 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jHARxNZPcO·lptag=AF4278748·상품번호 2140167813·itemId 3634663228·vendorItemId 71620215807 일치 확인·단축링크 302 리다이렉트에 lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/23 08:08 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 2140167813",
+      "link": "https://link.coupang.com/a/jHARxNZPcO",
+      "updatedAt": "2026-12-23T08:10:00+09:00"
+    },
+    {
+      "id": "deal-20261223-gb6927963569",
+      "title": "유시몰 화이트닝 티엠 치약",
+      "category": "생활·구강",
+      "discount": "골드박스",
+      "price": "20,840원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/23 08:08 KST 조회·노출순위 11위·API 카테고리 생활용품)에서 선별: API 표기 20,840원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/23 08:08 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jHARxRKpnU·lptag=AF4278748·상품번호 6927963569·itemId 16753988543·vendorItemId 88352837784 일치 확인·단축링크 302 리다이렉트에 lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/23 08:08 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 6927963569",
+      "link": "https://link.coupang.com/a/jHARxRKpnU",
+      "updatedAt": "2026-12-23T08:10:00+09:00"
+    },
+    {
+      "id": "deal-20261223-gb8466495046",
+      "title": "모던하우스 타원볼 + 미니볼 세트",
+      "category": "주방·식기",
+      "discount": "골드박스",
+      "price": "19,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/23 08:08 KST 조회·노출순위 14위·API 카테고리 주방용품)에서 선별: API 표기 19,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/23 08:08 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jHARxVeKB2·lptag=AF4278748·상품번호 8466495046·itemId 24496692819·vendorItemId 91509842741 일치 확인·단축링크 302 리다이렉트에 lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/23 08:08 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 상품번호 8466495046",
+      "link": "https://link.coupang.com/a/jHARxVeKB2",
+      "updatedAt": "2026-12-23T08:10:00+09:00"
+    },
     {
       "id": "deal-20261223-8512384127",
       "title": "롤팬 바이탈플랜트 인덕션 롤팬 뉴오리지널 밀크, 25cm, 1개",
