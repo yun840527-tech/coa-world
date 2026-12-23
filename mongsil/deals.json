@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2026-12-24T08:05:00+09:00",
+  "updatedAt": "2026-12-24T08:13:00+09:00",
   "deals": [
+    {
+      "id": "deal-20261224-gb261192458",
+      "title": "코멧 순백 3겹 라벤더 바닐라 롤화장지",
+      "category": "생활·화장지",
+      "discount": "골드박스",
+      "price": "21,770원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/24 08:08 KST 조회·노출순위 1위·API 카테고리 생활용품)에서 선별: API 표기 21,770원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/24 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jJfZJFtd4S·lptag=AF4278748·상품번호 261192458·itemId 7633145557·vendorItemId 74924265429 일치 확인·단축링크 응답 deeplink 리다이렉트 페이지에 productId 261192458·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/24 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 12/09 적립 코멧 순백 3겹 라벤더 바닐라 롤화장지(30m 30개입 5,990원)와 상품번호·구성 다른 상품 · 상품번호 261192458",
+      "link": "https://link.coupang.com/a/jJfZJFtd4S",
+      "updatedAt": "2026-12-24T08:13:00+09:00"
+    },
+    {
+      "id": "deal-20261224-gb9385522734",
+      "title": "팬틴 프레스티지 데미지 리페어 헤어팩",
+      "category": "뷰티·헤어팩",
+      "discount": "골드박스",
+      "price": "9,220원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/24 08:08 KST 조회·노출순위 7위·API 카테고리 뷰티)에서 선별: API 표기 9,220원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/24 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jJfZJIQmPY·lptag=AF4278748·상품번호 9385522734·itemId 27867338717·vendorItemId 94826607675 일치 확인·단축링크 응답 deeplink 리다이렉트 페이지에 productId 9385522734·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/24 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 적립분에 없던 팬틴 헤어팩 신규 · 상품번호 9385522734",
+      "link": "https://link.coupang.com/a/jJfZJIQmPY",
+      "updatedAt": "2026-12-24T08:13:00+09:00"
+    },
+    {
+      "id": "deal-20261224-gb318079991",
+      "title": "마른파이브 여성용 히트터치 기모 발열내의 세트",
+      "category": "패션·발열내의",
+      "discount": "골드박스",
+      "price": "16,480원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/24 08:08 KST 조회·노출순위 11위·API 카테고리 패션의류)에서 선별: API 표기 16,480원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/24 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jJfZJMH9t6·lptag=AF4278748·상품번호 318079991·itemId 1015319529·vendorItemId 5450981869 일치 확인·단축링크 응답 deeplink 리다이렉트 페이지에 productId 318079991·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/24 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 겨울용 발열내의 세트 신규 · 상품번호 318079991",
+      "link": "https://link.coupang.com/a/jJfZJMH9t6",
+      "updatedAt": "2026-12-24T08:13:00+09:00"
+    },
+    {
+      "id": "deal-20261224-gb9157970035",
+      "title": "티피링크 16A 에너지 모니터링 IoT 스마트 Wi-Fi 플러그",
+      "category": "생활·스마트홈",
+      "discount": "골드박스",
+      "price": "19,800원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/24 08:08 KST 조회·노출순위 14위·API 카테고리 생활용품)에서 선별: API 표기 19,800원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/24 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jJfZJPbnZl·lptag=AF4278748·상품번호 9157970035·itemId 26973198894·vendorItemId 93942080266 일치 확인·단축링크 응답 deeplink 리다이렉트 페이지에 productId 9157970035·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/24 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 스마트홈 IoT 플러그 신규 · 상품번호 9157970035",
+      "link": "https://link.coupang.com/a/jJfZJPbnZl",
+      "updatedAt": "2026-12-24T08:13:00+09:00"
+    },
+    {
+      "id": "deal-20261224-gb1111686093",
+      "title": "곰곰 아메리카노 헤이즐넛",
+      "category": "식품·커피",
+      "discount": "골드박스",
+      "price": "10,990원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/24 08:08 KST 조회·노출순위 21위·API 카테고리 식품)에서 선별: API 표기 10,990원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/24 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jJfZJSOnbU·lptag=AF4278748·상품번호 1111686093·itemId 2075095532·vendorItemId 70074216188 일치 확인·단축링크 응답 deeplink 리다이렉트 페이지에 productId 1111686093·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/24 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 12/16 적립 곰곰 아메리카노 다크로스트 1g 100개입(상품번호 8771689391)과 다른 헤이즐넛 제품 · 상품번호 1111686093",
+      "link": "https://link.coupang.com/a/jJfZJSOnbU",
+      "updatedAt": "2026-12-24T08:13:00+09:00"
+    },
     {
       "id": "deal-20261224-9360758906",
       "title": "링티 제로 음료 레몬라임맛, 24개, 500ml",
