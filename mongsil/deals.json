@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2026-12-25T08:05:00+09:00",
+  "updatedAt": "2026-12-25T08:11:00+09:00",
   "deals": [
+    {
+      "id": "deal-20261225-gb9831242547",
+      "title": "충성 포켓용 핫팩 대형 160g",
+      "category": "생활·핫팩",
+      "discount": "골드박스",
+      "price": "16,500원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/25 08:10 KST 조회·노출순위 1위·API 카테고리 생활용품)에서 선별: API 표기 16,500원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/25 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jKUQfdCvca·lptag=AF4278748·상품번호 9831242547·itemId 29589282375·vendorItemId 3414447349 일치 확인·단축링크 응답 302 Location에 pageKey 9831242547·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/25 08:11 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 12/20 적립 코멧 오래가는 군인핫팩 포켓용 대용량 핫팩 160g(상품번호 9670451389·12,650원)과 브랜드·상품번호가 다른 충성 핫팩 신규 · 상품번호 9831242547",
+      "link": "https://link.coupang.com/a/jKUQfdCvca",
+      "updatedAt": "2026-12-25T08:11:00+09:00"
+    },
+    {
+      "id": "deal-20261225-gb7854091711",
+      "title": "블랑카우 보습지속 모이스처 리페어 바디로션",
+      "category": "뷰티·바디로션",
+      "discount": "골드박스",
+      "price": "15,470원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/25 08:10 KST 조회·노출순위 6위·API 카테고리 뷰티)에서 선별: API 표기 15,470원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/25 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jKUQfgxEaa·lptag=AF4278748·상품번호 7854091711·itemId 21415511627·vendorItemId 95190284105 일치 확인·단축링크 응답 302 Location에 pageKey 7854091711·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/25 08:11 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 12/24 부케가르니·12/23 엘리자베스아덴 바디로션과 다른 블랑카우 브랜드 신규 · 상품번호 7854091711",
+      "link": "https://link.coupang.com/a/jKUQfgxEaa",
+      "updatedAt": "2026-12-25T08:11:00+09:00"
+    },
+    {
+      "id": "deal-20261225-gb256738242",
+      "title": "코멧 코팅 논슬립 옷걸이",
+      "category": "생활·옷걸이",
+      "discount": "골드박스",
+      "price": "7,890원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/25 08:10 KST 조회·노출순위 10위·API 카테고리 생활용품)에서 선별: API 표기 7,890원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/25 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jKUQfjeGjc·lptag=AF4278748·상품번호 256738242·itemId 1073330934·vendorItemId 5565470969 일치 확인·단축링크 응답 302 Location에 pageKey 256738242·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/25 08:11 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 12/11 적립 아띠래빗 유아 논슬립 옷걸이(상품번호 7493107191)와 상품번호·품목이 다른 코멧 옷걸이 신규 · 상품번호 256738242",
+      "link": "https://link.coupang.com/a/jKUQfjeGjc",
+      "updatedAt": "2026-12-25T08:11:00+09:00"
+    },
+    {
+      "id": "deal-20261225-gb8880355026",
+      "title": "오랄비 크로스액션 탁월한 세정력 칫솔",
+      "category": "생활·칫솔",
+      "discount": "골드박스",
+      "price": "19,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/25 08:10 KST 조회·노출순위 16위·API 카테고리 생활용품)에서 선별: API 표기 19,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/25 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jKUQfl8s56·lptag=AF4278748·상품번호 8880355026·itemId 21285100377·vendorItemId 5105412575 일치 확인·단축링크 응답 302 Location에 pageKey 8880355026·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/25 08:11 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 적립분(12/23 메디안 유아칫솔·12/20 덴티클린스 어린이칫솔·12/10 덴티본조르노)에 없던 오랄비 칫솔 신규 · 상품번호 8880355026",
+      "link": "https://link.coupang.com/a/jKUQfl8s56",
+      "updatedAt": "2026-12-25T08:11:00+09:00"
+    },
+    {
+      "id": "deal-20261225-gb6330671687",
+      "title": "어메이징오트 오리지널 혼합음료",
+      "category": "식품·오트음료",
+      "discount": "골드박스",
+      "price": "14,200원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/25 08:10 KST 조회·노출순위 22위·API 카테고리 식품)에서 선별: API 표기 14,200원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/25 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jKUQfp23qK·lptag=AF4278748·상품번호 6330671687·itemId 18368002923·vendorItemId 79329631986 일치 확인·단축링크 응답 302 Location에 pageKey 6330671687·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/25 08:11 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 12/14 적립 퀘이커 마시는오트밀 오트&그레인(상품번호 4971916592)과 다른 어메이징오트 음료 신규 · 상품번호 6330671687",
+      "link": "https://link.coupang.com/a/jKUQfp23qK",
+      "updatedAt": "2026-12-25T08:11:00+09:00"
+    },
     {
       "id": "deal-20261225-9141607930",
       "title": "BONASCH 충전식 발열반장갑, BHG-A3000, 블랙",
