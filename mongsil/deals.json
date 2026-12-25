@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2026-12-26T08:05:00+09:00",
+  "updatedAt": "2026-12-26T08:12:00+09:00",
   "deals": [
+    {
+      "id": "deal-20261226-gb9743071260",
+      "title": "하늬홈 간편한끼 전자레인지 냉동밥 용기",
+      "category": "주방·정리용기",
+      "discount": "골드박스",
+      "price": "13,430원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/26 08:10 KST 조회·노출순위 3위·API 카테고리 주방용품)에서 선별: API 표기 13,430원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/26 08:12 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jMzOLaXmNg·lptag=AF4278748·상품번호 9743071260·itemId 29163805088·vendorItemId 96085850541 일치 확인·단축링크 응답 302 Location에 pageKey 9743071260·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/26 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 12/24 락앤락 비스프리·12/21 락앤락/네오플램/바퀜 밀폐용기·12/19 냉동실 정리용기와 달리 전자레인지 전용 냉동밥 용기 신규 · 상품번호 9743071260",
+      "link": "https://link.coupang.com/a/jMzOLaXmNg",
+      "updatedAt": "2026-12-26T08:12:00+09:00"
+    },
+    {
+      "id": "deal-20261226-gb8574506645",
+      "title": "락앤락 튼튼한 빨래건조대",
+      "category": "생활·빨래건조대",
+      "discount": "골드박스",
+      "price": "37,710원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/26 08:10 KST 조회·노출순위 10위·API 카테고리 생활용품)에서 선별: API 표기 37,710원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/26 08:12 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jMzOLekevk·lptag=AF4278748·상품번호 8574506645·itemId 8483389965·vendorItemId 75770913139 일치 확인·단축링크 응답 302 Location에 pageKey 8574506645·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/26 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 빨래건조대는 기존 deals.json에 없던 품목 신규(12/25 적립 코멧 옷걸이·건조기시트와도 다른 대형 생활용품) · 상품번호 8574506645",
+      "link": "https://link.coupang.com/a/jMzOLekevk",
+      "updatedAt": "2026-12-26T08:12:00+09:00"
+    },
+    {
+      "id": "deal-20261226-gb8542806480",
+      "title": "피지 모락셀라 빨래쉰내 냄새제거 실내건조 세탁세제 코튼향 리필",
+      "category": "생활·세탁세제",
+      "discount": "골드박스",
+      "price": "15,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/26 08:10 KST 조회·노출순위 12위·API 카테고리 생활용품)에서 선별: API 표기 15,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/26 08:12 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jMzOLhUp1o·lptag=AF4278748·상품번호 8542806480·itemId 24734972615·vendorItemId 95176093347 일치 확인·단축링크 응답 302 Location에 pageKey 8542806480·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/26 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 세탁세제(12/23 소다스쿨 워싱소다·12/17 마더케이·12/16 액츠·12/12 퍼실 디스크)와 다른 피지 모락셀라 실내건조 리필 신규 · 상품번호 8542806480",
+      "link": "https://link.coupang.com/a/jMzOLhUp1o",
+      "updatedAt": "2026-12-26T08:12:00+09:00"
+    },
+    {
+      "id": "deal-20261226-gb7759264942",
+      "title": "깨끗한나라 톡톡 뽑아쓰는 무표백 천연펄프 키친타올",
+      "category": "생활·키친타올",
+      "discount": "골드박스",
+      "price": "9,200원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/26 08:10 KST 조회·노출순위 13위·API 카테고리 생활용품)에서 선별: API 표기 9,200원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/26 08:12 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jMzOLkWQMK·lptag=AF4278748·상품번호 7759264942·itemId 20920652640·vendorItemId 87987509001 일치 확인·단축링크 응답 302 Location에 pageKey 7759264942·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/26 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 키친타올은 기존 적립분(12/21 코멧 미용티슈·12/20 크리넥스 롤화장지·12/19 쿠팡 베이직 화장지)에 없던 주방용 신규 · 상품번호 7759264942",
+      "link": "https://link.coupang.com/a/jMzOLkWQMK",
+      "updatedAt": "2026-12-26T08:12:00+09:00"
+    },
+    {
+      "id": "deal-20261226-gb7525629083",
+      "title": "이롬 황성주 박사의 국산콩 두유 무가당",
+      "category": "식품·두유",
+      "discount": "골드박스",
+      "price": "13,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/26 08:10 KST 조회·노출순위 20위·API 카테고리 식품)에서 선별: API 표기 13,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/26 08:12 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jMzOLoivUi·lptag=AF4278748·상품번호 7525629083·itemId 15338193275·vendorItemId 93585509682 일치 확인·단축링크 응답 302 Location에 pageKey 7525629083·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/26 08:12 KST 쿠팡 상품페이지(www·m.coupang.com) HTTP 403(IP 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 두유(12/25 어메이징오트·12/21 연세두유·12/19 매일두유·12/14·12/11 완전두유)와 다른 이롬 황성주 국산콩 두유 신규 · 상품번호 7525629083",
+      "link": "https://link.coupang.com/a/jMzOLoivUi",
+      "updatedAt": "2026-12-26T08:12:00+09:00"
+    },
     {
       "id": "deal-20261226-9777229614",
       "title": "BYC 가볍고 따뜻한 보디히트 남자 내복 상하의세트 핫팩 증정",
