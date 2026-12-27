@@ -1,5 +1,5 @@
 /* 🐶 코아 블럭 — 영어 문제 은행
- * 나이 4단계(5~7 / 8~9 / 10~11 / 12~13세)별 330~380문제.
+ * 나이 4단계(5~7 / 8~9 / 10~11 / 12~13세)별 370~440문제.
  * meta.js의 영어 출제기가 이 데이터로 문제를 만들고, localStorage 큐로 중복을 막는다.
  *  - words    : [영어, 한국어]
  *  - plural   : [단수, 복수]
@@ -10,7 +10,7 @@
  *  - tense    : [동사원형, 시제형]
  */
 window.CoaEnBank = {
-  version: 5,
+  version: 6,
 
   words: {
     1: [
@@ -86,7 +86,30 @@ window.CoaEnBank = {
       ["shark", "상어"],
       ["rectangle", "직사각형"],
       ["rope", "밧줄"],
-      ["seal", "물개"]
+      ["seal", "물개"],
+      /* 2026-12-28 5주차 테마: 명절·파티·축하 소품, 하루 일과·아침·밤 루틴, 기초 위치·크기·무게 표현 */
+      ["candle", "양초"],
+      ["get up", "일어나다"],
+      ["on", "위에"],
+      ["ribbon", "리본"],
+      ["brush teeth", "이 닦다"],
+      ["under", "아래에"],
+      ["card", "카드"],
+      ["toothpaste", "치약"],
+      ["above", "위쪽"],
+      ["confetti", "색종이"],
+      ["lunch", "점심"],
+      ["below", "아래쪽"],
+      ["fireworks", "불꽃놀이"],
+      ["dinner", "저녁 식사"],
+      ["near", "가까이"],
+      ["firecracker", "폭죽"],
+      ["breakfast", "아침 식사"],
+      ["far", "멀리"],
+      ["banner", "현수막"],
+      ["pajamas", "잠옷"],
+      ["here", "여기"],
+      ["lantern", "등"]
     ],
     2: [
       ["school", "학교"], ["teacher", "선생님"], ["student", "학생"], ["pencil", "연필"],
@@ -161,7 +184,30 @@ window.CoaEnBank = {
       ["pine tree", "소나무"],
       ["cinema", "영화관"],
       ["note", "음표"],
-      ["oak", "참나무"]
+      ["oak", "참나무"],
+      /* 2026-12-28 5주차 테마: 세계 나라·언어·기후, 물건의 재질·상태, 주말 나들이·캠핑·소풍 */
+      ["world", "세계"],
+      ["wood", "목재"],
+      ["picnic", "소풍"],
+      ["country", "나라"],
+      ["wooden", "나무로 만든"],
+      ["tent", "텐트"],
+      ["flag", "국기"],
+      ["metal", "금속"],
+      ["campfire", "모닥불"],
+      ["language", "언어"],
+      ["iron", "철"],
+      ["camping", "캠핑"],
+      ["English", "영어"],
+      ["steel", "강철"],
+      ["flashlight", "손전등"],
+      ["Korean", "한국어"],
+      ["rubber", "고무"],
+      ["sleeping bag", "침낭"],
+      ["Japan", "일본"],
+      ["leather", "가죽"],
+      ["compass", "나침반"],
+      ["Korea", "한국"]
     ],
     3: [
       ["borrow", "빌리다"], ["lend", "빌려주다"], ["arrive", "도착하다"], ["leave", "떠나다"],
@@ -233,7 +279,30 @@ window.CoaEnBank = {
       ["charger", "충전기"],
       ["cardboard", "판지"],
       ["guest", "초대받은 손님"],
-      ["battery", "배터리"]
+      ["battery", "배터리"],
+      /* 2026-12-28 5주차 테마: 새해 계획·습관·목표 회화, 안전·비상·규칙·공공 에티켓, 비교·추측·조언 표현 */
+      ["goal", "목표"],
+      ["safety", "안전"],
+      ["prefer", "더 좋아하다"],
+      ["resolution", "새해 결심"],
+      ["danger", "위험"],
+      ["choice", "선택"],
+      ["plan", "계획"],
+      ["rule", "규칙"],
+      ["advice", "조언"],
+      ["habit", "습관"],
+      ["emergency", "비상"],
+      ["advise", "조언하다"],
+      ["routine", "일과"],
+      ["accident", "사고"],
+      ["recommendation", "추천"],
+      ["diary", "일기"],
+      ["first aid", "응급 처치"],
+      ["perhaps", "아마도"],
+      ["checklist", "체크리스트"],
+      ["helmet", "헬멧"],
+      ["probably", "아마"],
+      ["deadline", "마감일"]
     ],
     4: [
       ["improve", "향상시키다"], ["avoid", "피하다"], ["refuse", "거절하다"], ["suggest", "제안하다"],
@@ -302,7 +371,30 @@ window.CoaEnBank = {
       ["narrator", "화자"],
       ["profit", "이익"],
       ["chapter", "장"],
-      ["loss", "손실"]
+      ["loss", "손실"],
+      /* 2026-12-28 5주차 테마: 심리·감정 뉘앙스·의사소통 어휘, 법·제도·시민권·공동체 기초 어휘, 간접의문문·to부정사·동명사·강조 구문 문맥 추론 */
+      ["relieved", "안도하는"],
+      ["law", "법"],
+      ["gerund", "동명사"],
+      ["frustrated", "좌절한"],
+      ["human rights", "인권"],
+      ["infinitive", "부정사"],
+      ["disappointed", "실망한"],
+      ["duty", "의무"],
+      ["emphasis", "강조"],
+      ["embarrassed", "민망한"],
+      ["court", "법원"],
+      ["indirect", "간접의"],
+      ["homesick", "고향이 그리운"],
+      ["judge", "판사"],
+      ["clause", "절"],
+      ["sensitive", "민감한"],
+      ["lawyer", "변호사"],
+      ["phrase", "문구"],
+      ["pessimistic", "비관적인"],
+      ["prison", "감옥"],
+      ["meaning", "의미"],
+      ["determined", "단호한"]
     ]
   },
 
@@ -442,7 +534,14 @@ window.CoaEnBank = {
       { s: "Are you ___ this Saturday?", a: "free", w: ["busy", "full", "empty"] },
       { s: "She ___ me to her birthday party.", a: "invited", w: ["visited", "explained", "called"] },
       { s: "Please leave a ___ after the beep.", a: "message", w: ["letter", "note", "call"] },
-      { s: "Thank you for ___ me to your home.", a: "inviting", w: ["invite", "invited", "invitation"] }
+      { s: "Thank you for ___ me to your home.", a: "inviting", w: ["invite", "invited", "invitation"] },
+      /* 2026-12-28 5주차 테마: 새해 계획·안전 규칙·비교·추측·조언 문맥 */
+      { s: "You ___ see a doctor. You look sick.", a: "should", w: ["might", "prefer", "mustn't"] },
+      { s: "It ___ snow tomorrow. The sky is very cloudy.", a: "might", w: ["must", "can't", "don't"] },
+      { s: "I ___ tea to coffee.", a: "prefer", w: ["would rather", "should", "might"] },
+      { s: "You ___ run in the hallway. It's dangerous.", a: "mustn't", w: ["must", "should", "might"] },
+      { s: "This box is ___ than that one.", a: "heavier", w: ["heavy", "heaviest", "more heavy"] },
+      { s: "___ you like to join our club?", a: "Would", w: ["Should", "Might", "Prefer"] }
     ],
     4: [
       { s: "Neither of the answers ___ correct.", a: "is", w: ["are", "were", "be"] },
@@ -486,7 +585,14 @@ window.CoaEnBank = {
       { s: "The boy ___ by the window is my brother.", a: "sitting", w: ["sat", "sits", "to sit"] },
       { s: "___ his young age, he knows a lot.", a: "Despite", w: ["Although", "Because", "However"] },
       { s: "___ you work hard, you won't succeed.", a: "Unless", w: ["If", "Although", "Because"] },
-      { s: "He was tired, ___ he kept working.", a: "but", w: ["so", "because", "or"] }
+      { s: "He was tired, ___ he kept working.", a: "but", w: ["so", "because", "or"] },
+      /* 2026-12-28 5주차 테마: 간접의문문·to부정사·동명사·강조 구문 문맥 */
+      { s: "Could you tell me where the station ___?", a: "is", w: ["does", "is it", "was it"] },
+      { s: "She decided ___ study abroad.", a: "to", w: ["for", "at", "with"] },
+      { s: "They enjoyed ___ in the park.", a: "walking", w: ["walk", "to walk", "walks"] },
+      { s: "He avoided ___ the question.", a: "answering", w: ["answer", "to answer", "answered"] },
+      { s: "It was courage ___ helped him.", a: "that", w: ["what", "this", "who"] },
+      { s: "She might ___ forgotten the time.", a: "have", w: ["has", "had", "having"] }
     ]
   },
 
@@ -616,7 +722,14 @@ window.CoaEnBank = {
       ["토요일에 우리 집에 놀러 올래?", "Would you like to come to my house on Saturday?"],
       ["전화 끊고 다시 걸게.", "I will hang up and call you back."],
       ["세 시에 도서관 앞에서 만나자.", "Let's meet in front of the library at three."],
-      ["초대해 줘서 고마워.", "Thank you for inviting me."]
+      ["초대해 줘서 고마워.", "Thank you for inviting me."],
+      /* 2026-12-28 5주차 테마: 새해 계획·습관·목표·안전 생활 문장 */
+      ["올해 나는 매일 일기를 쓸 거야.", "I'm going to keep a diary every day this year."],
+      ["자전거를 탈 때는 꼭 헬멧을 써야 해.", "You must wear a helmet when you ride a bike."],
+      ["불이 나면 엘리베이터를 타지 마.", "Don't take the elevator if there is a fire."],
+      ["도서관에서는 조용히 해야 해.", "You must be quiet in the library."],
+      ["내일 비가 올지도 몰라.", "It might rain tomorrow."],
+      ["이 문제는 저 문제보다 쉬워.", "This question is easier than that one."]
     ],
     4: [
       ["나는 그가 정직하다고 생각해.", "I think he is honest."],
@@ -646,7 +759,14 @@ window.CoaEnBank = {
       ["그 소설은 19세기 런던을 배경으로 하고 있어.", "The novel is set in 19th-century London."],
       ["그녀는 첫 시집을 출판했어.", "She published her first collection of poems."],
       ["그는 돈을 모으려고 예산을 세웠어.", "He made a budget to save money."],
-      ["그 영화는 그 소설에서 영감을 받았어.", "The movie was inspired by the novel."]
+      ["그 영화는 그 소설에서 영감을 받았어.", "The movie was inspired by the novel."],
+      /* 2026-12-28 5주차 테마: 법·시민·감정·의사소통 생활 문장 */
+      ["누구나 법 앞에 평등하다.", "Everyone is equal before the law."],
+      ["시민은 투표할 권리가 있다.", "Citizens have the right to vote."],
+      ["그녀는 실수를 해서 부끄러웠다.", "She was embarrassed because she made a mistake."],
+      ["도움이 필요한 사람을 돕는 것은 중요하다.", "It is important to help people in need."],
+      ["나는 그가 왜 화가 났는지 이해하지 못했다.", "I didn't understand why he was angry."],
+      ["그는 다시는 늦지 않겠다고 약속했다.", "He promised that he would never be late again."]
     ]
   },
 
