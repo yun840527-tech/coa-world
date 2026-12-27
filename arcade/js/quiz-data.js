@@ -190,7 +190,14 @@
       ['Let\'s go to the museum.', '박물관에 가자', '🏛️'],
       ['I play the piano every day.', '나는 매일 피아노를 쳐요', '🎹'],
       ['Draw a flower with crayons.', '크레용으로 꽃을 그려요', '🖍️'],
-      ['The rose smells sweet.', '장미 향기가 좋아요', '🌹']
+      ['The rose smells sweet.', '장미 향기가 좋아요', '🌹'],
+      /* 2026-12-28 5주차 테마: 세계 나라·재질·소풍 생활 회화 */
+      ['Let\'s go on a picnic this weekend.', '이번 주말에 소풍 가자', '🧺'],
+      ['Where are you from?', '어느 나라에서 왔어요?', '🌍'],
+      ['I speak a little English.', '나는 영어를 조금 말해요', '🗣️'],
+      ['The tent is made of cloth.', '그 텐트는 천으로 만들어졌어', '⛺'],
+      ['It is cold and snowy in winter.', '겨울에는 춥고 눈이 와요', '❄️'],
+      ['This bottle is made of glass.', '이 병은 유리로 만들어졌어요', '🍶']
     ],
     /* 2 */
     [
@@ -225,7 +232,14 @@
       ['Who\'s calling, please?', '실례지만 누구세요?', '📞'],
       ['Are you free this Saturday?', '이번 토요일 시간 있어?', '📅'],
       ['Would you like to come to my party?', '우리 파티에 올래?', '🎉'],
-      ['Let\'s meet at the park at three.', '세 시에 공원에서 만나자', '🌳']
+      ['Let\'s meet at the park at three.', '세 시에 공원에서 만나자', '🌳'],
+      /* 2026-12-28 5주차 테마: 새해 계획·안전 규칙·조언·추측 생활 회화 */
+      ['I\'m going to read ten books this year.', '올해 책을 열 권 읽을 거야', '📚'],
+      ['You should wear a helmet when you ride a bike.', '자전거를 탈 때는 헬멧을 써야 해', '⛑️'],
+      ['We shouldn\'t run in the hallway.', '복도에서는 뛰면 안 돼', '🏃'],
+      ['This book might be more interesting than that one.', '이 책이 저 책보다 더 재미있을지도 몰라', '🤔'],
+      ['I prefer tea to coffee.', '나는 커피보다 차를 더 좋아해', '🍵'],
+      ['In case of fire, use the stairs.', '불이 나면 계단을 이용하세요', '🔥']
     ],
     /* 3 */
     [
@@ -266,7 +280,14 @@
       ['The book which I borrowed was very moving.', '내가 빌린 책은 매우 감동적이었어', '📚'],
       ['The girl sitting by the window is my cousin.', '창가에 앉아 있는 소녀는 내 사촌이야', '🪟'],
       ['He said that he would publish his first novel.', '그는 첫 소설을 출판하겠다고 말했어', '📖'],
-      ['I wish I had more time to read.', '책 읽을 시간이 더 있었으면 좋겠어', '⏳']
+      ['I wish I had more time to read.', '책 읽을 시간이 더 있었으면 좋겠어', '⏳'],
+      /* 2026-12-28 5주차 테마: 간접의문문·to부정사·동명사·강조 구문 표현 */
+      ['Could you tell me where the station is?', '역이 어디 있는지 알려 주시겠어요?', '🚉'],
+      ['I don\'t know what I should do.', '무엇을 해야 할지 모르겠어', '🤷'],
+      ['It is important to listen to others.', '다른 사람의 말을 듣는 것은 중요해', '👂'],
+      ['I enjoy listening to music.', '나는 음악 듣는 것을 즐겨', '🎧'],
+      ['What I need most is your advice.', '내게 가장 필요한 것은 네 조언이야', '💬'],
+      ['It was honesty that saved him.', '그를 구한 것은 정직함이었어', '⚖️']
     ]
   ];
 
@@ -314,7 +335,7 @@
   /* ============================================================
      중복 방지 큐 (localStorage)
      ============================================================ */
-  var QUEUE_KEY = 'coa-arcade-quiz-queue-v3';
+  var QUEUE_KEY = 'coa-arcade-quiz-queue-v4';
   var qmem = null;
 
   function qstore() {
