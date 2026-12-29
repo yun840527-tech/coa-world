@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2026-12-29T08:18:00+09:00",
+  "updatedAt": "2026-12-30T08:16:00+09:00",
   "deals": [
+    {
+      "id": "deal-20261230-gb8106610010",
+      "title": "아띠홈 밀프렙 1단 도시락",
+      "category": "주방·도시락",
+      "discount": "골드박스",
+      "price": "14,500원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/30 08:15 KST 조회·노출순위 8위·API 카테고리 주방용품)에서 선별: API 표기 14,500원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/30 08:15 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jTdGqJNKyO·lptag=AF4278748·상품번호 8106610010·itemId 24258328882·vendorItemId 91275067815 일치 확인·단축링크 응답 302 Location에 pageKey 8106610010·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/30 08:15 KST www.coupang.com 상품페이지 HTTP 403(Access Denied·IP 차단, Ref 18.cad50b17.1798586135.575e91b8)·브라우저 확인 생략(전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 도시락 관련 적립분은 곰곰 광천 도시락김(10,780원)뿐이고 도시락통·밀프렙 용기 적립은 없어 아띠홈 밀프렙 1단 도시락 신규 · 상품번호 8106610010",
+      "link": "https://link.coupang.com/a/jTdGqJNKyO",
+      "updatedAt": "2026-12-30T08:16:00+09:00"
+    },
+    {
+      "id": "deal-20261230-gb7183142024",
+      "title": "해피콜 국산 늘담 티타늄 IH 가마솥",
+      "category": "주방·가마솥",
+      "discount": "골드박스",
+      "price": "35,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/30 08:15 KST 조회·노출순위 10위·API 카테고리 주방용품)에서 선별: API 표기 35,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/30 08:15 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jTdGqMhK0W·lptag=AF4278748·상품번호 7183142024·itemId 18120436168·vendorItemId 85271601650 일치 확인·단축링크 응답 302 Location에 pageKey 7183142024·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/30 08:15 KST www.coupang.com 상품페이지 HTTP 403(Access Denied·IP 차단, Ref 18.cad50b17.1798586135.575e91b8)·브라우저 확인 생략(전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 해피콜 적립분(12/22 몬드 IH 궁중팬 28cm 27,480원·12/21 인덕션 솔라리스 다이아몬드 프라이팬 28cm 19,900원·12/14 인덕션 이든 냄비세트 3개 84,900원)과 다른 제품인 늘담 티타늄 IH 가마솥 신규 · 상품번호 7183142024",
+      "link": "https://link.coupang.com/a/jTdGqMhK0W",
+      "updatedAt": "2026-12-30T08:16:00+09:00"
+    },
+    {
+      "id": "deal-20261230-gb9594074850",
+      "title": "에너자이저 맥스 알카라인 AA 건전지 DP팩",
+      "category": "생활·건전지",
+      "discount": "골드박스",
+      "price": "12,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/30 08:15 KST 조회·노출순위 18위·API 카테고리 생활용품)에서 선별: API 표기 12,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/30 08:15 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jTdGqOKiTA·lptag=AF4278748·상품번호 9594074850·itemId 28640336556·vendorItemId 95583080789 일치 확인·단축링크 응답 302 Location에 pageKey 9594074850·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/30 08:15 KST www.coupang.com 상품페이지 HTTP 403(Access Denied·IP 차단, Ref 18.cad50b17.1798586135.575e91b8)·브라우저 확인 생략(전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 건전지 적립분(12/17 에너자이저 알카라인 AAA 건전지 18개입 9,450원·12/21 벡셀 베이직 알카라인 AA 24개+AAA 24개 콤보팩 18,490원)과 규격(AA)·라인(맥스 DP팩)이 다른 에너자이저 맥스 알카라인 AA 건전지 DP팩 신규 · 상품번호 9594074850",
+      "link": "https://link.coupang.com/a/jTdGqOKiTA",
+      "updatedAt": "2026-12-30T08:16:00+09:00"
+    },
+    {
+      "id": "deal-20261230-gb1156685943",
+      "title": "오뚜기 X.O.교자 새우&홍게살 (냉동)",
+      "category": "식품·만두",
+      "discount": "골드박스",
+      "price": "10,140원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/30 08:15 KST 조회·노출순위 21위·API 카테고리 로켓프레시)에서 선별: API 표기 10,140원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/30 08:15 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jTdGqSjIsK·lptag=AF4278748·상품번호 1156685943·itemId 2132529982·vendorItemId 70131050391 일치 확인·단축링크 응답 302 Location에 pageKey 1156685943·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/30 08:15 KST www.coupang.com 상품페이지 HTTP 403(Access Denied·IP 차단, Ref 18.cad50b17.1798586135.575e91b8)·브라우저 확인 생략(전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 만두류 적립 0건(냉동 적립분은 12/28 연안식당 부추꼬막장·곰곰 곤드레 볶음밥·하늬홈 전자레인지 냉동밥 용기) — 오뚜기 X.O.교자 새우&홍게살 로켓프레시 냉동 만두 신규 · 상품번호 1156685943",
+      "link": "https://link.coupang.com/a/jTdGqSjIsK",
+      "updatedAt": "2026-12-30T08:16:00+09:00"
+    },
+    {
+      "id": "deal-20261230-gb3256273",
+      "title": "햇반 현미밥",
+      "category": "식품·즉석밥",
+      "discount": "골드박스",
+      "price": "11,980원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 쿠팡 파트너스 Open API 골드박스 목록(12/30 08:15 KST 조회·노출순위 25위·API 카테고리 식품)에서 선별: API 표기 11,980원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/30 08:15 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jTdGqUv7MO·lptag=AF4278748·상품번호 3256273·itemId 19941519861·vendorItemId 93626664323 일치 확인·단축링크 응답 302 Location에 pageKey 3256273·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/30 08:15 KST www.coupang.com 상품페이지 HTTP 403(Access Denied·IP 차단, Ref 18.cad50b17.1798586135.575e91b8)·브라우저 확인 생략(전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 햇반 적립분(12/19 햇반 잡곡밥 210g 16개 16,580원)과 다른 제품인 햇반 현미밥 신규 · 상품번호 3256273",
+      "link": "https://link.coupang.com/a/jTdGqUv7MO",
+      "updatedAt": "2026-12-30T08:16:00+09:00"
+    },
     {
       "id": "deal-20261229-gb8771465367",
       "title": "르몽스 먼지없는 알러지케어 차렵이불 세트",
