@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2026-12-30T13:04:00+09:00",
+  "updatedAt": "2026-12-31T08:13:00+09:00",
   "deals": [
+    {
+      "id": "deal-20261231-gb9569542023",
+      "title": "명천 든든 2026년산 햅쌀 미호쌀 특등급",
+      "category": "식품·쌀",
+      "discount": "골드박스",
+      "price": "33,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 상품페이지 403 미확인 · API 표기 판매가 기준 · 쿠팡 파트너스 Open API 골드박스 목록(12/31 08:10 KST 조회·노출순위 21위·API 카테고리 식품)에서 선별: API 표기 33,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/31 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jUSfSKWX4S·lptag=AF4278748·상품번호 9569542023·itemId 28723776146·vendorItemId 80091656733 일치 확인·단축링크 응답 302 Location에 /vp/products/9569542023·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/31 08:11 KST curl 직접 요청 5건 모두 HTTP 403(Access Denied·IP 차단)·브라우저도 www.coupang.com 홈부터 '요청하신 페이지의 사용권한이 없습니다.'(Ref 7FC38CB6_09987365_1798672285377) 거부 → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 쌀·햅쌀 적립 0건(기존 '쌀' 검색은 쌀떡볶이·선크림뿐) — 2026년산 명천 든든 미호쌀 특등급 신규 · 상품번호 9569542023",
+      "link": "https://link.coupang.com/a/jUSfSKWX4S",
+      "updatedAt": "2026-12-31T08:13:00+09:00"
+    },
+    {
+      "id": "deal-20261231-gb9574146051",
+      "title": "[로켓프레시] 담백한 훈제 연어 슬라이스 (냉동)",
+      "category": "식품·연어",
+      "discount": "골드박스",
+      "price": "22,990원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 상품페이지 403 미확인 · API 표기 판매가 기준 · 쿠팡 파트너스 Open API 골드박스 목록(12/31 08:10 KST 조회·노출순위 17위·API 카테고리 로켓프레시)에서 선별: API 표기 22,990원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/31 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jUSfSOgjlI·lptag=AF4278748·상품번호 9574146051·itemId 28577623049·vendorItemId 95521802438 일치 확인·단축링크 응답 302 Location에 /vp/products/9574146051·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/31 08:11 KST curl 직접 요청 5건 모두 HTTP 403(Access Denied·IP 차단)·브라우저도 www.coupang.com 홈부터 '요청하신 페이지의 사용권한이 없습니다.'(Ref 7FC38CB6_09987365_1798672285377) 거부 → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 연어 적립분은 반려동물 사료·져키뿐(라무달리 강아지 사료·라피끄 강아지 져키)이고 사람이 먹는 연어 적립 0건 — 로켓프레시 훈제 연어 슬라이스 신규 · 상품번호 9574146051",
+      "link": "https://link.coupang.com/a/jUSfSOgjlI",
+      "updatedAt": "2026-12-31T08:13:00+09:00"
+    },
+    {
+      "id": "deal-20261231-gb7928220906",
+      "title": "[로켓프레시] 차돌양지 샤브샤브 (냉동)",
+      "category": "식품·축산",
+      "discount": "골드박스",
+      "price": "14,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 상품페이지 403 미확인 · API 표기 판매가 기준 · 쿠팡 파트너스 Open API 골드박스 목록(12/31 08:10 KST 조회·노출순위 18위·API 카테고리 로켓프레시)에서 선별: API 표기 14,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/31 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jUSfSRVsOq·lptag=AF4278748·상품번호 7928220906·itemId 21800619707·vendorItemId 88849200055 일치 확인·단축링크 응답 302 Location에 /vp/products/7928220906·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/31 08:11 KST curl 직접 요청 5건 모두 HTTP 403(Access Denied·IP 차단)·브라우저도 www.coupang.com 홈부터 '요청하신 페이지의 사용권한이 없습니다.'(Ref 7FC38CB6_09987365_1798672285377) 거부 → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 샤브샤브·차돌양지 적립 0건 — 로켓프레시 차돌양지 샤브샤브 신규 · 상품번호 7928220906",
+      "link": "https://link.coupang.com/a/jUSfSRVsOq",
+      "updatedAt": "2026-12-31T08:13:00+09:00"
+    },
+    {
+      "id": "deal-20261231-gb7961386819",
+      "title": "토레타 제로 이온음료",
+      "category": "식품·음료",
+      "discount": "골드박스",
+      "price": "14,500원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 상품페이지 403 미확인 · API 표기 판매가 기준 · 쿠팡 파트너스 Open API 골드박스 목록(12/31 08:10 KST 조회·노출순위 10위·API 카테고리 식품)에서 선별: API 표기 14,500원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/31 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jUSfSVk0Ky·lptag=AF4278748·상품번호 7961386819·itemId 23171283848·vendorItemId 90406944636 일치 확인·단축링크 응답 302 Location에 /vp/products/7961386819·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/31 08:11 KST curl 직접 요청 5건 모두 HTTP 403(Access Denied·IP 차단)·브라우저도 www.coupang.com 홈부터 '요청하신 페이지의 사용권한이 없습니다.'(Ref 7FC38CB6_09987365_1798672285377) 거부 → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 음료 적립분(12/24 링티 제로 21,020원·12/26 남양과수원 제로 사과 13,110원·12/21 웅진빅토리아 라임 탄산음료 8,930원 등)과 다른 브랜드·제품이고 이온음료 적립 0건 — 토레타 제로 이온음료 신규 · 상품번호 7961386819",
+      "link": "https://link.coupang.com/a/jUSfSVk0Ky",
+      "updatedAt": "2026-12-31T08:13:00+09:00"
+    },
+    {
+      "id": "deal-20261231-gb6148250241",
+      "title": "스카치브라이트 삼중양면 스펀지 수세미 혼합팩",
+      "category": "생활·수세미",
+      "discount": "골드박스",
+      "price": "16,580원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 상품페이지 403 미확인 · API 표기 판매가 기준 · 쿠팡 파트너스 Open API 골드박스 목록(12/31 08:10 KST 조회·노출순위 12위·API 카테고리 주방용품)에서 선별: API 표기 16,580원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(12/31 08:11 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jUSfSXIUVM·lptag=AF4278748·상품번호 6148250241·itemId 23707327470·vendorItemId 86951509119 일치 확인·단축링크 응답 302 Location에 /vp/products/6148250241·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 12/31 08:11 KST curl 직접 요청 5건 모두 HTTP 403(Access Denied·IP 차단)·브라우저도 www.coupang.com 홈부터 '요청하신 페이지의 사용권한이 없습니다.'(Ref 7FC38CB6_09987365_1798672285377) 거부 → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 수세미 적립분(12/23 스카치브라이트 베이직 제로 스크래치 스펀지 수세미 10,100원·12/30 스폰텍스 드라이 셀룰로스 스펀지 2 트레디션 수세미 8,900원·12/15 스카치브라이트 3M 버블버블 일회용 롤 수세미 7,990원)과 다른 제품인 스카치브라이트 삼중양면 스펀지 수세미 혼합팩 신규 · 상품번호 6148250241",
+      "link": "https://link.coupang.com/a/jUSfSXIUVM",
+      "updatedAt": "2026-12-31T08:13:00+09:00"
+    },
     {
       "id": "deal-20261230-8798711866",
       "title": "오가닉프렌즈 정성 벌꿀 생강청, 620g, 1개입, 1개",
