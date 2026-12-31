@@ -145,6 +145,7 @@
     box-shadow:0 4px 10px rgba(255,107,82,.26);
   }
   .price{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .wow{font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:7px;background:#eef3ff;color:#3559c7}
   .origin{font-size:12.5px;color:#b3a597;text-decoration:line-through}
   .note{
     margin:10px 0 0;padding:9px 11px;border-radius:12px;background:#fdf7f0;
@@ -212,7 +213,7 @@
     <section aria-labelledby="deals-title">
       <div class="sec-head">
         <h2 class="sec-title" id="deals-title"><span class="dot"></span><span id="deals-head">오늘 생필품 특가</span></h2>
-        <p class="sec-sub" id="updated">쿠팡에서 지금 제일 싸게 내려온 것만 골랐어요.</p>
+        <p class="sec-sub" id="updated">오늘 올린 특가만 모았어요.</p>
       </div>
 
       <nav class="chips" id="chips" aria-label="카테고리 필터"></nav>
@@ -236,7 +237,7 @@
 (function () {
   "use strict";
 
-  var CATEGORIES = ["전체", "가전·IT", "뷰티", "생활·주방", "식품"];
+  var CATEGORIES = ["전체", "가전·IT", "뷰티", "생활·주방", "식품", "기타"];
   var MESSAGES = {
     empty: "이 카테고리 특가는 아직 없어요. 좋은 게 내려오면 바로 채워둘게요 ☁️",
     emptyAll: "지금은 조건에 맞는 특가가 없어요. 조금 뒤에 다시 봐 주세요 ☁️",
@@ -245,36 +246,28 @@
     error: "특가 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요."
   };
 
-  // deals.json을 못 불러왔을 때만 쓰는 예비 목록 (원본은 항상 mongsil/deals.json)
-  var FALLBACK = {
-    updatedAt: "2026-12-09T17:50:00+09:00",
-    deals: [
-      {
-        id: "deal-20261209-kitchenart-pan",
-        title: "키친아트 오페라 계란말이팬 주황, 1개, 24cm",
-        category: "생활·주방",
-        discount: "81%",
-        price: "7,220원",
-        originPrice: "38,200원",
-        rocket: true,
-        note: "정가 38,200원 · 로켓배송 내일(12/10) 도착 · 상품평 25.2만",
-        link: "https://link.coupang.com/a/jk1kkedfuS",
-        updatedAt: "2026-12-09T17:50:00+09:00"
-      },
-      {
-        id: "deal-1209-2",
-        title: "코멧 순백 3겹 라벤더 바닐라 롤화장지, 30m, 30개입, 1개",
-        category: "생활·주방",
-        discount: "69%",
-        price: "5,990원",
-        originPrice: "19,900원",
-        rocket: true,
-        note: "정가 19,900원 · 30롤, 1롤당 약 200원 · 로켓배송",
-        link: "https://link.coupang.com/a/jkVjHuhpzo",
-        updatedAt: "2026-12-09T16:24:00+09:00"
-      }
-    ]
+  // 상품 분류("뷰티·헤어컬러" 등)의 앞부분을 화면 버튼에 맞춥니다
+  var GROUPS = {
+    "가전": "가전·IT", "디지털": "가전·IT", "전자": "가전·IT",
+    "뷰티": "뷰티", "식품": "식품",
+    "생활": "생활·주방", "주방": "생활·주방", "홈": "생활·주방", "계절": "생활·주방", "가구": "생활·주방"
   };
+
+  function groupOf(deal) {
+    return GROUPS[String(deal.category || "").split("·")[0].trim()] || "기타";
+  }
+
+  // 한국 시간 기준 날짜(YYYY-MM-DD)
+  function dayKey(value) {
+    var date = new Date(value);
+    return isNaN(date.getTime()) ? "" : new Date(date.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+  }
+
+  // 표시 가격이 와우 회원가인지 메모에서 확인 (메모 자체는 화면에 보이지 않음)
+  function isWowPrice(deal) {
+    var price = String(deal.price || "").trim();
+    return !!price && new RegExp("와우(\\s*회원)?\\s*가?\\s*" + price.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(deal.note || "");
+  }
 
   var state = { deals: [], category: "전체" };
   var $chips = document.getElementById("chips");
@@ -341,6 +334,7 @@
   function renderChips() {
     $chips.textContent = "";
     CATEGORIES.forEach(function (name) {
+      if (name !== "전체" && !state.deals.some(function (deal) { return groupOf(deal) === name; })) return;
       var chip = el("button", "chip", name);
       chip.type = "button";
       chip.setAttribute("aria-pressed", String(state.category === name));
@@ -370,6 +364,7 @@
     var priceRow = el("div", "price-row");
     priceRow.appendChild(el("span", "discount", deal.discount || "특가"));
     priceRow.appendChild(el("span", "price", deal.price || ""));
+    if (isWowPrice(deal)) priceRow.appendChild(el("span", "wow", "와우가"));
     if (deal.originPrice) priceRow.appendChild(el("span", "origin", deal.originPrice));
     card.appendChild(priceRow);
 
@@ -405,7 +400,7 @@
 
   function renderList() {
     var deals = state.deals.filter(function (deal) {
-      return state.category === "전체" || deal.category === state.category;
+      return state.category === "전체" || groupOf(deal) === state.category;
     });
 
     $list.textContent = "";
@@ -426,18 +421,24 @@
     $list.appendChild(frag);
   }
 
-  function apply(payload, stale) {
-    state.deals = payload && Array.isArray(payload.deals) ? payload.deals : [];
+  function apply(payload) {
+    var all = payload && Array.isArray(payload.deals) ? payload.deals : [];
+    var today = dayKey(Date.now());
+    // 오늘 올린 특가만 보여줍니다. 아침 첫 등록 전에는 가장 최근 날짜 것을 보여줍니다.
+    var showDay = all.reduce(function (max, deal) {
+      var key = dayKey(deal.updatedAt);
+      return key && key <= today && key > max ? key : max;
+    }, "");
+    var isToday = showDay === today;
+    state.deals = all.filter(function (deal) { return showDay && dayKey(deal.updatedAt) === showDay; });
     $stamp.textContent = payload && payload.updatedAt ? formatStamp(payload.updatedAt) : "";
     var maxPct = state.deals.reduce(function (max, deal) {
       var n = parseFloat(String(deal.discount || "").replace(/[^0-9.]/g, ""));
       return isNaN(n) ? max : Math.max(max, n);
     }, 0);
     var maxPctText = maxPct ? String(Math.round(maxPct * 10) / 10) : "";
-    $dealsHead.textContent = maxPct ? "오늘 최대 " + maxPctText + "% 생필품 특가" : "오늘 생필품 특가";
-    $updated.textContent = stale
-      ? "최신 목록을 못 불러와서 마지막으로 담아둔 특가를 보여드려요."
-      : "쿠팡에서 지금 제일 싸게 내려온 것만 골랐어요.";
+    $dealsHead.textContent = (isToday ? "오늘 " : "최근 ") + (maxPct ? "최대 " + maxPctText + "% " : "") + "생필품 특가";
+    $updated.textContent = (isToday ? "오늘 올린 특가만 모았어요." : "오늘 특가를 준비하고 있어요. 가장 최근에 올린 특가예요.") + " '와우가'는 와우 회원 가격이고, 가격은 바뀔 수 있어요.";
     renderChips();
     renderList();
   }
@@ -447,15 +448,11 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       return res.json();
     })
-    .then(function (payload) { apply(payload, false); })
+    .then(function (payload) { apply(payload); })
     .catch(function () {
-      if (FALLBACK.deals.length) {
-        apply(FALLBACK, true);
-      } else {
-        $list.textContent = "";
-        $list.appendChild(el("div", "empty", MESSAGES.error));
-        $count.textContent = "특가 준비 중";
-      }
+      $list.textContent = "";
+      $list.appendChild(el("div", "empty", MESSAGES.error));
+      $count.textContent = "특가 준비 중";
     });
 })();
 </script>
