@@ -146,7 +146,13 @@
   }
   .price{font-size:20px;font-weight:800;letter-spacing:-.02em}
   .badge.store{background:#fff0ec;color:#c8432e}
+  .badge.store.naver{background:#e6f8ec;color:#08873a}
+  .badge.store.oliveyoung{background:#f1f7e4;color:#55751a}
   .badge.store.toss{background:#e8f1ff;color:#1b64da}
+  .stores{display:flex;gap:4px;margin:14px 2px 0;padding:4px;border-radius:14px;background:#f3e8dc}
+  .store-tab{flex:1;appearance:none;border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:#7a6250;padding:9px 2px;border-radius:11px;cursor:pointer;white-space:nowrap}
+  .store-tab .n{margin-left:3px;font-size:11px;font-weight:600;opacity:.65}
+  .store-tab[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(90,62,40,.12)}
   .wow{font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:7px;background:#eef3ff;color:#3559c7}
   .origin{font-size:12.5px;color:#b3a597;text-decoration:line-through}
   .note{
@@ -199,7 +205,7 @@
 <body>
 <div class="wrap">
 
-  <p class="partner-top" id="partner-top"><b>광고</b>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.<span id="toss-note" hidden><br>[광고] 토스쇼핑 쉐어링크 활동으로, 링크 구매 시 수수료를 지급받습니다.</span></p>
+  <p class="partner-top" id="partner-top"><b>광고</b>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.<span id="extra-note"></span></p>
 
   <header class="hero">
     <div class="cloud" aria-hidden="true">☁️</div>
@@ -218,6 +224,7 @@
         <p class="sec-sub" id="updated">오늘 올린 특가만 모았어요.</p>
       </div>
 
+      <nav class="stores" id="stores" aria-label="매장 선택"></nav>
       <nav class="chips" id="chips" aria-label="카테고리 필터"></nav>
       <div class="list-head"><span id="count">특가를 불러오는 중…</span><span id="stamp"></span></div>
 
@@ -239,7 +246,7 @@
 (function () {
   "use strict";
 
-  var CATEGORIES = ["전체", "토스 특가", "가전·IT", "뷰티", "생활·주방", "식품", "기타"];
+  var CATEGORIES = ["전체", "가전·IT", "뷰티", "생활·주방", "식품", "기타"];
   var MESSAGES = {
     empty: "이 카테고리 특가는 아직 없어요. 좋은 게 내려오면 바로 채워둘게요 ☁️",
     emptyAll: "지금은 조건에 맞는 특가가 없어요. 조금 뒤에 다시 봐 주세요 ☁️",
@@ -255,12 +262,30 @@
     "생활": "생활·주방", "주방": "생활·주방", "홈": "생활·주방", "계절": "생활·주방", "가구": "생활·주방"
   };
 
-  // 토스쇼핑 쉐어링크 상품인지 (toss.json에서 읽은 상품)
-  function isToss(deal) { return deal.source === "toss"; }
+  // 매장 구분. 쿠팡은 deals.json, 나머지는 stores.json(source 값)에서 읽습니다.
+  var STORES = [
+    { id: "all", name: "전체" },
+    { id: "coupang", name: "쿠팡" },
+    { id: "naver", name: "네이버" },
+    { id: "oliveyoung", name: "올리브영" },
+    { id: "toss", name: "토스" }
+  ];
+  // stores.json 상품에 "affiliate": true 가 있으면 맨 위에 해당 고지를 보여줍니다.
+  var NOTES = {
+    naver: "[광고] 이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.",
+    oliveyoung: "[광고] 이 포스팅은 올리브영 쇼핑 큐레이터 활동의 일환으로, 구매 시 일정 금액의 수수료를 제공받습니다.",
+    toss: "[광고] 토스쇼핑 쉐어링크 활동으로, 링크 구매 시 수수료를 지급받습니다."
+  };
 
-  function inCategory(deal, name) {
-    return name === "전체" || (name === "토스 특가" ? isToss(deal) : groupOf(deal) === name);
+  function storeOf(deal) { return deal.source || "coupang"; }
+
+  function storeName(id) {
+    return STORES.filter(function (store) { return store.id === id; })[0].name;
   }
+
+  function inStore(deal) { return state.store === "all" || storeOf(deal) === state.store; }
+
+  function inCategory(deal, name) { return name === "전체" || groupOf(deal) === name; }
 
   function groupOf(deal) {
     return GROUPS[String(deal.category || "").split("·")[0].trim()] || "기타";
@@ -278,7 +303,8 @@
     return !!price && new RegExp("와우(\\s*회원)?\\s*가?\\s*" + price.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(deal.note || "");
   }
 
-  var state = { deals: [], category: "전체" };
+  var state = { deals: [], store: "all", category: "전체", updatedAt: "" };
+  var $stores = document.getElementById("stores");
   var $chips = document.getElementById("chips");
   var $list = document.getElementById("list");
   var $count = document.getElementById("count");
@@ -340,10 +366,29 @@
       : date.getFullYear() + "년 " + (date.getMonth() + 1) + "월 " + date.getDate() + "일 기준";
   }
 
+  function renderStores() {
+    $stores.textContent = "";
+    STORES.forEach(function (store) {
+      var count = state.deals.filter(function (deal) { return store.id === "all" || storeOf(deal) === store.id; }).length;
+      var tab = el("button", "store-tab", store.name);
+      tab.type = "button";
+      tab.appendChild(el("span", "n", String(count)));
+      tab.setAttribute("aria-pressed", String(state.store === store.id));
+      tab.addEventListener("click", function () {
+        state.store = store.id;
+        state.category = "전체";
+        renderStores();
+        renderChips();
+        renderList();
+      });
+      $stores.appendChild(tab);
+    });
+  }
+
   function renderChips() {
     $chips.textContent = "";
     CATEGORIES.forEach(function (name) {
-      if (name !== "전체" && !state.deals.some(function (deal) { return inCategory(deal, name); })) return;
+      if (name !== "전체" && !state.deals.some(function (deal) { return inStore(deal) && inCategory(deal, name); })) return;
       var chip = el("button", "chip", name);
       chip.type = "button";
       chip.setAttribute("aria-pressed", String(state.category === name));
@@ -365,7 +410,7 @@
 
     var top = el("div", "deal-top");
     top.appendChild(el("span", "badge cat", deal.category || "추천"));
-    if (state.deals.some(isToss)) top.appendChild(el("span", "badge store" + (isToss(deal) ? " toss" : ""), isToss(deal) ? "토스쇼핑" : "쿠팡"));
+    top.appendChild(el("span", "badge store " + storeOf(deal), storeName(storeOf(deal))));
     if (deal.rocket) top.appendChild(el("span", "badge rocket", "🚀 로켓배송"));
     card.appendChild(top);
 
@@ -374,12 +419,12 @@
     var priceRow = el("div", "price-row");
     priceRow.appendChild(el("span", "discount", deal.discount || "특가"));
     priceRow.appendChild(el("span", "price", deal.price || ""));
-    if (!isToss(deal) && isWowPrice(deal)) priceRow.appendChild(el("span", "wow", "와우가"));
+    if (storeOf(deal) === "coupang" && isWowPrice(deal)) priceRow.appendChild(el("span", "wow", "와우가"));
     if (deal.originPrice) priceRow.appendChild(el("span", "origin", deal.originPrice));
     card.appendChild(priceRow);
 
     var actions = el("div", "actions");
-    var buy = el("a", "btn btn-buy", isToss(deal) ? "토스 특가 보러가기 ↗" : "쿠팡 특가 보러가기 ↗");
+    var buy = el("a", "btn btn-buy", storeName(storeOf(deal)) + " 특가 보러가기 ↗");
     buy.href = deal.link;
     buy.target = "_blank";
     buy.rel = "noopener noreferrer sponsored";
@@ -410,9 +455,12 @@
 
   function renderList() {
     var deals = state.deals.filter(function (deal) {
-      return inCategory(deal, state.category);
+      return inStore(deal) && inCategory(deal, state.category);
     });
 
+    var stamp = state.store === "all" || state.store === "coupang" ? state.updatedAt
+      : deals.reduce(function (max, deal) { return deal.updatedAt > max ? deal.updatedAt : max; }, "");
+    $stamp.textContent = stamp ? formatStamp(stamp) : "";
     $list.textContent = "";
     $count.textContent = state.deals.length
       ? "지금 담긴 특가 " + deals.length + "개"
@@ -421,7 +469,7 @@
     if (!deals.length) {
       var empty = el("div", "empty");
       empty.appendChild(el("span", "face", "☁️"));
-      empty.appendChild(document.createTextNode(state.deals.length ? MESSAGES.empty : MESSAGES.emptyAll));
+      empty.appendChild(document.createTextNode(state.store !== "all" ? storeName(state.store) + " 특가는 준비하고 있어요. 조금만 기다려 주세요." : state.deals.length ? MESSAGES.empty : MESSAGES.emptyAll));
       $list.appendChild(empty);
       return;
     }
@@ -448,8 +496,16 @@
     }, 0);
     var maxPctText = maxPct ? String(Math.round(maxPct * 10) / 10) : "";
     $dealsHead.textContent = (isToday ? "오늘 " : "최근 ") + (maxPct ? "최대 " + maxPctText + "% " : "") + "생필품 특가";
-    $updated.textContent = (isToday ? "오늘 올린 특가만 모았어요." : "오늘 특가를 준비하고 있어요. 가장 최근에 올린 특가예요.") + " '와우가'는 와우 회원 가격이고, 가격은 바뀔 수 있어요.";
-    document.getElementById("toss-note").hidden = !state.deals.some(isToss);
+    $updated.textContent = (isToday ? "오늘 올린 특가만 모았어요." : "오늘 특가를 준비하고 있어요. 가장 최근에 올린 특가예요.") + " '와우가'는 쿠팡 와우 회원 가격이고, 가격은 바뀔 수 있어요.";
+    state.updatedAt = payload && payload.updatedAt || "";
+    var $note = document.getElementById("extra-note");
+    $note.textContent = "";
+    Object.keys(NOTES).forEach(function (id) {
+      if (!state.deals.some(function (deal) { return storeOf(deal) === id && deal.affiliate; })) return;
+      $note.appendChild(document.createElement("br"));
+      $note.appendChild(document.createTextNode(NOTES[id]));
+    });
+    renderStores();
     renderChips();
     renderList();
   }
@@ -460,15 +516,15 @@
       return res.json();
     })
     .then(function (payload) {
-      // 토스 특가는 toss.json에 따로 둡니다. 없거나 비어 있으면 쿠팡 특가만 보여줍니다.
-      return fetch("toss.json?t=" + Date.now(), { cache: "no-store" })
+      // 쿠팡 외 매장 특가는 stores.json에 둡니다. 없거나 비어 있으면 쿠팡 특가만 보여줍니다.
+      return fetch("stores.json?t=" + Date.now(), { cache: "no-store" })
         .then(function (res) { return res.ok ? res.json() : { deals: [] }; })
         .catch(function () { return { deals: [] }; })
-        .then(function (toss) {
-          var extra = (toss && Array.isArray(toss.deals) ? toss.deals : []).map(function (deal) {
-            return Object.assign({}, deal, { source: "toss" });
+        .then(function (other) {
+          var extra = (other && Array.isArray(other.deals) ? other.deals : []).filter(function (deal) {
+            return ["naver", "oliveyoung", "toss"].indexOf(deal.source) >= 0;
           });
-          apply(Object.assign({}, payload, { deals: extra.concat(payload.deals || []) }));
+          apply(Object.assign({}, payload, { deals: (payload.deals || []).concat(extra) }));
         });
     })
     .catch(function () {
