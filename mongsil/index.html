@@ -373,8 +373,6 @@
     if (deal.originPrice) priceRow.appendChild(el("span", "origin", deal.originPrice));
     card.appendChild(priceRow);
 
-    if (deal.note) card.appendChild(el("p", "note", deal.note));
-
     var actions = el("div", "actions");
     var buy = el("a", "btn btn-buy", "쿠팡 특가 보러가기 ↗");
     buy.href = deal.link;
