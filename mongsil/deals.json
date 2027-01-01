@@ -1,6 +1,66 @@
 {
-  "updatedAt": "2027-01-01T08:12:00+09:00",
+  "updatedAt": "2027-01-02T08:20:00+09:00",
   "deals": [
+    {
+      "id": "deal-20270102-gb8527004003",
+      "title": "피지 모락셀라 냄새제거 세탁세제 코튼향",
+      "category": "생활·세탁세제",
+      "discount": "골드박스",
+      "price": "15,950원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 페이지 미확인(API 표기 가격 기준) · 상품페이지 403 미확인 · 쿠팡 파트너스 Open API 골드박스 목록(01/02 08:15 KST 조회·노출순위 1위·API 카테고리 생활용품)에서 선별: API 표기 15,950원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(01/02 08:16 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jYcskvTEse·lptag=AF4278748·상품번호 8527004003·itemId 24689455523·vendorItemId 95175775104 일치 확인·단축링크 응답 302 Location에 /vp/products/8527004003·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 01/02 08:17 KST curl -L 직접 요청 5건 모두 최종 HTTP 403(Access Denied·IP 차단·전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 피지 모락셀라 적립분(12/30 피지 모락셀라 실내건조 냄새제거 세탁세제 화이트머스크향 본품 2.1L 12,850원·12/26 코튼향 리필 2.3L 12,850원·12/26 코튼향 리필 15,900원)과 상품번호가 다른 별개 상품(8527004003) — 골드박스 표기명은 '코튼향' 단일 표기, 용량·본품/리필 구분은 골드박스 API 미표기·상품페이지 미확인 · 상품번호 8527004003",
+      "link": "https://link.coupang.com/a/jYcskvTEse",
+      "updatedAt": "2027-01-02T08:20:00+09:00"
+    },
+    {
+      "id": "deal-20270102-gb7871935374",
+      "title": "크린랩 플러스 크린장갑",
+      "category": "주방·고무장갑",
+      "discount": "골드박스",
+      "price": "13,000원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 페이지 미확인(API 표기 가격 기준) · 상품페이지 403 미확인 · 쿠팡 파트너스 Open API 골드박스 목록(01/02 08:15 KST 조회·노출순위 12위·API 카테고리 주방용품)에서 선별: API 표기 13,000원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(01/02 08:16 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jYcskyPEHs·lptag=AF4278748·상품번호 7871935374·itemId 24140639585·vendorItemId 88560434978 일치 확인·단축링크 응답 302 Location에 /vp/products/7871935374·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 01/02 08:17 KST curl -L 직접 요청 5건 모두 최종 HTTP 403(Access Denied·IP 차단·전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 크린랩 브랜드 적립 0건(기존 고무장갑 적립분은 12/25 이너홈 튼튼 니트릴 고무장갑 10,400원·12/25 프로그 니트릴 장갑 7,700원) — 크린랩 플러스 크린장갑 신규(색상·사이즈·매수는 골드박스 API 미표기·상품페이지 미확인) · 상품번호 7871935374",
+      "link": "https://link.coupang.com/a/jYcskyPEHs",
+      "updatedAt": "2027-01-02T08:20:00+09:00"
+    },
+    {
+      "id": "deal-20270102-gb8187326904",
+      "title": "미닛메이드 레몬에이드 탄산음료",
+      "category": "식품·음료",
+      "discount": "골드박스",
+      "price": "12,390원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 페이지 미확인(API 표기 가격 기준) · 상품페이지 403 미확인 · 쿠팡 파트너스 Open API 골드박스 목록(01/02 08:15 KST 조회·노출순위 9위·API 카테고리 식품)에서 선별: API 표기 12,390원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(01/02 08:16 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jYcskCn0cC·lptag=AF4278748·상품번호 8187326904·itemId 23416154964·vendorItemId 92141028091 일치 확인·단축링크 응답 302 Location에 /vp/products/8187326904·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 01/02 08:17 KST curl -L 직접 요청 5건 모두 최종 HTTP 403(Access Denied·IP 차단·전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 미닛메이드 브랜드 적립 0건(기존 탄산음료 적립분은 코카콜라 오리지널 등) — 미닛메이드 레몬에이드 탄산음료 신규(용량·개수는 골드박스 API 미표기·상품페이지 미확인) · 상품번호 8187326904",
+      "link": "https://link.coupang.com/a/jYcskCn0cC",
+      "updatedAt": "2027-01-02T08:20:00+09:00"
+    },
+    {
+      "id": "deal-20270102-gb6925804149",
+      "title": "코멧 홈 포근 플리스 똑딱이 담요",
+      "category": "홈·담요",
+      "discount": "골드박스",
+      "price": "9,990원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 페이지 미확인(API 표기 가격 기준) · 상품페이지 403 미확인 · 쿠팡 파트너스 Open API 골드박스 목록(01/02 08:15 KST 조회·노출순위 20위·API 카테고리 가구/홈인테리어)에서 선별: API 표기 9,990원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(01/02 08:16 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jYcskGkKNo·lptag=AF4278748·상품번호 6925804149·itemId 16741217330·vendorItemId 83923167986 일치 확인·단축링크 응답 302 Location에 /vp/products/6925804149·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 01/02 08:17 KST curl -L 직접 요청 5건 모두 최종 HTTP 403(Access Denied·IP 차단·전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 담요류 적립 0건(기존 홈텍스타일 적립분은 르까프 방한 소프트플리스 넥워머 3,750원 등) — 코멧 홈 포근 플리스 똑딱이 담요 신규(크기·색상은 골드박스 API 미표기·상품페이지 미확인) · 상품번호 6925804149",
+      "link": "https://link.coupang.com/a/jYcskGkKNo",
+      "updatedAt": "2027-01-02T08:20:00+09:00"
+    },
+    {
+      "id": "deal-20270102-gb9782722277",
+      "title": "티젠 콤부차 블루베리",
+      "category": "식품·건강음료",
+      "discount": "골드박스",
+      "price": "9,900원",
+      "originPrice": "",
+      "rocket": true,
+      "note": "오늘의 골드박스 특가 · 페이지 미확인(API 표기 가격 기준) · 상품페이지 403 미확인 · 쿠팡 파트너스 Open API 골드박스 목록(01/02 08:15 KST 조회·노출순위 21위·API 카테고리 식품)에서 선별: API 표기 9,900원(일반 판매가·와우 회원가 아님 기준으로 보임) · 로켓배송 · 정가·할인율은 골드박스 API 미제공 · 본인 파트너스 링크 발급(01/02 08:16 KST·Open API deeplink 단축링크 https://link.coupang.com/a/jYcskKAJKm·lptag=AF4278748·상품번호 9782722277·itemId 29287863198·vendorItemId 96204229456 일치 확인·단축링크 응답 302 Location에 /vp/products/9782722277·itemId·vendorItemId·lptag=AF4278748 확인) · 상품페이지 실확인 불가: 01/02 08:17 KST curl -L 직접 요청 5건 모두 최종 HTTP 403(Access Denied·IP 차단·전일 동일 차단) → 와우 회원가·정가·할인율·재고·도착일 페이지 미확인 · 대형마트 기준가 확인 불가 · 기존 티젠 콤부차 적립분(12/17 티젠 콤부차 오렌지 시나몬 HOT ICED 5g 30개입 6,900원)과 맛·상품번호가 다른 별개 상품(9782722277) — 티젠 콤부차 블루베리 신규(스틱 수·중량은 골드박스 API 미표기·상품페이지 미확인) · 상품번호 9782722277",
+      "link": "https://link.coupang.com/a/jYcskKAJKm",
+      "updatedAt": "2027-01-02T08:20:00+09:00"
+    },
     {
       "id": "deal-20270101-gb7660554607",
       "title": "깨끗한나라 데일리 천연펄프 키친타월",
